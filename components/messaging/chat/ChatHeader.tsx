@@ -25,6 +25,7 @@ export interface ChatHeaderConversationState {
 export interface ChatHeaderActionsHandlers {
   onAccept?: () => void;
   onOpenProposal?: () => void;
+  onCreateProposal?: () => void;
 }
 
 export interface ChatHeaderProps {
@@ -88,6 +89,7 @@ export default function ChatHeader({
               onAccept: actions?.onAccept,
               onViewJobRequest: () => setShowPanel(true),
               onOpenProposal: actions?.onOpenProposal,
+              onCreateProposal: actions?.onCreateProposal,
             }}
           />
         </div>

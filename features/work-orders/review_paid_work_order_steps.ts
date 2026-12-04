@@ -10,6 +10,7 @@ import {
 } from "../support/factories";
 import { openWorkOrderDetailModal } from "./view_work_order_detail_steps";
 import { ROUTES } from "../../lib/routes";
+import { t } from "../../infrastructure/i18n/translations";
 
 const PROPOSAL_ID = 10;
 const WORK_ORDER_ID = 10;
@@ -179,14 +180,9 @@ Then(
 Then(
   "veo el mensaje de confirmación de reseña registrada",
   async function (this: CustomWorld) {
-    const successMsg = this.page.getByTestId("review-success-message");
-    await successMsg.waitFor({ state: "visible", timeout: 10000 });
-    assert.ok(await successMsg.isVisible());
-
-    const closeBtn = successMsg.getByRole("button", { name: /cerrar/i });
-    if (await closeBtn.isVisible().catch(() => false)) {
-      await closeBtn.click();
-    }
+    const notice = this.page.getByTestId("work-order-step-notice");
+    await notice.waitFor({ state: "visible", timeout: 10000 });
+    assert.equal((await notice.textContent())?.trim(), t.workOrderReview.successMessage);
   }
 );
 

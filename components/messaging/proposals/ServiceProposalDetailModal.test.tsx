@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import ServiceProposalDetailModal from "./ServiceProposalDetailModal";
@@ -10,6 +10,10 @@ vi.mock("@/app/work-orders/actions", () => ({
   getWorkOrderByProposalAction: vi.fn().mockResolvedValue({ ok: true, workOrder: null }),
   reportWorkCompletionAction: vi.fn().mockResolvedValue({ ok: true }),
   getWorkOrderDetailAction: vi.fn().mockResolvedValue({ ok: false, status: 500 }),
+}));
+
+vi.mock("@/app/job-requests/actions", () => ({
+  getConversationJobRequestAction: vi.fn().mockResolvedValue({ ok: false, status: 404 }),
 }));
 
 describe("ServiceProposalDetailModal", () => {
@@ -49,8 +53,8 @@ describe("ServiceProposalDetailModal", () => {
       calendarConnection={{ state: "ready", status: "connected" }}
       onClose={vi.fn()}
     />);
-    await userEvent.setup().click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
 
+    expect(screen.getByTestId("work-order-detail-loading")).toBeInTheDocument();
     expect(screen.getByText("Google Calendar vinculado")).toBeInTheDocument();
     expect(workOrderActions.getWorkOrderDetailAction).not.toHaveBeenCalled();
     await act(async () => resolveOrder({ ok: true, workOrder: {
@@ -105,133 +109,86 @@ describe("ServiceProposalDetailModal", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  describe("US-26 Work Order Completion Actions", () => {
-    it("shows 'Informar finalización' button when viewed by provider, status is accepted and scheduled date reached", () => {
-      const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const acceptedProposal: ServiceProposalSummary = {
-        ...proposal,
-        status: "accepted",
-        scheduledOn: pastDate,
-        counterpart: {
-          id: 10,
-          role: "consumer",
-          name: "María",
-          surname: "Fernández",
-        },
-      };
+  describe("once accepted", () => {
+    const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const acceptedByConsumer: ServiceProposalSummary = {
+      ...proposal,
+      status: "accepted",
+      scheduledOn: pastDate,
+      counterpart: { id: 10, role: "consumer", name: "María", surname: "Fernández" },
+    };
+    const workOrder = {
+      id: 5,
+      serviceProposalId: 1,
+      status: "scheduled" as const,
+      amountCents: 1500000,
+      scheduledOn: pastDate,
+      description: proposal.description,
+      acceptedOn: pastDate,
+    };
 
-      render(<ServiceProposalDetailModal proposal={acceptedProposal} onClose={vi.fn()} />);
+    beforeEach(() => {
+      vi.mocked(workOrderActions.getWorkOrderByProposalAction).mockResolvedValue({ ok: true, workOrder });
+      vi.mocked(workOrderActions.getWorkOrderDetailAction).mockResolvedValue({
+        ok: true,
+        detail: { ...workOrder, consumerId: 10, providerId: 2 },
+      });
+    });
+
+    it("opens as the job card instead of the proposal", async () => {
+      render(<ServiceProposalDetailModal proposal={acceptedByConsumer} onClose={vi.fn()} />);
 
       expect(
-        screen.getByRole("button", { name: t.workOrderCompletion.informCompletionButton })
+        screen.getByRole("dialog", { name: t.workOrderDetail.workWith("María") })
+      ).toBeInTheDocument();
+      expect(await screen.findByText("Orden")).toBeInTheDocument();
+      expect(workOrderActions.getWorkOrderDetailAction).toHaveBeenCalledWith(5);
+      expect(screen.queryByTestId("service-proposal-detail-modal")).not.toBeInTheDocument();
+    });
+
+    it("lets the provider report the job as done in the same window and come back", async () => {
+      const user = userEvent.setup();
+      render(<ServiceProposalDetailModal proposal={acceptedByConsumer} onClose={vi.fn()} />);
+
+      await user.click(
+        await screen.findByRole("button", { name: t.workOrderCompletion.informCompletionButton })
+      );
+
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      expect(screen.getByRole("dialog", { name: t.workOrderCompletion.modalTitle })).toBeInTheDocument();
+
+      await user.click(
+        screen.getByRole("button", { name: t.workOrderDetail.backTo(t.workOrderDetail.workWith("María")) })
+      );
+
+      expect(
+        screen.getByRole("dialog", { name: t.workOrderDetail.workWith("María") })
       ).toBeInTheDocument();
     });
 
-    it("shows pending service banner when viewed by provider, status is accepted but scheduled date is in the future", () => {
-      const futureDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-      const futureProposal: ServiceProposalSummary = {
-        ...proposal,
-        status: "accepted",
-        scheduledOn: futureDate,
-        counterpart: {
-          id: 10,
-          role: "consumer",
-          name: "María",
-          surname: "Fernández",
-        },
-      };
+    it("does not offer the consumer to report the job as done", async () => {
+      render(
+        <ServiceProposalDetailModal
+          proposal={{ ...acceptedByConsumer, counterpart: { id: 7, role: "provider", name: "Juan", surname: "Pérez" } }}
+          onClose={vi.fn()}
+        />
+      );
 
-      render(<ServiceProposalDetailModal proposal={futureProposal} onClose={vi.fn()} />);
-
-      expect(
-        screen.queryByRole("button", { name: t.workOrderCompletion.informCompletionButton })
-      ).not.toBeInTheDocument();
-      expect(screen.getByText(t.workOrderCompletion.servicePendingBanner)).toBeInTheDocument();
-    });
-
-    it("shows inline success banner when work order is in awaiting_payment status", async () => {
-      const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const acceptedProposal: ServiceProposalSummary = {
-        ...proposal,
-        status: "accepted",
-        scheduledOn: pastDate,
-        counterpart: {
-          id: 10,
-          role: "consumer",
-          name: "María",
-          surname: "Fernández",
-        },
-      };
-
-      vi.mocked(workOrderActions.getWorkOrderByProposalAction).mockResolvedValue({
-        ok: true,
-        workOrder: {
-          id: 5,
-          serviceProposalId: 1,
-          status: "awaiting_payment",
-          amountCents: 1500000,
-          scheduledOn: pastDate,
-          description: "Reparación",
-          acceptedOn: pastDate,
-        },
-      });
-
-      render(<ServiceProposalDetailModal proposal={acceptedProposal} onClose={vi.fn()} />);
-
-      await waitFor(() => {
-        expect(screen.getByTestId("completion-reported-success-banner")).toBeInTheDocument();
-        expect(screen.getByText(t.serviceProposals.jobs.stageNotes.awaitingPayment)).toBeInTheDocument();
-      });
-    });
-
-    it("does not show 'Informar finalización' button when viewed by consumer", () => {
-      const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const consumerViewProposal: ServiceProposalSummary = {
-        ...proposal,
-        status: "accepted",
-        scheduledOn: pastDate,
-        counterpart: {
-          id: 7,
-          role: "provider",
-          name: "Juan",
-          surname: "Pérez",
-        },
-      };
-
-      render(<ServiceProposalDetailModal proposal={consumerViewProposal} onClose={vi.fn()} />);
-
+      expect(await screen.findByText("Orden")).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: t.workOrderCompletion.informCompletionButton })
       ).not.toBeInTheDocument();
     });
 
-    it("opens ReportWorkCompletionModal when 'Informar finalización' is clicked", async () => {
-      const user = userEvent.setup();
-      const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const acceptedProposal: ServiceProposalSummary = {
-        ...proposal,
-        status: "accepted",
-        scheduledOn: pastDate,
-        counterpart: {
-          id: 10,
-          role: "consumer",
-          name: "María",
-          surname: "Fernández",
-        },
-      };
+    it("stays a proposal when it has no work order", async () => {
+      vi.mocked(workOrderActions.getWorkOrderByProposalAction).mockResolvedValue({ ok: true, workOrder: null });
 
-      render(<ServiceProposalDetailModal proposal={acceptedProposal} onClose={vi.fn()} />);
+      render(<ServiceProposalDetailModal proposal={acceptedByConsumer} onClose={vi.fn()} />);
 
-      const button = screen.getByRole("button", {
-        name: t.workOrderCompletion.informCompletionButton,
-      });
-      await user.click(button);
-
-      await waitFor(() => {
-        expect(
-          screen.getByRole("dialog", { name: t.workOrderCompletion.modalTitle })
-        ).toBeInTheDocument();
-      });
+      expect(await screen.findByTestId("service-proposal-detail-modal")).toBeInTheDocument();
+      expect(
+        screen.getByRole("dialog", { name: t.serviceProposals.chatPanel.proposalFor("María") })
+      ).toBeInTheDocument();
     });
   });
 });

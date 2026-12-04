@@ -2,7 +2,7 @@ import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
 import { CustomWorld, APP_URL } from "../support/world";
 import { ROUTES } from "../../lib/routes";
-import { aBookingTerms, aCategory, aCounterpart, aProposal, aWorkOrder } from "../support/factories";
+import { aBookingTerms, aCategory, aCounterpart, aJobRequest, aProposal, aWorkOrder } from "../support/factories";
 import { aClaimPage, aClaimSummary } from "../claims/claim-fixtures";
 import { t } from "../../infrastructure/i18n/translations";
 import { openJobsTab, showJob } from "../support/jobs-list";
@@ -21,10 +21,11 @@ interface JobFixture {
   daysFromNow: number;
   status: "pending" | "accepted";
   workOrderStatus?: WorkOrderStatus;
+  request?: { title: string; street: string; streetNumber: string };
 }
 
 const JOBS: readonly JobFixture[] = [
-  { id: 21, name: "Lucía", surname: "Torres", description: "Recarga de gas del split", daysFromNow: 3, status: "accepted", workOrderStatus: "scheduled" },
+  { id: 21, name: "Lucía", surname: "Torres", description: "Recarga de gas del split", daysFromNow: 3, status: "accepted", workOrderStatus: "scheduled", request: { title: "El split no enfría", street: "Avenida Corrientes", streetNumber: "4320" } },
   { id: 22, name: "Martín", surname: "Ruiz", description: "Cambio de enchufe del living", daysFromNow: -1, status: "accepted", workOrderStatus: "scheduled" },
   { id: 23, name: "Carla", surname: "Díaz", description: "Destape de desagüe de cocina", daysFromNow: -5, status: "accepted", workOrderStatus: "awaiting_payment" },
   { id: 24, name: "Sofía", surname: "Paz", description: "Service completo de aire acondicionado", daysFromNow: -9, status: "accepted", workOrderStatus: "paid" },
@@ -76,6 +77,24 @@ async function stubJobs(world: CustomWorld, role: Role, openClaimOnProposalId?: 
   await world.stubGet("/work-orders", workOrders);
   for (const workOrder of workOrders) {
     await world.stubGet(`/work-orders?service_proposal_id=${workOrder.service_proposal_id}`, [workOrder]);
+    await world.stubGet(`/work-orders/${workOrder.id}`, {
+      ...workOrder,
+      ...(workOrder.status === "paid" ? { paid_on: daysFromNow(-8) } : {}),
+    });
+  }
+  for (const job of JOBS) {
+    if (!job.request) continue;
+    await world.stubGet(
+      `/conversations/${job.id}/job-request`,
+      aJobRequest({
+        id: job.id,
+        conversation_id: job.id,
+        title: job.request.title,
+        status: "accepted",
+        requester: { name: job.name, surname: job.surname },
+        service_address: { street: job.request.street, street_number: job.request.streetNumber },
+      }),
+    );
   }
 
   const openClaims = openClaimOnProposalId
@@ -281,14 +300,31 @@ Then("se abre el detalle de la orden de trabajo", async function (this: CustomWo
   assert.ok(await detail.isVisible());
 });
 
-Then("veo {string} en lugar de {string}", async function (this: CustomWorld, shown: string, hidden: string) {
-  const settlement = this.page.getByTestId("proposal-provider-settlement");
-  await settlement.getByText(shown, { exact: true }).waitFor({ state: "visible" });
-  assert.strictEqual(await settlement.getByText(hidden, { exact: true }).count(), 0);
+Then("se abre la ficha del trabajo con {string}", async function (this: CustomWorld, name: string) {
+  const card = this.page.getByRole("dialog", { name: t.workOrderDetail.workWith(name) });
+  await card.getByTestId("work-order-detail-modal").waitFor({ state: "visible" });
+  assert.ok(await card.isVisible());
 });
 
 Then("veo que el cliente ya pagó el saldo", async function (this: CustomWorld) {
-  const note = this.page.getByText(t.serviceProposals.jobs.stageNotes.paid);
-  await note.waitFor({ state: "visible" });
-  assert.ok(await note.isVisible());
+  const paid = this.page.getByTestId("work-order-detail-modal").getByTestId("work-order-paid-info");
+  await paid.waitFor({ state: "visible" });
+  assert.ok(await paid.isVisible());
+});
+
+Then(
+  "veo que el trabajo es en {string} con un enlace para llegar",
+  async function (this: CustomWorld, address: string) {
+    const place = this.page.getByTestId("job-address");
+    await place.getByText(address, { exact: true }).waitFor({ state: "visible" });
+    const directions = place.getByRole("link", { name: t.workOrderDetail.directionsLabel(address) });
+    assert.match((await directions.getAttribute("href")) ?? "", /google\.com\/maps/);
+  }
+);
+
+Then("al abrir el pedido original veo {string}", async function (this: CustomWorld, title: string) {
+  const request = this.page.getByTestId("job-request-origin");
+  await request.getByText(t.workOrderDetail.requestTitle, { exact: true }).click();
+  await request.getByText(title, { exact: true }).last().waitFor({ state: "visible" });
+  assert.equal(await request.getAttribute("open"), "");
 });

@@ -4,7 +4,13 @@ import React from "react";
 import { ProposalStatusSection } from "./ProposalStatusSection";
 import { ProposalActionsSection } from "./ProposalActionsSection";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
-import { t } from "@/infrastructure/i18n/translations";
+import type { BookingTerms } from "@/domain/payment/types";
+
+vi.mock("@/components/payments/BookingDepositPayment", () => ({
+  BookingDepositPayment: ({ pricing }: { pricing: { amountDueNowCents: number } }) => (
+    <div data-testid="booking-deposit-payment">{pricing.amountDueNowCents}</div>
+  ),
+}));
 
 describe("ServiceProposalDetail Sections", () => {
   const proposal: ServiceProposalSummary = {
@@ -46,28 +52,38 @@ describe("ServiceProposalDetail Sections", () => {
   });
 
   describe("ProposalActionsSection", () => {
-    it("triggers open work order detail and completion callbacks", () => {
-      const onOpenCompletion = vi.fn();
-      const onOpenWorkOrder = vi.fn();
+    const bookingTerms: BookingTerms = {
+      currency: "ARS",
+      serviceTotalCents: 1500000,
+      depositCents: 300000,
+      remainingServiceBalanceCents: 1200000,
+      platformFeeTotalCents: 150000,
+      platformFeeDueNowCents: 30000,
+      remainingPlatformFeeCents: 120000,
+      amountDueNowCents: 330000,
+      remainingAmountDueCents: 1320000,
+      contractTotalCents: 1650000,
+      bookingPaymentDeadline: "2026-08-10T10:00:00Z",
+    };
 
-      render(
+    it("offers the deposit payment to the consumer answering a pending proposal", () => {
+      render(<ProposalActionsSection proposal={{ ...proposal, bookingTerms }} />);
+
+      expect(screen.getByTestId("booking-deposit-payment")).toHaveTextContent("330000");
+    });
+
+    it("offers nothing once the proposal was answered or to the provider who sent it", () => {
+      const { rerender } = render(
+        <ProposalActionsSection proposal={{ ...proposal, bookingTerms, status: "accepted" }} />
+      );
+      expect(screen.queryByTestId("booking-deposit-payment")).not.toBeInTheDocument();
+
+      rerender(
         <ProposalActionsSection
-          proposal={proposal}
-          workOrder={null}
-          isProvider={true}
-          isAccepted={true}
-          isScheduledDateReached={true}
-          isReportedSuccess={false}
-          onOpenCompletionModal={onOpenCompletion}
-          onOpenWorkOrderDetail={onOpenWorkOrder}
+          proposal={{ ...proposal, bookingTerms, counterpart: { ...proposal.counterpart, role: "consumer" } }}
         />
       );
-
-      fireEvent.click(screen.getByRole("button", { name: t.workOrderDetail.viewDetailButton }));
-      expect(onOpenWorkOrder).toHaveBeenCalledTimes(1);
-
-      fireEvent.click(screen.getByRole("button", { name: t.workOrderCompletion.informCompletionButton }));
-      expect(onOpenCompletion).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId("booking-deposit-payment")).not.toBeInTheDocument();
     });
   });
 });

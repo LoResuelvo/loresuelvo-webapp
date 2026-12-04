@@ -4,7 +4,13 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/infrastructure/i18n/translations";
-import { Loader2, AlertCircle } from "lucide-react";
+import {
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  MessageCircle,
+} from "lucide-react";
 import { WorkOrder } from "@/domain/work-order/WorkOrder";
 import {
   getWorkOrderDetailAction,
@@ -12,18 +18,39 @@ import {
 } from "@/app/work-orders/actions";
 import { WorkOrderSummarySection } from "./WorkOrderSummarySection";
 import { WorkOrderActionsSection } from "./WorkOrderActionsSection";
-import { ReviewWorkOrderModal } from "./ReviewWorkOrderModal";
-import { ReportReviewModal } from "./ReportReviewModal";
+import { ReviewWorkOrderForm } from "./ReviewWorkOrderForm";
+import { ReportReviewForm } from "./ReportReviewForm";
 import { useWorkOrderReviewReport } from "./useWorkOrderReviewReport";
 import type { WorkOrderDetail } from "@/domain/work-order/types";
 import type { WorkOrderCalendarConnectionState } from "@/components/work-orders/useWorkOrderCalendarConnection";
-import WorkOrderCalendarConnection, { type WorkOrderCalendarAuthorization } from "./WorkOrderCalendarConnection";
+import WorkOrderCalendarConnection, {
+  type WorkOrderCalendarAuthorization,
+} from "./WorkOrderCalendarConnection";
 import { Button } from "@/components/ui/button";
 import { useResourceUpdate } from "@/infrastructure/notifications/NotificationContext";
 import { ROUTES } from "@/lib/routes";
 import { ClaimOperationLink } from "@/components/claims/ClaimOperationLink";
 import { HiringProgressSteps } from "./HiringProgressSteps";
 import { getHiringPositionForWorkOrder } from "@/lib/proposals/hiring-progress";
+import { ScheduledDateTime } from "@/domain/shared/ScheduledDateTime";
+import { useClock } from "@/hooks/useClock";
+import { ReportWorkCompletionForm } from "./ReportWorkCompletionForm";
+import { useConversationJobRequest } from "./useConversationJobRequest";
+
+export type WorkOrderCardStep =
+  "detail" | "report_completion" | "review" | "report_review";
+
+const STEP_TITLES: Record<Exclude<WorkOrderCardStep, "detail">, string> = {
+  report_completion: t.workOrderCompletion.modalTitle,
+  review: t.workOrderReview.modalTitle,
+  report_review: t.workOrderReviewReport.modalTitle,
+};
+
+const STEP_NOTICES: Record<Exclude<WorkOrderCardStep, "detail">, string> = {
+  report_completion: t.workOrderCompletion.successMessage,
+  review: t.workOrderReview.successMessage,
+  report_review: t.workOrderReviewReport.successMessage,
+};
 
 export interface WorkOrderDetailModalProps {
   open: boolean;
@@ -38,6 +65,11 @@ export interface WorkOrderDetailModalProps {
   counterpartName?: string;
   calendarConnection?: WorkOrderCalendarConnectionState;
   calendarAuthorization?: WorkOrderCalendarAuthorization;
+  conversationId?: number;
+  onViewConversation?: () => void;
+  onCompletionReported?: () => void;
+  initialStep?: WorkOrderCardStep;
+  isResolvingWorkOrder?: boolean;
 }
 
 export function WorkOrderDetailModal({
@@ -52,17 +84,24 @@ export function WorkOrderDetailModal({
   counterpartName,
   calendarConnection,
   calendarAuthorization,
+  conversationId,
+  onViewConversation,
+  onCompletionReported,
+  initialStep = "detail",
+  isResolvingWorkOrder = false,
 }: WorkOrderDetailModalProps) {
+  const { now } = useClock();
+  const jobRequestState = useConversationJobRequest(
+    open ? conversationId : undefined,
+  );
   const [detail, setDetail] = useState<WorkOrderDetail | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [refreshError, setRefreshError] = useState(false);
-  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [step, setStep] = useState<WorkOrderCardStep>(initialStep);
+  const [notice, setNotice] = useState<string | null>(null);
   const detailRef = useRef(detail);
   const requestGenerationRef = useRef(0);
-  const reportButtonRef = useRef<HTMLButtonElement | null>(null);
-  const reviewSectionRef = useRef<HTMLDivElement | null>(null);
   const detailContentRef = useRef<HTMLDivElement | null>(null);
   const currentWorkOrderIdRef = useRef(workOrderId);
   const isOpenRef = useRef(open);
@@ -75,46 +114,50 @@ export function WorkOrderDetailModal({
       requestGeneration === requestGenerationRef.current &&
       isOpenRef.current &&
       currentWorkOrderIdRef.current === requestedWorkOrderId,
-    []
+    [],
   );
 
-  const fetchDetail = useCallback(async (isBackground = false) => {
-    if (!open || !workOrderId) return;
-    const requestGeneration = ++requestGenerationRef.current;
-    if (!isBackground) {
-      setIsLoading(true);
-      setHasError(false);
-    }
-    try {
-      const res = await getWorkOrderDetailAction(workOrderId);
-      if (!isCurrentRequest(requestGeneration, workOrderId)) return;
-      if (res.ok) {
-        setDetail(res.detail);
-        setRefreshError(false);
+  const fetchDetail = useCallback(
+    async (isBackground = false) => {
+      if (!open || !workOrderId) return;
+      const requestGeneration = ++requestGenerationRef.current;
+      if (!isBackground) {
+        setIsLoading(true);
         setHasError(false);
-      } else {
+      }
+      try {
+        const res = await getWorkOrderDetailAction(workOrderId);
+        if (!isCurrentRequest(requestGeneration, workOrderId)) return;
+        if (res.ok) {
+          setDetail(res.detail);
+          setRefreshError(false);
+          setHasError(false);
+        } else {
+          if (isBackground && detailRef.current?.id === workOrderId) {
+            setRefreshError(true);
+          } else {
+            setHasError(true);
+          }
+        }
+      } catch {
+        if (!isCurrentRequest(requestGeneration, workOrderId)) return;
         if (isBackground && detailRef.current?.id === workOrderId) {
           setRefreshError(true);
         } else {
           setHasError(true);
         }
+      } finally {
+        if (isCurrentRequest(requestGeneration, workOrderId)) {
+          setIsLoading(false);
+        }
       }
-    } catch {
-      if (!isCurrentRequest(requestGeneration, workOrderId)) return;
-      if (isBackground && detailRef.current?.id === workOrderId) {
-        setRefreshError(true);
-      } else {
-        setHasError(true);
-      }
-    } finally {
-      if (isCurrentRequest(requestGeneration, workOrderId)) {
-        setIsLoading(false);
-      }
-    }
-  }, [isCurrentRequest, open, workOrderId]);
+    },
+    [isCurrentRequest, open, workOrderId],
+  );
 
   useEffect(() => {
-    setIsReportModalOpen(false);
+    setStep(initialStep);
+    setNotice(null);
     if (open && workOrderId) {
       setDetail(null);
       setRefreshError(false);
@@ -124,7 +167,7 @@ export function WorkOrderDetailModal({
     return () => {
       requestGenerationRef.current += 1;
     };
-  }, [open, workOrderId, fetchDetail]);
+  }, [open, workOrderId, fetchDetail, initialStep]);
 
   useResourceUpdate("work_order", workOrderId, () => {
     if (open) {
@@ -136,14 +179,29 @@ export function WorkOrderDetailModal({
   const amountCents = detail?.amountCents ?? initialAmountCents;
   const scheduledOn = detail?.scheduledOn ?? initialScheduledOn;
   const description = detail?.description ?? initialDescription;
-  const estimatedDurationMinutes = detail?.estimatedDurationMinutes ?? initialEstimatedDurationMinutes;
+  const estimatedDurationMinutes =
+    detail?.estimatedDurationMinutes ?? initialEstimatedDurationMinutes;
 
-  const { label: statusLabel, variant: statusVariant } = WorkOrder.getStatusBadge(currentStatus);
-  const hiringPosition = getHiringPositionForWorkOrder({ status: currentStatus, review: detail?.review });
+  const { label: statusLabel, variant: statusVariant } =
+    WorkOrder.getStatusBadge(currentStatus);
+  const hiringPosition = getHiringPositionForWorkOrder({
+    status: currentStatus,
+    review: detail?.review,
+  });
   const headerTitle = counterpartName
     ? t.workOrderDetail.workWith(counterpartName)
     : t.workOrderDetail.orderLabel;
-  const canRate = WorkOrder.canReview({ status: currentStatus, review: detail?.review }, isConsumer);
+  const isProviderAwaitingJob =
+    !isConsumer && currentStatus === "scheduled" && Boolean(detail);
+  const isJobAhead = ScheduledDateTime.isFuture(
+    ScheduledDateTime.create(scheduledOn),
+    now(),
+  );
+  const canReportCompletion = isProviderAwaitingJob && !isJobAhead;
+  const canRate = WorkOrder.canReview(
+    { status: currentStatus, review: detail?.review },
+    isConsumer,
+  );
   const resolvedWorkOrderId = workOrderId ?? detail?.id ?? 0;
   const {
     hasBeenReported: hasReportedReview,
@@ -152,172 +210,220 @@ export function WorkOrderDetailModal({
   } = useWorkOrderReviewReport(resolvedWorkOrderId);
   const canReportReview = Boolean(
     !isConsumer &&
-      detail?.review &&
-      detail.id === resolvedWorkOrderId &&
-      !hasReportedReview
+    detail?.review &&
+    detail.id === resolvedWorkOrderId &&
+    !hasReportedReview,
   );
-  const restoreReportFocus = useCallback((event: Event) => {
-    event.preventDefault();
-    const reportButton = reportButtonRef.current;
-    const reviewSection = reviewSectionRef.current;
-    const focusTarget = reportButton?.isConnected && !reportButton.disabled
-      ? reportButton
-      : reviewSection?.isConnected
-        ? reviewSection
-        : detailContentRef.current;
-    focusTarget?.focus();
+  const showDetail = useCallback(() => {
+    setStep("detail");
+    requestAnimationFrame(() => detailContentRef.current?.focus());
   }, []);
+  const finishStep = (finished: Exclude<WorkOrderCardStep, "detail">) => {
+    setNotice(STEP_NOTICES[finished]);
+    showDetail();
+  };
+  const submitReview = async (input: { rating: number; comment?: string }) => {
+    const res = await createWorkOrderReviewAction(resolvedWorkOrderId, input);
+    if (res.ok) {
+      setDetail((prev) => (prev ? { ...prev, review: res.review } : null));
+    }
+    return res;
+  };
 
   return (
     <>
       <Modal
-        open={open && !isReviewModalOpen}
+        open={open}
         onClose={onClose}
-        title={t.workOrderDetail.modalTitle}
+        title={step === "detail" ? headerTitle : STEP_TITLES[step]}
         closeLabel={t.workOrderDetail.closeButton}
+        onBack={step === "detail" ? undefined : showDetail}
+        backLabel={t.workOrderDetail.backTo(headerTitle)}
         className="z-[60]"
       >
-        <div
-          className="p-6 space-y-5"
-          data-testid="work-order-detail-modal"
-          ref={detailContentRef}
-          tabIndex={-1}
-        >
-          {refreshError && (
-            <div
-              role="alert"
-              aria-live="assertive"
-              data-testid="work-order-refresh-error"
-              className="flex items-center justify-between p-3 rounded-md bg-brand-accent-soft border border-brand-accent text-brand-accent-fg text-caption"
-            >
-              <span>{t.notifications.refreshError.message}</span>
-              <Button
-                size="sm"
-                variant="brand"
-                onClick={() => fetchDetail(true)}
-                className="h-7 px-2.5 text-xs font-semibold"
+        {step === "report_completion" ? (
+          <ReportWorkCompletionForm
+            workOrderId={resolvedWorkOrderId}
+            onCancel={showDetail}
+            onReported={() => {
+              void fetchDetail(true);
+              onCompletionReported?.();
+              finishStep("report_completion");
+            }}
+          />
+        ) : step === "review" ? (
+          <ReviewWorkOrderForm
+            onSubmitReview={submitReview}
+            onCancel={showDetail}
+            onReviewed={() => finishStep("review")}
+          />
+        ) : step === "report_review" ? (
+          <ReportReviewForm
+            onSubmitReport={submitReport}
+            onCancel={showDetail}
+            onReported={() => finishStep("report_review")}
+          />
+        ) : (
+          <div
+            className="p-6 space-y-5"
+            data-testid="work-order-detail-modal"
+            ref={detailContentRef}
+            tabIndex={-1}
+          >
+            {refreshError && (
+              <div
+                role="alert"
+                aria-live="assertive"
+                data-testid="work-order-refresh-error"
+                className="flex items-center justify-between p-3 rounded-md bg-brand-accent-soft border border-brand-accent text-brand-accent-fg text-caption"
               >
-                {t.notifications.refreshError.retry}
-              </Button>
-            </div>
-          )}
-          {hasError ? (
-            <div
-              data-testid="work-order-detail-error"
-              className="flex flex-col items-center justify-center py-10 px-4 text-center space-y-3"
-            >
-              <div className="w-12 h-12 rounded-full bg-badge-danger-bg text-destructive flex items-center justify-center">
-                <AlertCircle className="w-6 h-6" />
+                <span>{t.notifications.refreshError.message}</span>
+                <Button
+                  size="sm"
+                  variant="brand"
+                  onClick={() => fetchDetail(true)}
+                  className="h-7 px-2.5 text-xs font-semibold"
+                >
+                  {t.notifications.refreshError.retry}
+                </Button>
               </div>
-              <p className="text-body font-semibold text-foreground">
-                {t.workOrderDetail.errorMessage}
-              </p>
-              <Button
-                size="sm"
-                variant="brand"
-                onClick={() => fetchDetail(false)}
-                className="h-8 px-3 text-caption font-semibold"
+            )}
+            {notice && !hasError && (
+              <p
+                role="status"
+                data-testid="work-order-step-notice"
+                className="flex items-center gap-2 rounded-lg bg-badge-success-bg px-3 py-2 text-small font-medium text-badge-success-fg"
               >
-                {t.notifications.refreshError.retry}
-              </Button>
-            </div>
-          ) : isLoading && !detail ? (
-            <div
-              data-testid="work-order-detail-loading"
-              className="flex flex-col items-center justify-center py-12 space-y-3"
-            >
-              <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
-              <p className="text-small text-muted-foreground font-medium">
-                {t.workOrderDetail.loadingText}
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {notice}
               </p>
-            </div>
-          ) : (
-            <>
-              {/* Header: who and where the job stands */}
-              <div className="space-y-4 pb-4 border-b border-brand-line">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h3 className="text-subtitle font-semibold text-brand-primary leading-tight">{headerTitle}</h3>
-                    {workOrderId && (
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {t.workOrderDetail.orderNumberLabel} <span>#{workOrderId}</span>
-                      </p>
-                    )}
-                  </div>
-                  <Badge variant={statusVariant} className="shrink-0">
-                    {statusLabel}
-                  </Badge>
+            )}
+            {hasError ? (
+              <div
+                data-testid="work-order-detail-error"
+                className="flex flex-col items-center justify-center py-10 px-4 text-center space-y-3"
+              >
+                <div className="w-12 h-12 rounded-full bg-badge-danger-bg text-destructive flex items-center justify-center">
+                  <AlertCircle className="w-6 h-6" />
                 </div>
-                <HiringProgressSteps position={hiringPosition} />
+                <p className="text-body font-semibold text-foreground">
+                  {t.workOrderDetail.errorMessage}
+                </p>
+                <Button
+                  size="sm"
+                  variant="brand"
+                  onClick={() => fetchDetail(false)}
+                  className="h-8 px-3 text-caption font-semibold"
+                >
+                  {t.notifications.refreshError.retry}
+                </Button>
               </div>
+            ) : (isLoading && !detail) || isResolvingWorkOrder ? (
+              <div
+                data-testid="work-order-detail-loading"
+                className="flex flex-col items-center justify-center py-12 space-y-3"
+              >
+                <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
+                <p className="text-small text-muted-foreground font-medium">
+                  {t.workOrderDetail.loadingText}
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <p className="text-caption text-muted-foreground">
+                      {workOrderId ? (
+                        <>
+                          {t.workOrderDetail.orderNumberLabel}{" "}
+                          <span>#{workOrderId}</span>
+                        </>
+                      ) : (
+                        t.workOrderDetail.orderLabel
+                      )}
+                    </p>
+                    <Badge variant={statusVariant} className="shrink-0">
+                      {statusLabel}
+                    </Badge>
+                  </div>
+                  <HiringProgressSteps position={hiringPosition} />
+                </div>
 
-              <WorkOrderSummarySection
-                amountCents={amountCents}
-                scheduledOn={scheduledOn}
-                description={description}
-                estimatedDurationMinutes={estimatedDurationMinutes}
-                paidOn={detail?.paidOn}
-                completionReport={detail?.completionReport}
-                review={detail?.review}
-                reviewSectionRef={reviewSectionRef}
-              />
+                <WorkOrderSummarySection
+                  amountCents={amountCents}
+                  scheduledOn={scheduledOn}
+                  description={description}
+                  estimatedDurationMinutes={estimatedDurationMinutes}
+                  paidOn={detail?.paidOn}
+                  completionReport={detail?.completionReport}
+                  review={detail?.review}
+                  request={conversationId ? jobRequestState : undefined}
+                />
 
-              <WorkOrderActionsSection
-                workOrderId={resolvedWorkOrderId}
-                status={currentStatus}
-                amountCents={amountCents}
-                canRate={canRate}
-                onOpenReview={() => setIsReviewModalOpen(true)}
-                canReportReview={canReportReview}
-                isReportSubmitting={isReportSubmitting}
-                onReportReview={() => setIsReportModalOpen(true)}
-                reportButtonRef={reportButtonRef}
+                {canReportCompletion && (
+                  <Button
+                    type="button"
+                    variant="brand"
+                    className="h-11 w-full gap-2 rounded-xl text-sm font-semibold"
+                    onClick={() => setStep("report_completion")}
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    {t.workOrderCompletion.informCompletionButton}
+                  </Button>
+                )}
+                {isProviderAwaitingJob && isJobAhead && (
+                  <p
+                    role="note"
+                    className="flex items-start gap-2 rounded-lg bg-brand-neutral px-3 py-2.5 text-small text-muted-foreground"
+                  >
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    {t.workOrderCompletion.servicePendingBanner}
+                  </p>
+                )}
+
+                <WorkOrderActionsSection
+                  workOrderId={resolvedWorkOrderId}
+                  status={currentStatus}
+                  amountCents={amountCents}
+                  canRate={canRate}
+                  onOpenReview={() => setStep("review")}
+                  canReportReview={canReportReview}
+                  isReportSubmitting={isReportSubmitting}
+                  onReportReview={() => setStep("report_review")}
+                />
+              </>
+            )}
+            <footer className="empty:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-brand-line pt-4">
+              <WorkOrderCalendarConnection
+                connection={calendarConnection}
+                profileHref={
+                  isConsumer ? ROUTES.consumer.profile : ROUTES.provider.profile
+                }
+                authorization={calendarAuthorization}
+                appearance="inline"
               />
-            </>
-          )}
-          <footer className="empty:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-brand-line pt-4">
-            <WorkOrderCalendarConnection
-              connection={calendarConnection}
-              profileHref={isConsumer ? ROUTES.consumer.profile : ROUTES.provider.profile}
-              authorization={calendarAuthorization}
-              appearance="inline"
-            />
-            {detail && !hasError && <ClaimOperationLink reference={{ kind: "work_order", id: detail.id }} isConsumer={isConsumer} />}
-          </footer>
-        </div>
+              {onViewConversation && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 gap-1.5 px-2 text-small font-medium text-brand-primary"
+                  onClick={onViewConversation}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.serviceProposals.viewConversation}
+                </Button>
+              )}
+              {detail && !hasError && (
+                <ClaimOperationLink
+                  reference={{ kind: "work_order", id: detail.id }}
+                  isConsumer={isConsumer}
+                />
+              )}
+            </footer>
+          </div>
+        )}
       </Modal>
-
-      {isReportModalOpen && (
-        <ReportReviewModal
-          open={true}
-          onClose={() => setIsReportModalOpen(false)}
-          onCloseAutoFocus={restoreReportFocus}
-          onSubmitReport={submitReport}
-        />
-      )}
-
-      {isReviewModalOpen && (
-        <ReviewWorkOrderModal
-          open={true}
-          onClose={() => setIsReviewModalOpen(false)}
-          workOrderId={resolvedWorkOrderId}
-          counterpartName={counterpartName}
-          onSubmitReview={async (input) => {
-            const res = await createWorkOrderReviewAction(resolvedWorkOrderId, input);
-            if (res.ok) {
-              setDetail((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      review: res.review,
-                    }
-                  : null
-              );
-            }
-            return res;
-          }}
-        />
-      )}
     </>
   );
 }

@@ -111,12 +111,15 @@ export default function ProviderMessagesClient({ session, contacts = [], myUserI
                       providerSurname: selectedContact.consumerSurname,
                       images: activeJobRequest.images,
                     } : activeJobRequest}
-                    serviceProposal={activeServiceProposal || undefined}
+                    serviceProposal={activeServiceProposal}
                     actions={{
                       onAccept: activeJobRequest ? () => setShowRequestModal(true) : undefined,
                       onOpenProposal: activeServiceProposal
                         ? () => setSelectedProposalModal(activeServiceProposal)
                         : undefined,
+                      onCreateProposal: isContactPending
+                        ? undefined
+                        : () => setShowServiceProposalModal(true),
                     }}
                   />
                 }

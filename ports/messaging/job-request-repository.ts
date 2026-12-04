@@ -35,4 +35,5 @@ export interface JobRequestRepository {
   create(data: CreateJobRequestInput): Promise<JobRequestResult>;
   accept(id: number): Promise<void>;
   list(): Promise<JobRequestSummary[]>;
+  findByConversation(conversationId: number): Promise<JobRequestSummary | null>;
 }

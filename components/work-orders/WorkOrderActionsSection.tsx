@@ -1,6 +1,5 @@
 "use client";
 
-import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
 import { Flag, Star } from "lucide-react";
 import { t } from "@/infrastructure/i18n/translations";
@@ -17,7 +16,6 @@ export interface WorkOrderActionsSectionProps {
   canReportReview: boolean;
   isReportSubmitting: boolean;
   onReportReview: () => void;
-  reportButtonRef?: Ref<HTMLButtonElement>;
 }
 
 export function WorkOrderActionsSection({
@@ -29,7 +27,6 @@ export function WorkOrderActionsSection({
   canReportReview,
   isReportSubmitting,
   onReportReview,
-  reportButtonRef,
 }: WorkOrderActionsSectionProps) {
   return (
     <>
@@ -63,7 +60,6 @@ export function WorkOrderActionsSection({
             variant="outline"
             className="w-full h-11 rounded-xl text-sm font-semibold gap-2 cursor-pointer"
             data-testid="report-review-button"
-            ref={reportButtonRef}
             onClick={onReportReview}
             disabled={isReportSubmitting}
             aria-busy={isReportSubmitting}

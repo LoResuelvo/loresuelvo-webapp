@@ -19,3 +19,9 @@ export function formatJobRequestAddress(address?: ServiceAddress | null): string
 export function formatJobRequestCreatedDate(createdOn?: string | null): string | undefined {
   return formatRelativeDateTime(createdOn) || undefined;
 }
+
+export function jobRequestMapsUrl(address?: ServiceAddress | null): string | null {
+  const street = [address?.street, address?.streetNumber].filter(Boolean).join(" ").trim();
+  if (!street) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street}, Argentina`)}`;
+}

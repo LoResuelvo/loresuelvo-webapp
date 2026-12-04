@@ -177,7 +177,7 @@ Then(
   "el reporte no se envía",
   async function (this: CustomWorld) {
     const modal = this.page.getByTestId("report-review-modal");
-    assert.strictEqual(await modal.getByTestId("report-review-success-message").count(), 0);
+    assert.strictEqual(await this.page.getByTestId("work-order-step-notice").count(), 0);
     assert.strictEqual(await modal.getByRole("alert").count(), 1);
   }
 );
@@ -287,10 +287,9 @@ When(
 Then(
   "veo una confirmación de que el reporte fue recibido para revisión",
   async function (this: CustomWorld) {
-    const modal = this.page.getByTestId("report-review-modal");
-    const confirmation = modal.getByTestId("report-review-success-message");
+    const confirmation = this.page.getByTestId("work-order-step-notice");
     await confirmation.waitFor({ state: "visible", timeout: 10000 });
-    await modal.getByRole("button", { name: /cerrar/i }).click();
+    assert.match(await confirmation.innerText(), /recibido para revisión/i);
   }
 );
 
@@ -323,10 +322,10 @@ Then(
     await notice.waitFor({ state: "visible", timeout: 10000 });
     assert.match(await notice.innerText(), /reseña ya fue reportada/i);
     assert.doesNotMatch(await notice.innerText(), /pendiente|recibido para revisión/i);
-    assert.strictEqual(await modal.getByTestId("report-review-success-message").count(), 0);
+    assert.strictEqual(await this.page.getByTestId("work-order-step-notice").count(), 0);
     await this.page
       .getByRole("dialog", { name: /reportar reseña/i })
-      .getByRole("button", { name: /cerrar/i })
+      .getByRole("button", { name: /^Volver a/ })
       .click();
   }
 );

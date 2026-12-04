@@ -10,7 +10,12 @@ import {
   createWorkOrderReviewAction,
   reportWorkOrderReviewAction,
 } from "@/app/work-orders/actions";
+import { getConversationJobRequestAction } from "@/app/job-requests/actions";
 
+
+vi.mock("@/app/job-requests/actions", () => ({
+  getConversationJobRequestAction: vi.fn(),
+}));
 
 vi.mock("@/app/work-orders/actions", () => ({
   getWorkOrderDetailAction: vi.fn(),
@@ -368,221 +373,129 @@ describe("WorkOrderDetailModal", () => {
     });
   });
 
-  it("lets a provider report a visible review and hides the report action after success", async () => {
+  const paidOrderWithReview = (id: number) => ({
+    ok: true as const,
+    detail: {
+      id,
+      serviceProposalId: 42,
+      consumerId: 10,
+      providerId: 1,
+      status: "paid" as const,
+      amountCents: 1500000,
+      scheduledOn: "2026-08-20T10:00:00Z",
+      description: "Reparación de cañería en cocina",
+      acceptedOn: "2026-08-05T10:00:00Z",
+      review: { rating: 4, comment: "La reseña original se conserva." },
+    },
+  });
+
+  it("lets a provider report a visible review as a step of the same window", async () => {
     const user = userEvent.setup();
-    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
-      ok: true,
-      detail: {
-        id: 110,
-        serviceProposalId: 42,
-        consumerId: 10,
-        providerId: 1,
-        status: "paid",
-        amountCents: 1500000,
-        scheduledOn: "2026-08-20T10:00:00Z",
-        description: "Reparación de cañería en cocina",
-        acceptedOn: "2026-08-05T10:00:00Z",
-        review: {
-          rating: 4,
-          comment: "La reseña original se conserva.",
-          description: "La reseña original se conserva.",
-        },
-      },
-    });
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue(paidOrderWithReview(110));
     vi.mocked(reportWorkOrderReviewAction).mockResolvedValue({
       ok: true,
       receipt: { id: 71, status: "pending" },
     });
 
-    render(
-      <WorkOrderDetailModal
-        open={true}
-        onClose={vi.fn()}
-        workOrderId={110}
-        isConsumer={false}
-      />
-    );
+    render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={110} isConsumer={false} />);
 
     await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
-    const modal = screen.getByTestId("report-review-modal");
-    await user.selectOptions(within(modal).getByRole("combobox", { name: "Motivo" }), "personal_data");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    const step = screen.getByRole("dialog", { name: "Reportar reseña" });
+    await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "personal_data");
     await user.type(
-      within(modal).getByRole("textbox", { name: "Explicación (opcional)" }),
+      within(step).getByRole("textbox", { name: "Explicación (opcional)" }),
       "Publica mi teléfono sin autorización."
     );
-    await user.click(within(modal).getByRole("button", { name: "Enviar reporte" }));
+    await user.click(within(step).getByRole("button", { name: "Enviar reporte" }));
 
     expect(reportWorkOrderReviewAction).toHaveBeenCalledWith(110, {
       category: "personal_data",
       explanation: "Publica mi teléfono sin autorización.",
     });
-    expect(await within(modal).findByRole("status")).toHaveTextContent(
+    expect(await screen.findByTestId("work-order-step-notice")).toHaveTextContent(
       "Reporte recibido para revisión."
     );
-    await user.click(within(modal).getByRole("button", { name: "Cerrar" }));
-
+    expect(screen.getByRole("dialog", { name: "Orden de trabajo" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reportar reseña" })).not.toBeInTheDocument();
-    expect(screen.getByTestId("work-order-review-section")).toBeInTheDocument();
     expect(screen.getByText("“La reseña original se conserva.”")).toBeInTheDocument();
     expect(screen.getAllByTestId("star-filled")).toHaveLength(4);
     await waitFor(() => {
-      expect(screen.getByTestId("work-order-review-section")).toHaveFocus();
+      expect(screen.getByTestId("work-order-detail-modal")).toHaveFocus();
     });
   });
 
   it("hides the report action after the server says the review was already reported", async () => {
     const user = userEvent.setup();
-    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
-      ok: true,
-      detail: {
-        id: 111,
-        serviceProposalId: 42,
-        consumerId: 10,
-        providerId: 1,
-        status: "paid",
-        amountCents: 1500000,
-        scheduledOn: "2026-08-20T10:00:00Z",
-        description: "Reparación de cañería en cocina",
-        acceptedOn: "2026-08-05T10:00:00Z",
-        review: { rating: 4, comment: "La reseña original se conserva." },
-      },
-    });
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue(paidOrderWithReview(111));
     vi.mocked(reportWorkOrderReviewAction).mockResolvedValue({ ok: false, status: 409 });
 
-    render(
-      <WorkOrderDetailModal
-        open
-        onClose={vi.fn()}
-        workOrderId={111}
-        isConsumer={false}
-      />
-    );
+    render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={111} isConsumer={false} />);
 
     await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
-    const reportModal = screen.getByTestId("report-review-modal");
-    await user.selectOptions(
-      within(reportModal).getByRole("combobox", { name: "Motivo" }),
-      "spam_advertising"
-    );
-    await user.click(within(reportModal).getByRole("button", { name: "Enviar reporte" }));
+    const step = screen.getByTestId("report-review-modal");
+    await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "spam_advertising");
+    await user.click(within(step).getByRole("button", { name: "Enviar reporte" }));
 
-    expect(await within(reportModal).findByRole("alert")).toHaveTextContent(
+    expect(await within(step).findByRole("alert")).toHaveTextContent(
       "La reseña ya fue reportada y no se puede enviar otro reporte."
     );
-    expect(within(reportModal).queryByTestId("report-review-success-message")).not.toBeInTheDocument();
-    await user.click(
-      within(screen.getByRole("dialog", { name: "Reportar reseña" })).getByRole("button", {
-        name: "Cerrar",
-      })
-    );
+    await user.click(screen.getByRole("button", { name: "Volver a Orden de trabajo" }));
 
+    expect(screen.queryByTestId("work-order-step-notice")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reportar reseña" })).not.toBeInTheDocument();
     expect(screen.getByText("“La reseña original se conserva.”")).toBeInTheDocument();
-    expect(screen.getAllByTestId("star-filled")).toHaveLength(4);
   });
 
-  it("returns focus to the report action after cancelling without submitting", async () => {
+  it("goes back to the job without reporting when the step is cancelled", async () => {
     const user = userEvent.setup();
-    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
-      ok: true,
-      detail: {
-        id: 112,
-        serviceProposalId: 42,
-        consumerId: 10,
-        providerId: 1,
-        status: "paid",
-        amountCents: 1500000,
-        scheduledOn: "2026-08-20T10:00:00Z",
-        description: "Reparación de cañería en cocina",
-        acceptedOn: "2026-08-05T10:00:00Z",
-        review: { rating: 4, comment: "La reseña original se conserva." },
-      },
-    });
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue(paidOrderWithReview(112));
 
-    render(
-      <WorkOrderDetailModal
-        open
-        onClose={vi.fn()}
-        workOrderId={112}
-        isConsumer={false}
-      />
-    );
-
-    const reportButton = await screen.findByRole("button", { name: "Reportar reseña" });
-    await user.click(reportButton);
-    const reportModal = screen.getByTestId("report-review-modal");
-    await user.selectOptions(
-      within(reportModal).getByRole("combobox", { name: "Motivo" }),
-      "personal_data"
-    );
-    await user.type(
-      within(reportModal).getByRole("textbox", { name: "Explicación (opcional)" }),
-      "Publica mi teléfono sin mi autorización."
-    );
-    await user.click(within(reportModal).getByRole("button", { name: "Cancelar" }));
-
-    expect(reportWorkOrderReviewAction).not.toHaveBeenCalled();
-    await waitFor(() => {
-      expect(reportButton).toHaveFocus();
-    });
-    expect(screen.getByText("“La reseña original se conserva.”")).toBeInTheDocument();
-    expect(screen.getAllByTestId("star-filled")).toHaveLength(4);
-  });
-
-  it("keeps a pending report owned by its order after the dialog closes", async () => {
-    const user = userEvent.setup();
-    let resolveReport: ((result: { ok: true; receipt: { id: number; status: "pending" } }) => void) | undefined;
-    const pendingReport = new Promise<{ ok: true; receipt: { id: number; status: "pending" } }>(
-      (resolve) => {
-        resolveReport = resolve;
-      }
-    );
-    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
-      ok: true,
-      detail: {
-        id: 113,
-        serviceProposalId: 42,
-        consumerId: 10,
-        providerId: 1,
-        status: "paid",
-        amountCents: 1500000,
-        scheduledOn: "2026-08-20T10:00:00Z",
-        description: "Reparación de cañería en cocina",
-        acceptedOn: "2026-08-05T10:00:00Z",
-        review: { rating: 4, comment: "La reseña original se conserva." },
-      },
-    });
-    vi.mocked(reportWorkOrderReviewAction).mockReturnValue(pendingReport);
-
-    render(
-      <WorkOrderDetailModal
-        open
-        onClose={vi.fn()}
-        workOrderId={113}
-        isConsumer={false}
-      />
-    );
+    render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={112} isConsumer={false} />);
 
     await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
-    const reportModal = screen.getByTestId("report-review-modal");
-    await user.selectOptions(
-      within(reportModal).getByRole("combobox", { name: "Motivo" }),
-      "personal_data"
+    const step = screen.getByTestId("report-review-modal");
+    await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "personal_data");
+    await user.click(within(step).getByRole("button", { name: "Cancelar" }));
+
+    expect(reportWorkOrderReviewAction).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Orden de trabajo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reportar reseña" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("work-order-detail-modal")).toHaveFocus();
+    });
+  });
+
+  it("goes back to the job on Escape while a report is still being sent", async () => {
+    const user = userEvent.setup();
+    let resolveReport: ((result: { ok: true; receipt: { id: number; status: "pending" } }) => void) | undefined;
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue(paidOrderWithReview(113));
+    vi.mocked(reportWorkOrderReviewAction).mockReturnValue(
+      new Promise((resolve) => {
+        resolveReport = resolve;
+      })
     );
-    await user.click(within(reportModal).getByRole("button", { name: "Enviar reporte" }));
+    const onClose = vi.fn();
+
+    render(<WorkOrderDetailModal open onClose={onClose} workOrderId={113} isConsumer={false} />);
+
+    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    const step = screen.getByTestId("report-review-modal");
+    await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "personal_data");
+    await user.click(within(step).getByRole("button", { name: "Enviar reporte" }));
     expect(reportWorkOrderReviewAction).toHaveBeenCalledTimes(1);
 
     await user.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(screen.getByTestId("work-order-review-section")).toHaveFocus();
-    });
-    const pendingButton = screen.getByRole("button", { name: "Enviando reporte..." });
+
+    expect(onClose).not.toHaveBeenCalled();
+    const pendingButton = await screen.findByRole("button", { name: "Enviando reporte..." });
     expect(pendingButton).toBeDisabled();
     await user.click(pendingButton);
     expect(reportWorkOrderReviewAction).toHaveBeenCalledTimes(1);
 
     resolveReport?.({ ok: true, receipt: { id: 71, status: "pending" } });
     await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Enviando reporte..." })).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Reportar reseña" })).not.toBeInTheDocument();
     });
   });
@@ -632,7 +545,7 @@ describe("WorkOrderDetailModal", () => {
     expect(await screen.findByRole("button", { name: "Reportar reseña" })).toBeInTheDocument();
   });
 
-  it("returns focus to the detail region when the active order has no review", async () => {
+  it("returns to the job of a different order opened while a step was showing", async () => {
     const user = userEvent.setup();
     vi.mocked(getWorkOrderDetailAction).mockImplementation(async (id) => ({
       ok: true,
@@ -656,18 +569,14 @@ describe("WorkOrderDetailModal", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
-    rerender(
-      <WorkOrderDetailModal open onClose={onClose} workOrderId={117} isConsumer={false} />
-    );
+    rerender(<WorkOrderDetailModal open onClose={onClose} workOrderId={117} isConsumer={false} />);
 
     await screen.findByText("#117");
-    await waitFor(() => {
-      expect(screen.queryByTestId("report-review-modal")).not.toBeInTheDocument();
-      expect(screen.getByTestId("work-order-detail-modal")).toHaveFocus();
-    });
+    expect(screen.queryByTestId("report-review-modal")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Orden de trabajo" })).toBeInTheDocument();
   });
 
-  it("should open review modal when clicking 'Calificar servicio' and update detail on success", async () => {
+  it("lets the consumer rate the job as a step and shows the review on the card", async () => {
     const user = userEvent.setup();
     vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
       ok: true,
@@ -684,53 +593,25 @@ describe("WorkOrderDetailModal", () => {
         paidOn: "2026-08-21T14:30:00Z",
       },
     });
-
     vi.mocked(createWorkOrderReviewAction).mockResolvedValue({
       ok: true,
-      review: {
-        rating: 5,
-        comment: "Excelente servicio",
-        createdOn: "2026-08-21T15:00:00Z",
-      },
+      review: { rating: 5, comment: "Excelente servicio", createdOn: "2026-08-21T15:00:00Z" },
     });
 
-    render(
-      <WorkOrderDetailModal
-        open={true}
-        onClose={vi.fn()}
-        workOrderId={10}
-        isConsumer={true}
-      />
-    );
+    render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} isConsumer counterpartName="Juan" />);
 
-    const rateBtn = await screen.findByTestId("open-review-button");
-    await user.click(rateBtn);
+    await user.click(await screen.findByTestId("open-review-button"));
+    expect(screen.getByRole("dialog", { name: "Calificar servicio" })).toBeInTheDocument();
 
-    expect(screen.getByTestId("review-work-order-modal")).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "5 estrellas" }));
+    await user.type(screen.getByTestId("review-comment-input"), "Excelente servicio");
+    await user.click(screen.getByTestId("submit-review-button"));
 
-    const star5 = screen.getByRole("radio", { name: "5 estrellas" });
-    await user.click(star5);
-
-    const commentInput = screen.getByTestId("review-comment-input");
-    await user.type(commentInput, "Excelente servicio");
-
-    const submitBtn = screen.getByTestId("submit-review-button");
-    await user.click(submitBtn);
-
-    expect(createWorkOrderReviewAction).toHaveBeenCalledWith(10, {
-      rating: 5,
-      comment: "Excelente servicio",
-    });
-
-    const successBox = await screen.findByTestId("review-success-message");
-    const closeSuccessBtn = within(successBox).getByRole("button", { name: "Cerrar" });
-    await user.click(closeSuccessBtn);
-
-    await waitFor(() => {
-      expect(screen.queryByTestId("open-review-button")).not.toBeInTheDocument();
-      expect(screen.getByTestId("work-order-review-section")).toBeInTheDocument();
-      expect(screen.getByText("“Excelente servicio”")).toBeInTheDocument();
-    });
+    expect(createWorkOrderReviewAction).toHaveBeenCalledWith(10, { rating: 5, comment: "Excelente servicio" });
+    expect(await screen.findByTestId("work-order-step-notice")).toHaveTextContent("Reseña registrada con éxito");
+    expect(screen.getByRole("dialog", { name: "Trabajo con Juan" })).toBeInTheDocument();
+    expect(screen.queryByTestId("open-review-button")).not.toBeInTheDocument();
+    expect(screen.getByText("“Excelente servicio”")).toBeInTheDocument();
   });
 
   it("updates order detail when work_order realtime notification arrives", async () => {
@@ -920,5 +801,118 @@ describe("WorkOrderDetailModal", () => {
     expect(await screen.findByText("Pendiente de pago")).toBeInTheDocument();
     expect(screen.queryByTestId("work-order-refresh-error")).not.toBeInTheDocument();
     expect(screen.getByText("Reparación pendiente")).toBeInTheDocument();
+  });
+
+  describe("as a job card", () => {
+    const scheduledJob = {
+      id: 10,
+      serviceProposalId: 42,
+      consumerId: 10,
+      providerId: 1,
+      status: "scheduled" as const,
+      amountCents: 6800000,
+      scheduledOn: "2026-01-10T21:00:00Z",
+      description: "Service de split con control de presión.",
+      estimatedDurationMinutes: 120,
+      acceptedOn: "2026-01-05T10:00:00Z",
+    };
+
+    beforeEach(() => {
+      vi.mocked(getWorkOrderDetailAction).mockResolvedValue({ ok: true, detail: scheduledJob });
+      vi.mocked(getConversationJobRequestAction).mockResolvedValue({
+        ok: true,
+        jobRequest: {
+          id: 7,
+          conversationId: 30,
+          title: "Aire acondicionado split no enfría",
+          description: "Tira aire a temperatura ambiente.",
+          requester: { name: "Lucas", surname: "Pereyra" },
+          images: [],
+          serviceAddress: { street: "Avenida Corrientes", streetNumber: "4320", floor: "3", unit: "B" },
+        },
+      });
+    });
+
+    it("shows where the job takes place and what the consumer asked for", async () => {
+      render(
+        <WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} conversationId={30} isConsumer={false} counterpartName="Lucas" />
+      );
+
+      expect(await screen.findByText("Avenida Corrientes 4320, Piso 3, Depto. B")).toBeInTheDocument();
+      expect(getConversationJobRequestAction).toHaveBeenCalledWith(30);
+      expect(screen.getByRole("link", { name: /Abrir Avenida Corrientes 4320/ })).toHaveAttribute(
+        "href",
+        expect.stringContaining("google.com/maps/search"),
+      );
+      expect(screen.getByRole("dialog", { name: "Trabajo con Lucas" })).toBeInTheDocument();
+    });
+
+    it("keeps the original request folded under the agreed job until it is opened", async () => {
+      const user = userEvent.setup();
+      render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} conversationId={30} isConsumer counterpartName="Juan" />);
+
+      const request = await screen.findByTestId("job-request-origin");
+      expect(screen.getByRole("heading", { name: "Trabajo acordado" })).toBeInTheDocument();
+      expect(request).not.toHaveAttribute("open");
+
+      await user.click(within(request).getByText("Pedido original"));
+
+      expect(request).toHaveAttribute("open");
+      expect(within(request).getByText("Tira aire a temperatura ambiente.")).toBeVisible();
+    });
+
+    it("opens straight on the report step when asked to and goes back to the job", async () => {
+      const user = userEvent.setup();
+      render(
+        <WorkOrderDetailModal
+          open onClose={vi.fn()} workOrderId={10} conversationId={30} isConsumer={false}
+          counterpartName="Lucas" initialStep="report_completion"
+        />
+      );
+
+      expect(screen.getByRole("dialog", { name: "Marcar trabajo como terminado" })).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Volver a Trabajo con Lucas" }));
+
+      expect(screen.getByRole("dialog", { name: "Trabajo con Lucas" })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: "Informar finalización" })).toBeInTheDocument();
+    });
+
+    it("says so when the address cannot be loaded", async () => {
+      vi.mocked(getConversationJobRequestAction).mockResolvedValue({ ok: false, status: 500 });
+
+      render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} conversationId={30} isConsumer={false} />);
+
+      expect(await screen.findByText("No pudimos cargar la dirección.")).toBeInTheDocument();
+    });
+
+    it("lets the provider report a job whose date already passed", async () => {
+      render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} conversationId={30} isConsumer={false} />);
+
+      expect(await screen.findByRole("button", { name: "Informar finalización" })).toBeInTheDocument();
+    });
+
+    it("does not ask the provider to report a job still ahead", async () => {
+      vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
+        ok: true,
+        detail: { ...scheduledJob, scheduledOn: "2999-01-10T21:00:00Z" },
+      });
+
+      render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} conversationId={30} isConsumer={false} />);
+
+      await screen.findByText("Avenida Corrientes 4320, Piso 3, Depto. B");
+      expect(screen.queryByRole("button", { name: "Informar finalización" })).not.toBeInTheDocument();
+      expect(screen.getByRole("note")).toHaveTextContent("El servicio aún no fue realizado.");
+    });
+
+    it("offers to go back to the conversation", async () => {
+      const onViewConversation = vi.fn();
+      render(
+        <WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} conversationId={30} onViewConversation={onViewConversation} />
+      );
+
+      await userEvent.click(await screen.findByRole("button", { name: "Ver conversación" }));
+      expect(onViewConversation).toHaveBeenCalled();
+    });
   });
 });

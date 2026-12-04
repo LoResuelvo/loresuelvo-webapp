@@ -1,13 +1,21 @@
 "use client";
 
-import type { Ref } from "react";
 import { CheckCircle2, Star } from "lucide-react";
 import { Money } from "@/domain/shared/Money";
-import { Duration } from "@/domain/shared/Duration";
 import { CompletionEvidenceSection } from "./CompletionEvidenceSection";
+import { JobWhenAndWhere } from "./JobWhenAndWhere";
+import { JobRequestOrigin } from "./JobRequestOrigin";
+import { ExpandableText } from "./ExpandableText";
 import { t } from "@/infrastructure/i18n/translations";
-import { formatCompactDateTime, formatDateTime } from "@/lib/date/date-utils";
+import { formatDateTime } from "@/lib/date/date-utils";
 import type { WorkOrderDetail } from "@/domain/work-order/types";
+import type { JobRequestSummary } from "@/ports/messaging/job-request-repository";
+
+export interface WorkOrderJobRequestState {
+  jobRequest: JobRequestSummary | null;
+  isLoading: boolean;
+  hasError: boolean;
+}
 
 export interface WorkOrderSummarySectionProps {
   amountCents: number;
@@ -17,8 +25,10 @@ export interface WorkOrderSummarySectionProps {
   paidOn?: string;
   completionReport?: WorkOrderDetail["completionReport"];
   review?: WorkOrderDetail["review"];
-  reviewSectionRef?: Ref<HTMLDivElement>;
+  request?: WorkOrderJobRequestState;
 }
+
+const NO_REQUEST: WorkOrderJobRequestState = { jobRequest: null, isLoading: false, hasError: false };
 
 export function WorkOrderSummarySection({
   amountCents,
@@ -28,28 +38,35 @@ export function WorkOrderSummarySection({
   paidOn,
   completionReport,
   review,
-  reviewSectionRef,
+  request = NO_REQUEST,
 }: WorkOrderSummarySectionProps) {
-  const duration = Duration.format(estimatedDurationMinutes);
-
   return (
     <div className="space-y-4">
-      <section aria-label={t.workOrderDetail.amountLabel} className="space-y-1">
-        <p className="text-caption font-medium text-muted-foreground">{t.workOrderDetail.amountLabel}</p>
-        <p className="text-3xl font-bold leading-none text-foreground tabular-nums">
-          {Money.format(Money.create(amountCents))}
-        </p>
-        <p className="text-sm font-medium text-muted-foreground tabular-nums">
-          <span>{formatCompactDateTime(scheduledOn)}</span>
-          {duration && (
-            <>
-              <span aria-hidden="true"> · </span>
-              <span data-testid="work-order-duration-info">{duration}</span>
-            </>
-          )}
-        </p>
+      <JobWhenAndWhere
+        scheduledOn={scheduledOn}
+        estimatedDurationMinutes={estimatedDurationMinutes}
+        address={request.jobRequest?.serviceAddress}
+        isAddressLoading={request.isLoading}
+        hasAddressError={request.hasError}
+      />
+
+      <section aria-labelledby="work-order-agreement-title" className="space-y-1.5">
+        <div className="flex items-baseline justify-between gap-4">
+          <h4 id="work-order-agreement-title" className="text-caption font-medium text-muted-foreground">
+            {t.workOrderDetail.agreementTitle}
+          </h4>
+          <p className="flex items-baseline gap-1.5">
+            <span className="sr-only">{t.workOrderDetail.totalLabel}</span>
+            <span className="font-amount text-body-lg font-semibold text-foreground">
+              {Money.format(Money.create(amountCents))}
+            </span>
+          </p>
+        </div>
+        {description && (
+          <ExpandableText text={description} className="text-body leading-relaxed text-foreground" />
+        )}
         {paidOn && (
-          <p data-testid="work-order-paid-info" className="flex items-center gap-1.5 pt-1 text-sm text-brand-secondary">
+          <p data-testid="work-order-paid-info" className="flex items-center gap-1.5 pt-1 text-small text-brand-secondary">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t.workOrderDetail.paidOnLabel}</span>
             <span className="font-medium tabular-nums">{formatDateTime(paidOn)}</span>
@@ -57,14 +74,7 @@ export function WorkOrderSummarySection({
         )}
       </section>
 
-      {description && (
-        <section className="space-y-1 border-t border-brand-line pt-4">
-          <h4 className="text-caption font-medium text-muted-foreground">{t.workOrderDetail.descriptionLabel}</h4>
-          <p className="text-body leading-relaxed text-foreground whitespace-pre-wrap">
-            {description}
-          </p>
-        </section>
-      )}
+      {request.jobRequest && <JobRequestOrigin jobRequest={request.jobRequest} />}
 
       {completionReport && (
         <CompletionEvidenceSection report={completionReport} />
@@ -75,9 +85,7 @@ export function WorkOrderSummarySection({
           data-testid="work-order-review-section"
           role="region"
           aria-label={t.workOrderDetail.reviewSectionTitle}
-          tabIndex={-1}
-          ref={reviewSectionRef}
-          className="space-y-2 border-t border-brand-line pt-4 focus:outline-none"
+          className="space-y-2 border-t border-brand-line pt-4"
         >
           <div className="flex items-center justify-between">
             <h4 className="text-caption font-medium text-muted-foreground">

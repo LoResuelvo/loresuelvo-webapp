@@ -10,7 +10,6 @@ export const workOrderCompletion = {
   submitButton: "Enviar reporte",
   submittingButton: "Enviando reporte...",
   successMessage: "Reporte de finalización enviado exitosamente.",
-  closeButton: "Cerrar",
   cancelButton: "Cancelar",
   photoCount: (count: number, max: number) => `${count}/${max} fotos`,
   informCompletionButton: "Informar finalización",
@@ -27,11 +26,10 @@ export const workOrderCompletion = {
 };
 
 export const workOrderDetail = {
-  modalTitle: "Detalle de la orden de trabajo",
   orderLabel: "Orden de trabajo",
   orderNumberLabel: "Orden",
   workWith: (name: string) => `Trabajo con ${name}`,
-  viewDetailButton: "Ver detalle de la orden",
+  backTo: (title: string) => `Volver a ${title}`,
   amountLabel: "Monto acordado",
   scheduledOnLabel: "Fecha y hora del servicio",
   durationLabel: "Duración estimada",
@@ -48,6 +46,20 @@ export const workOrderDetail = {
   loadingText: "Cargando detalle...",
   errorMessage: "No se pudo cargar el detalle de la orden. Probá de nuevo.",
   closeButton: "Cerrar",
+  whenLabel: "Cuándo",
+  whereLabel: "Dónde",
+  addressLoading: "Buscando la dirección…",
+  addressUnavailable: "No pudimos cargar la dirección.",
+  directions: "Cómo llegar",
+  directionsLabel: (address: string) => `Abrir ${address} en Google Maps`,
+  requestTitle: "Pedido original",
+  requestPhotos: "Fotos del pedido",
+  requestPhotosCount: (count: number) => (count === 1 ? "1 foto" : `${count} fotos`),
+  requestedOn: (date: string) => `Pedido ${date}`,
+  agreementTitle: "Trabajo acordado",
+  showMore: "Ver más",
+  showLess: "Ver menos",
+  totalLabel: "Total",
   hiringProgress: {
     label: "Avance de la contratación",
     steps: {
@@ -63,7 +75,6 @@ export const workOrderDetail = {
 
 export const workOrderReview = {
   modalTitle: "Calificar servicio",
-  titleWith: (name: string) => `¿Cómo te fue con ${name}?`,
   ratingDescriptions: ["Muy malo", "Malo", "Regular", "Bueno", "Excelente"],
   ratingLabel: "Puntuación del servicio",
   ratingRequired: "Seleccioná una calificación para continuar",
@@ -72,7 +83,6 @@ export const workOrderReview = {
   submitButton: "Enviar reseña",
   submittingButton: "Enviando reseña...",
   cancelButton: "Cancelar",
-  closeButton: "Cerrar",
   successMessage: "Reseña registrada con éxito",
   errors: {
     requiredRating: "Debes seleccionar una calificación de 1 a 5 estrellas.",
@@ -104,7 +114,6 @@ export const workOrderReviewReport = {
   submitButton: "Enviar reporte",
   submittingButton: "Enviando reporte...",
   cancelButton: "Cancelar",
-  closeButton: "Cerrar",
   alreadyReported: "La reseña ya fue reportada y no se puede enviar otro reporte.",
   successMessage: "Reporte recibido para revisión.",
   submitErrors: {

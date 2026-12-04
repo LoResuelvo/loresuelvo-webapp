@@ -37,6 +37,7 @@ describe("get-conversation-detail", () => {
     list: vi.fn(),
     create: vi.fn(),
     accept: vi.fn(),
+    findByConversation: vi.fn(),
   };
 
   describe("getConversationDetail", () => {

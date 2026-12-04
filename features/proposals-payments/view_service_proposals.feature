@@ -109,10 +109,10 @@ Feature: US-54 Visualizar propuestas de servicio
     When elijo "Pagar saldo" en la tarjeta del trabajo de "Carla Díaz"
     Then se abre el detalle de la orden de trabajo
 
-  Scenario: 19-VPS Ver el saldo cobrado en un trabajo pagado
+  Scenario: 19-VPS Ver un trabajo pagado en su ficha
     Given que estoy en mis trabajos como prestador con trabajos en distintas etapas
     When abro el detalle del trabajo de "Sofía Paz"
-    Then veo "Saldo cobrado" en lugar de "Saldo a cobrar"
+    Then se abre la ficha del trabajo con "Sofía"
     And veo que el cliente ya pagó el saldo
 
   Scenario: 20-VPS Ver el historial agrupado por mes
@@ -120,3 +120,9 @@ Feature: US-54 Visualizar propuestas de servicio
     When selecciono la pestaña "Historial"
     Then veo los trabajos cerrados agrupados por mes
     And veo el trabajo de "Sofía Paz" con el estado "Cobrado"
+
+  Scenario: 21-VPS Ver dónde es el trabajo y qué pidió el cliente
+    Given que estoy en mis trabajos como prestador con trabajos en distintas etapas
+    When abro el detalle del trabajo de "Lucía Torres"
+    Then veo que el trabajo es en "Avenida Corrientes 4320" con un enlace para llegar
+    And al abrir el pedido original veo "El split no enfría"

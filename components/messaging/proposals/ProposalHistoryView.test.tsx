@@ -23,6 +23,9 @@ vi.mock("@/app/work-orders/actions", () => ({
   getWorkOrderDetailAction: vi.fn().mockResolvedValue({ ok: false, status: 500 }),
   listMyWorkOrdersAction: vi.fn().mockResolvedValue({ ok: true, workOrders: [] }),
 }));
+vi.mock("@/app/job-requests/actions", () => ({
+  getConversationJobRequestAction: vi.fn().mockResolvedValue({ ok: true, jobRequest: null }),
+}));
 vi.mock("@/app/claims/actions", () => ({
   listClaimsAction: vi.fn().mockResolvedValue({ ok: true, data: { items: [], page: 1, limit: 100, total: 0 } }),
 }));
@@ -83,10 +86,9 @@ describe("ProposalHistoryView", () => {
     await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     if (surface === "detail") {
       await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-      await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     const target = surface === "detail"
-      ? within(screen.getByTestId("work-order-detail-modal"))
+      ? within(await screen.findByTestId("work-order-detail-modal"))
       : screen;
     expect(target.getByRole("status")).toHaveTextContent(t.profile.calendar.orderConnectionError);
     expect(screen.getAllByText(t.profile.calendar.orderConnectionError)).toHaveLength(1);
@@ -120,10 +122,9 @@ describe("ProposalHistoryView", () => {
     await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     if (surface === "detail") {
       await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-      await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     const target = surface === "detail"
-      ? within(screen.getByTestId("work-order-detail-modal"))
+      ? within(await screen.findByTestId("work-order-detail-modal"))
       : screen;
     expect(target.getByRole("status")).toHaveTextContent("Consultando el estado de tu cuenta de Google Calendar…");
     expect(target.getByText("Pintura")).toBeInTheDocument();
@@ -159,15 +160,13 @@ describe("ProposalHistoryView", () => {
     await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     if (surface === "detail") {
       await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-      await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     await user.click(screen.getByRole("button", { name: t.profile.calendar.reauthorizeAction }));
     expect(await screen.findByRole("alert")).toHaveTextContent(t.profile.calendar.authorizationError);
     if (surface === "list") {
       await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-      await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
-    const modal = screen.getByTestId("work-order-detail-modal");
+    const modal = await screen.findByTestId("work-order-detail-modal");
     expect(within(modal).getByRole("alert")).toHaveTextContent(t.profile.calendar.authorizationError);
     expect(screen.getAllByText(t.profile.calendar.authorizationError)).toHaveLength(1);
     expect(screen.queryByText("Internal calendar provider failure")).not.toBeInTheDocument();
@@ -186,6 +185,13 @@ describe("ProposalHistoryView", () => {
       role: isProvider ? "provider" : "consumer", calendarConnectionStatus: "action_required",
     });
     vi.mocked(startCalendarAuthorizationAction).mockReturnValue(new Promise(() => {}));
+    const order = {
+      id: 10, serviceProposalId: 2, consumerId: 10, providerId: 1, status: "scheduled" as const,
+      amountCents: 2000000, scheduledOn: "2026-07-06T10:00:00-03:00", description: "Pintura",
+      estimatedDurationMinutes: 90, acceptedOn: "2026-07-05T10:00:00Z",
+    };
+    vi.mocked(getWorkOrderByProposalAction).mockResolvedValue({ ok: true, workOrder: order });
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({ ok: true, detail: order });
     render(<ProposalHistoryView proposals={[{
       ...mockProposals[1], counterpart: { ...mockProposals[1].counterpart, role: isProvider ? "consumer" : "provider" },
     }]} isProvider={isProvider} />);
@@ -197,9 +203,8 @@ describe("ProposalHistoryView", () => {
     expect(listAction).toHaveAccessibleName("Conectando con Google Calendar…");
     await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-    await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
 
-    expect(within(screen.getByTestId("work-order-detail-modal"))
+    expect(within(await screen.findByTestId("work-order-detail-modal"))
       .getByRole("button", { name: "Conectando con Google Calendar…" })).toBeDisabled();
     expect(startCalendarAuthorizationAction).toHaveBeenCalledTimes(1);
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
@@ -211,6 +216,13 @@ describe("ProposalHistoryView", () => {
       id: 10, firstName: "Ana", lastName: "Pérez", email: "ana@example.com",
       role, calendarConnectionStatus: "action_required",
     });
+    const order = {
+      id: 10, serviceProposalId: 2, consumerId: 10, providerId: 1, status: "scheduled" as const,
+      amountCents: 2000000, scheduledOn: "2026-07-06T10:00:00-03:00", description: "Pintura",
+      estimatedDurationMinutes: 90, acceptedOn: "2026-07-05T10:00:00Z",
+    };
+    vi.mocked(getWorkOrderByProposalAction).mockResolvedValue({ ok: true, workOrder: order });
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({ ok: true, detail: order });
     render(<ProposalHistoryView proposals={[{
       ...mockProposals[1], counterpart: { ...mockProposals[1].counterpart, role: isProvider ? "consumer" : "provider" },
     }]} isProvider={isProvider} />);
@@ -219,9 +231,8 @@ describe("ProposalHistoryView", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Google Calendar requiere autorización");
     fireEvent.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-    fireEvent.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
 
-    const detail = within(screen.getByTestId("work-order-detail-modal"));
+    const detail = within(await screen.findByTestId("work-order-detail-modal"));
     expect(detail.getByRole("status")).toHaveTextContent("Google Calendar requiere autorización");
     expect(detail.getByRole("button", { name: "Reautorizar Google Calendar" })).toBeEnabled();
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
@@ -542,6 +553,35 @@ describe("ProposalHistoryView", () => {
       within(screen.getByRole("region", { name: new RegExp(`^${title}`) }))
         .getAllByRole("heading", { level: 3 })
         .map((heading) => heading.textContent);
+
+    it("opens an accepted job as its job card and a pending proposal as a proposal", async () => {
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+      await screen.findByTestId("tab-pending-to_close");
+
+      openTab("Agenda");
+      fireEvent.click(screen.getByRole("button", { name: /^Ver detalles de propuesta de Próximo/ }));
+      expect(await screen.findByTestId("work-order-detail-modal")).toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Trabajo con Próximo" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+
+      openTab("Propuestas");
+      fireEvent.click(screen.getByRole("button", { name: /^Ver detalles de propuesta de Esperando/ }));
+      expect(await screen.findByTestId("service-proposal-detail-modal")).toBeInTheDocument();
+    });
+
+    it("opens the job card straight on the report step from the row and goes back to the job", async () => {
+      const user = userEvent.setup();
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+      await screen.findByTestId("tab-pending-to_close");
+      const late = within(screen.getByRole("region", { name: /^Para informar/ }));
+
+      await user.click(late.getByRole("button", { name: t.workOrderCompletion.informCompletionButton }));
+
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      expect(screen.getByRole("dialog", { name: t.workOrderCompletion.modalTitle })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Volver a Trabajo con Atrasado" }));
+      expect(screen.getByRole("dialog", { name: "Trabajo con Atrasado" })).toBeInTheDocument();
+    });
 
     it("opens on Por cerrar and marks it when the provider has a job to report", async () => {
       render(<ProposalHistoryView proposals={jobs} isProvider={true} />);

@@ -42,22 +42,13 @@ async function openWorkOrderModalDirectly(
 
   const card = await showJob(world);
 
-  const detailModal = world.page.getByTestId("service-proposal-detail-modal");
+  const workOrderModal = world.page.getByTestId("work-order-detail-modal");
   for (let i = 0; i < 5; i++) {
     await card.click();
-    const isModalVisible = await detailModal.isVisible().catch(() => false);
+    const isModalVisible = await workOrderModal.isVisible().catch(() => false);
     if (isModalVisible) break;
     await world.page.waitForTimeout(300);
   }
-  await detailModal.waitFor({ state: "visible", timeout: 10000 });
-
-  const viewDetailButton = world.page.getByRole("button", {
-    name: /ver detalle de la orden/i,
-  });
-  await viewDetailButton.waitFor({ state: "visible", timeout: 10000 });
-  await viewDetailButton.click();
-
-  const workOrderModal = world.page.getByTestId("work-order-detail-modal");
   await workOrderModal.waitFor({ state: "visible", timeout: 10000 });
 }
 

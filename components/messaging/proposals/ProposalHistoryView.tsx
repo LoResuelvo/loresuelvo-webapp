@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ServiceProposalSummary } from "@/domain/messaging/types";
 import type { JobTab } from "@/domain/work-order/job-stage";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
-import ReportWorkCompletionModal from "@/components/work-orders/ReportWorkCompletionModal";
-import { WorkOrderDetailModal } from "@/components/work-orders/WorkOrderDetailModal";
+import { WorkOrderDetailModal, type WorkOrderCardStep } from "@/components/work-orders/WorkOrderDetailModal";
 import WorkOrderCalendarConnection from "@/components/work-orders/WorkOrderCalendarConnection";
 import { useWorkOrderCalendarConnection } from "@/components/work-orders/useWorkOrderCalendarConnection";
 import { useCalendarAuthorization } from "@/components/profile/useCalendarAuthorization";
@@ -28,7 +27,7 @@ interface ProposalHistoryViewProps {
   isProvider: boolean;
 }
 
-type OpenJobAction = { kind: "report_completion" | "pay_balance"; proposal: ServiceProposalSummary; workOrderId: number };
+type OpenJob = { proposal: ServiceProposalSummary; workOrderId: number; step: WorkOrderCardStep };
 
 const monthTitle = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
 
@@ -65,7 +64,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
   const [selectedTab, setSelectedTab] = useState<JobTab | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProposalId, setSelectedProposalId] = useState<number | null>(null);
-  const [openAction, setOpenAction] = useState<OpenJobAction | null>(null);
+  const [openJob, setOpenJob] = useState<OpenJob | null>(null);
   const router = useRouter();
   const calendarConnection = useWorkOrderCalendarConnection();
   const calendarAuthorization = useCalendarAuthorization();
@@ -93,11 +92,18 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
   const openConversation = (proposal: ServiceProposalSummary) => {
     const counterpartId = proposal.counterpart.id;
     setSelectedProposalId(null);
+    setOpenJob(null);
     router.push(
       isProvider
         ? `${ROUTES.provider.messages}?consumer_id=${counterpartId}`
         : `${ROUTES.consumer.messages}?provider_id=${counterpartId}`
     );
+  };
+
+  const openDetail = (proposal: ServiceProposalSummary) => {
+    const workOrder = proposal.status === "accepted" ? progressFor(proposal.id).workOrder : null;
+    if (workOrder) setOpenJob({ proposal, workOrderId: workOrder.id, step: "detail" });
+    else setSelectedProposalId(proposal.id);
   };
 
   const runAction = (action: JobAction, proposal: ServiceProposalSummary) => {
@@ -106,7 +112,12 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
       return;
     }
     const workOrder = progressFor(proposal.id).workOrder;
-    if (workOrder) setOpenAction({ kind: action, proposal, workOrderId: workOrder.id });
+    if (!workOrder) return;
+    setOpenJob({
+      proposal,
+      workOrderId: workOrder.id,
+      step: action === "report_completion" ? "report_completion" : "detail",
+    });
   };
 
   return (
@@ -125,7 +136,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
         connection={calendarConnection}
         profileHref={isProvider ? ROUTES.provider.profile : ROUTES.consumer.profile}
         authorization={calendarAuthorization}
-        showError={!selectedProposal}
+        showError={!selectedProposal && !openJob}
       />
 
       {refreshError && (
@@ -162,7 +173,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
                     <JobRow
                       entry={entry}
                       isProvider={isProvider}
-                      onOpenDetail={() => setSelectedProposalId(entry.proposal.id)}
+                      onOpenDetail={() => openDetail(entry.proposal)}
                       onAction={(action) => runAction(action, entry.proposal)}
                     />
                   </div>
@@ -183,29 +194,25 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
         />
       )}
 
-      {openAction?.kind === "report_completion" && (
-        <ReportWorkCompletionModal
-          open={true}
-          workOrderId={openAction.workOrderId}
-          onClose={() => setOpenAction(null)}
-          onSuccess={() => {
-            reloadProgress().catch(() => undefined);
-          }}
-        />
-      )}
-
-      {openAction?.kind === "pay_balance" && (
+      {openJob && (
         <WorkOrderDetailModal
           open={true}
-          onClose={() => setOpenAction(null)}
-          workOrderId={openAction.workOrderId}
-          initialAmountCents={openAction.proposal.amountCents}
-          initialScheduledOn={openAction.proposal.scheduledOn}
-          initialDescription={openAction.proposal.description}
+          onClose={() => setOpenJob(null)}
+          workOrderId={openJob.workOrderId}
+          initialStep={openJob.step}
+          conversationId={openJob.proposal.conversationId}
+          initialAmountCents={openJob.proposal.amountCents}
+          initialScheduledOn={openJob.proposal.scheduledOn}
+          initialDescription={openJob.proposal.description}
+          initialEstimatedDurationMinutes={openJob.proposal.estimatedDurationMinutes}
           isConsumer={!isProvider}
-          counterpartName={openAction.proposal.counterpart.name}
+          counterpartName={openJob.proposal.counterpart.name}
           calendarConnection={calendarConnection}
           calendarAuthorization={calendarAuthorization}
+          onViewConversation={() => openConversation(openJob.proposal)}
+          onCompletionReported={() => {
+            reloadProgress().catch(() => undefined);
+          }}
         />
       )}
     </div>

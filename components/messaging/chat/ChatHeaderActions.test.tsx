@@ -119,4 +119,51 @@ describe("ChatHeaderActions", () => {
     expect(handleAccept).toHaveBeenCalledTimes(1);
     expect(handleViewJobRequest).not.toHaveBeenCalled();
   });
+
+  describe("creating a proposal", () => {
+    const proposal = {
+      id: 42,
+      conversationId: 10,
+      amountCents: 3000000,
+      scheduledOn: "2026-09-01T15:00:00Z",
+      description: "Reparación",
+      estimatedDurationMinutes: 60,
+      createdOn: "2026-08-18T14:00:00Z",
+      counterpart: { id: 1, role: "consumer" as const, name: "Lucía", surname: "Torres" },
+    };
+
+    it.each([
+      { case: "no proposal yet", serviceProposal: null },
+      { case: "the last one was rejected", serviceProposal: { ...proposal, status: "rejected" as const } },
+    ])("offers it to the provider when there is $case", ({ serviceProposal }) => {
+      const onCreateProposal = vi.fn();
+      render(
+        <ChatHeaderActions
+          conversationState={{ isProvider: true }}
+          serviceProposal={serviceProposal}
+          actions={{ onCreateProposal }}
+        />
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Crear propuesta" }));
+
+      expect(onCreateProposal).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      { case: "proposals are still loading", serviceProposal: undefined },
+      { case: "a proposal is waiting for an answer", serviceProposal: { ...proposal, status: "pending" as const } },
+      { case: "a proposal was accepted", serviceProposal: { ...proposal, status: "accepted" as const } },
+    ])("does not offer it when $case", ({ serviceProposal }) => {
+      render(
+        <ChatHeaderActions
+          conversationState={{ isProvider: true }}
+          serviceProposal={serviceProposal}
+          actions={{ onCreateProposal: vi.fn() }}
+        />
+      );
+
+      expect(screen.queryByRole("button", { name: "Crear propuesta" })).not.toBeInTheDocument();
+    });
+  });
 });

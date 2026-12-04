@@ -35,7 +35,7 @@ interface LoadConversationDataOptions<TRequest, TActiveRequest> {
   requestGenerationsRef: MutableRefObject<RequestGenerations>;
   isMountedRef: MutableRefObject<boolean>;
   setActiveJobRequest: Dispatch<SetStateAction<TActiveRequest | null | undefined>>;
-  setActiveServiceProposal: Dispatch<SetStateAction<ServiceProposalSummary | null>>;
+  setActiveServiceProposal: Dispatch<SetStateAction<ServiceProposalSummary | null | undefined>>;
   setJobRequestError: Dispatch<SetStateAction<boolean>>;
   setProposalError: Dispatch<SetStateAction<boolean>>;
   getJobRequest: (conversationId: string) => Promise<TRequest | null>;
@@ -92,7 +92,7 @@ function loadConversationData<TRequest, TActiveRequest>(
 
   if (!preserveCurrent) {
     setActiveJobRequest(undefined);
-    setActiveServiceProposal(null);
+    setActiveServiceProposal(undefined);
   }
   setJobRequestError(false);
   setProposalError(false);
@@ -128,7 +128,7 @@ export function useConversationRelatedData<TRequest, TActiveRequest>({
   mapJobRequest,
 }: UseConversationRelatedDataOptions<TRequest, TActiveRequest>) {
   const [activeJobRequest, setActiveJobRequest] = useState<TActiveRequest | null | undefined>(undefined);
-  const [activeServiceProposal, setActiveServiceProposal] = useState<ServiceProposalSummary | null>(null);
+  const [activeServiceProposal, setActiveServiceProposal] = useState<ServiceProposalSummary | null | undefined>(undefined);
   const [jobRequestError, setJobRequestError] = useState(false);
   const [proposalError, setProposalError] = useState(false);
   const selectedCounterpartIdRef = useRef(selectedCounterpartId);
@@ -153,7 +153,7 @@ export function useConversationRelatedData<TRequest, TActiveRequest>({
     requestGenerationsRef.current.proposal += 1;
     loadedConversationRef.current = null;
     setActiveJobRequest(undefined);
-    setActiveServiceProposal(null);
+    setActiveServiceProposal(undefined);
     setJobRequestError(false);
     setProposalError(false);
   }, [selectedCounterpartId]);

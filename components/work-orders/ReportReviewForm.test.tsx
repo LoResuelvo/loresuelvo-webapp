@@ -1,12 +1,18 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
-import { ReportReviewModal } from "./ReportReviewModal";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ReportReviewForm } from "./ReportReviewForm";
 
-describe("ReportReviewModal", () => {
+describe("ReportReviewForm", () => {
+  const reported = vi.fn();
+
+  beforeEach(() => {
+    reported.mockClear();
+  });
+
   it("should offer the four report reasons", () => {
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={vi.fn()} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={vi.fn()} onReported={reported} />
     );
 
     expect(screen.getByRole("option", { name: "Lenguaje abusivo" })).toHaveValue(
@@ -23,12 +29,12 @@ describe("ReportReviewModal", () => {
     ).toHaveValue("unrelated_content");
   });
 
-  it("should submit a selected reason and explanation and show confirmation", async () => {
+  it("should submit a selected reason and explanation and tell the job card it was reported", async () => {
     const user = userEvent.setup();
     const submitReport = vi.fn().mockResolvedValue({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Motivo" }), "personal_data");
@@ -42,18 +48,16 @@ describe("ReportReviewModal", () => {
       category: "personal_data",
       explanation: "Publica mi teléfono sin mi autorización.",
     });
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Reporte recibido para revisión."
-    );
+    await waitFor(() => expect(reported).toHaveBeenCalledTimes(1));
   });
 
-  it("should close a completed report without submitting it", async () => {
+  it("should go back without submitting when cancelled", async () => {
     const user = userEvent.setup();
     const close = vi.fn();
     const submitReport = vi.fn().mockResolvedValue({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={close} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={close} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Motivo" }), "personal_data");
@@ -67,12 +71,12 @@ describe("ReportReviewModal", () => {
     expect(submitReport).not.toHaveBeenCalled();
   });
 
-  it("should show an already-reported notice without showing submission success", async () => {
+  it("should show an already-reported notice without finishing the step", async () => {
     const user = userEvent.setup();
     const submitReport = vi.fn().mockResolvedValue({ ok: false, status: 409 });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(
@@ -84,7 +88,7 @@ describe("ReportReviewModal", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "La reseña ya fue reportada y no se puede enviar otro reporte."
     );
-    expect(screen.queryByTestId("report-review-success-message")).not.toBeInTheDocument();
+    expect(reported).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -99,7 +103,7 @@ describe("ReportReviewModal", () => {
     const submitReport = vi.fn().mockResolvedValue({ ok: false, status });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Motivo" }), "personal_data");
@@ -107,7 +111,7 @@ describe("ReportReviewModal", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.getByRole("button", { name: "Enviar reporte" })).toBeEnabled();
-    expect(screen.queryByTestId("report-review-success-message")).not.toBeInTheDocument();
+    expect(reported).not.toHaveBeenCalled();
   });
 
   it("should preserve the filled form and allow retry after a rejected submission", async () => {
@@ -118,7 +122,7 @@ describe("ReportReviewModal", () => {
       .mockResolvedValueOnce({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     const reason = screen.getByRole("combobox", { name: "Motivo" });
@@ -138,9 +142,7 @@ describe("ReportReviewModal", () => {
     await user.click(screen.getByRole("button", { name: "Enviar reporte" }));
 
     expect(submitReport).toHaveBeenCalledTimes(2);
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Reporte recibido para revisión."
-    );
+    await waitFor(() => expect(reported).toHaveBeenCalledTimes(1));
   });
 
   it("should omit an empty optional explanation from the submission", async () => {
@@ -148,7 +150,7 @@ describe("ReportReviewModal", () => {
     const submitReport = vi.fn().mockResolvedValue({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(
@@ -165,7 +167,7 @@ describe("ReportReviewModal", () => {
     const submitReport = vi.fn().mockResolvedValue({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(
@@ -188,7 +190,7 @@ describe("ReportReviewModal", () => {
     const submitReport = vi.fn().mockResolvedValue({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.click(screen.getByRole("button", { name: "Enviar reporte" }));
@@ -208,7 +210,7 @@ describe("ReportReviewModal", () => {
     const explanation = "😀".repeat(501);
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Motivo" }), "personal_data");
@@ -231,7 +233,7 @@ describe("ReportReviewModal", () => {
     const submitReport = vi.fn().mockResolvedValue({ ok: true });
 
     render(
-      <ReportReviewModal open={true} onClose={vi.fn()} onSubmitReport={submitReport} />
+      <ReportReviewForm onCancel={vi.fn()} onSubmitReport={submitReport} onReported={reported} />
     );
 
     await user.selectOptions(

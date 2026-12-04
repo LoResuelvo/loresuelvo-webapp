@@ -126,14 +126,14 @@ async function openProposalDetail(world: CustomWorld) {
 
   const card = await showJob(world);
 
-  const detailModal = world.page.getByTestId("service-proposal-detail-modal");
+  const jobCard = world.page.getByTestId("work-order-detail-modal");
   for (let i = 0; i < 5; i++) {
     await card.click();
-    const isModalVisible = await detailModal.isVisible().catch(() => false);
-    if (isModalVisible) break;
+    const isCardVisible = await jobCard.isVisible().catch(() => false);
+    if (isCardVisible) break;
     await world.page.waitForTimeout(300);
   }
-  await detailModal.waitFor({ state: "visible", timeout: 10000 });
+  await jobCard.waitFor({ state: "visible", timeout: 10000 });
 }
 
 async function openCompletionReportModal(world: CustomWorld) {
@@ -183,8 +183,8 @@ Given(
 When(
   "visualizo las acciones disponibles",
   async function (this: CustomWorld) {
-    const detailModal = this.page.getByTestId("service-proposal-detail-modal");
-    await detailModal.waitFor({ state: "visible" });
+    const jobCard = this.page.getByTestId("work-order-detail-modal");
+    await jobCard.getByTestId("work-order-detail-loading").waitFor({ state: "detached" });
   }
 );
 
@@ -320,9 +320,9 @@ When(
 Then(
   "veo un mensaje de éxito indicando que el reporte fue enviado",
   async function (this: CustomWorld) {
-    const successMsg = this.page.getByText(/reporte de finalización enviado exitosamente|finalización informada|reporte enviado/i);
-    await successMsg.waitFor({ state: "visible", timeout: 10000 });
-    assert.ok(await successMsg.isVisible(), "No se muestra el mensaje de éxito");
+    const notice = this.page.getByTestId("work-order-step-notice");
+    await notice.waitFor({ state: "visible", timeout: 10000 });
+    assert.match(await notice.innerText(), /reporte de finalización enviado exitosamente/i);
   }
 );
 

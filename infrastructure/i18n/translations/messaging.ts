@@ -34,6 +34,7 @@ export const messaging = {
   previewTitle: "Vista previa de imagen",
   enlargeImage: "Ampliar imagen",
   closePreview: "Cerrar vista previa",
+  createProposalAction: "Crear propuesta",
   attachmentMenu: {
     openMenu: "Abrir menú de acciones",
     attachImages: "Adjuntar imágenes",

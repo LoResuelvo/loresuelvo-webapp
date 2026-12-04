@@ -2,7 +2,8 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ApiJobRequestRepository } from "./api-job-request-repository";
 import * as baseClient from "@/infrastructure/api/base-client";
 
-vi.mock("@/infrastructure/api/base-client", () => ({
+vi.mock("@/infrastructure/api/base-client", async (importOriginal) => ({
+  ApiClientError: (await importOriginal<typeof import("@/infrastructure/api/base-client")>()).ApiClientError,
   api: {
     post: vi.fn(),
     get: vi.fn(),
@@ -165,6 +166,52 @@ describe("ApiJobRequestRepository", () => {
         requester: { name: "Ana", surname: "Pérez" },
         images: [],
       });
+    });
+  });
+
+  describe("findByConversation", () => {
+    it("reads the request of the conversation with its address", async () => {
+      (baseClient.api.get as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 7,
+        conversation_id: 30,
+        title: "Aire acondicionado split no enfría",
+        description: "Tira aire a temperatura ambiente.",
+        status: "accepted",
+        requester: { name: "Lucas", surname: "Pereyra" },
+        service_address: { street: "Avenida Corrientes", street_number: "4320", floor: "3" },
+        created_on: "2026-11-20T12:00:00Z",
+        images: [],
+      });
+
+      const found = await repository.findByConversation(30);
+
+      expect(baseClient.api.get).toHaveBeenCalledWith("/conversations/30/job-request");
+      expect(found).toEqual({
+        id: 7,
+        conversationId: 30,
+        title: "Aire acondicionado split no enfría",
+        description: "Tira aire a temperatura ambiente.",
+        requester: { name: "Lucas", surname: "Pereyra" },
+        images: [],
+        serviceAddress: { street: "Avenida Corrientes", streetNumber: "4320", floor: "3", unit: undefined },
+        createdOn: "2026-11-20T12:00:00Z",
+      });
+    });
+
+    it("returns null when the conversation has no request", async () => {
+      (baseClient.api.get as ReturnType<typeof vi.fn>).mockRejectedValue(
+        new baseClient.ApiClientError(404, "Not Found"),
+      );
+
+      await expect(repository.findByConversation(30)).resolves.toBeNull();
+    });
+
+    it("propagates other failures", async () => {
+      (baseClient.api.get as ReturnType<typeof vi.fn>).mockRejectedValue(
+        new baseClient.ApiClientError(500, "Internal Server Error"),
+      );
+
+      await expect(repository.findByConversation(30)).rejects.toThrow();
     });
   });
 });

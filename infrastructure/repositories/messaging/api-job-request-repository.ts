@@ -1,4 +1,4 @@
-import { api } from "@/infrastructure/api/base-client";
+import { api, ApiClientError } from "@/infrastructure/api/base-client";
 import type {
   CreateJobRequestInput,
   JobRequestResult,
@@ -60,18 +60,30 @@ export class ApiJobRequestRepository implements JobRequestRepository {
 
   async list(): Promise<JobRequestSummary[]> {
     const data = await api.get<ApiJobRequestSummary[]>("/job-requests");
-    return data.map((item) => {
-      const serviceAddress = mapServiceAddress(item.service_address);
-      return {
-        id: item.id,
-        conversationId: item.conversation_id,
-        title: item.title,
-        description: item.description,
-        requester: item.requester,
-        images: mapApiImages(item.images),
-        ...(serviceAddress ? { serviceAddress } : {}),
-        ...(item.created_on ? { createdOn: item.created_on } : {}),
-      };
-    });
+    return data.map(mapJobRequestSummary);
   }
+
+  async findByConversation(conversationId: number): Promise<JobRequestSummary | null> {
+    try {
+      const data = await api.get<ApiJobRequestSummary>(`/conversations/${conversationId}/job-request`);
+      return mapJobRequestSummary(data);
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status === 404) return null;
+      throw error;
+    }
+  }
+}
+
+function mapJobRequestSummary(item: ApiJobRequestSummary): JobRequestSummary {
+  const serviceAddress = mapServiceAddress(item.service_address);
+  return {
+    id: item.id,
+    conversationId: item.conversation_id,
+    title: item.title,
+    description: item.description,
+    requester: item.requester,
+    images: mapApiImages(item.images),
+    ...(serviceAddress ? { serviceAddress } : {}),
+    ...(item.created_on ? { createdOn: item.created_on } : {}),
+  };
 }

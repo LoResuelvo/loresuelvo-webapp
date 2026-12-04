@@ -71,7 +71,7 @@ export function ProposalScheduleSection({
                 className={cn(
                   "w-full justify-start text-left font-normal bg-transparent border-input cursor-pointer",
                   !scheduledDate && "text-muted-foreground",
-                  dateError && "border-red-500 focus-visible:ring-red-500"
+                  dateError && "border-destructive focus-visible:ring-destructive"
                 )}
                 disabled={disabled}
               >
@@ -97,9 +97,9 @@ export function ProposalScheduleSection({
             onValueChange={onChangeTime}
             disabled={disabled}
           >
-            <SelectTrigger id="scheduledTime" className={dateError ? "border-red-500 focus:ring-red-500" : ""}>
+            <SelectTrigger id="scheduledTime" className={dateError ? "border-destructive focus:ring-destructive" : ""}>
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-slate-500" />
+                <Clock className="w-4 h-4 text-muted-foreground" />
                 <SelectValue placeholder="Seleccionar" />
               </div>
             </SelectTrigger>
@@ -114,7 +114,7 @@ export function ProposalScheduleSection({
         </div>
       </div>
       {dateError && (
-        <p className="text-sm text-red-500 font-medium animate-in fade-in duration-200">
+        <p className="text-sm text-destructive font-medium animate-in fade-in duration-200">
           {dateError}
         </p>
       )}
@@ -129,10 +129,10 @@ export function ProposalScheduleSection({
         >
           <SelectTrigger
             id="estimatedDurationMinutes"
-            className={durationError ? " border-red-500 focus:ring-red-500" : ""}
+            className={durationError ? " border-destructive focus:ring-destructive" : ""}
           >
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-slate-500" />
+              <Clock className="w-4 h-4 text-muted-foreground" />
               <SelectValue placeholder={t.messaging.serviceProposal.durationPlaceholder} />
             </div>
           </SelectTrigger>
@@ -156,7 +156,7 @@ export function ProposalScheduleSection({
               placeholder={t.messaging.serviceProposal.durationCustomPlaceholder}
               value={estimatedDurationMinutes}
               onChange={(e) => onChangeCustomDuration(e.target.value)}
-              className={durationError ? "border-red-500 focus-visible:ring-red-500" : ""}
+              className={durationError ? "border-destructive focus-visible:ring-destructive" : ""}
               disabled={disabled}
               autoFocus
             />
@@ -164,7 +164,7 @@ export function ProposalScheduleSection({
         )}
 
         {durationError && (
-          <p className="text-sm text-red-500 font-medium animate-in fade-in duration-200">
+          <p className="text-sm text-destructive font-medium animate-in fade-in duration-200">
             {durationError}
           </p>
         )}

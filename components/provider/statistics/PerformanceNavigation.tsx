@@ -11,19 +11,24 @@ export function PerformanceNavigation({ active }: { active: "activity" | "collec
   ] as const;
 
   return (
-    <nav aria-label={t.providerActivity.title} className="flex flex-wrap gap-2">
-      {tabs.map(({ key, href, label }) => (
-        <Link
-          key={key}
-          href={href}
-          aria-current={active === key ? "page" : undefined}
-          className={`rounded-lg px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-brand-secondary ${
-            active === key ? "bg-brand-secondary/20 text-brand-secondary" : "bg-white text-slate-600 hover:bg-slate-100"
-          }`}
-        >
-          {label}
-        </Link>
-      ))}
+    <nav aria-label={t.providerActivity.title} className="-mx-1 overflow-x-auto">
+      <ul className="mx-1 flex min-w-max gap-1 border-b border-brand-line">
+        {tabs.map(({ key, href, label }) => (
+          <li key={key}>
+            <Link
+              href={href}
+              aria-current={active === key ? "page" : undefined}
+              className={`-mb-px inline-block border-b-2 px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-secondary ${
+                active === key
+                  ? "border-brand-accent text-brand-primary"
+                  : "border-transparent text-muted-foreground hover:border-brand-line hover:text-brand-primary"
+              }`}
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

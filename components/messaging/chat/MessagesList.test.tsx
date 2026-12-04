@@ -277,7 +277,7 @@ describe("MessagesList - scroll preservation across conversations", () => {
     );
 
     expect(screen.getByTestId("service-proposal-panel")).toBeInTheDocument();
-    expect(screen.getByText("$ 15.000,00")).toBeInTheDocument();
+    expect(screen.getByText("$ 15.000")).toBeInTheDocument();
 
     const ctaButton = screen.getByRole("button", { name: /revisar y pagar seña/i });
     fireEvent.click(ctaButton);

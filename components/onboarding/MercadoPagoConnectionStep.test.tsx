@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { MercadoPagoConnectionStep } from "./MercadoPagoConnectionStep";
 import { startMercadoPagoConnectionAction } from "@/app/onboarding/mercado-pago-actions";
 import { ROUTES } from "@/lib/routes";
+import { t } from "@/infrastructure/i18n/translations";
 
 const mockPush = vi.fn();
 
@@ -57,7 +58,7 @@ describe("MercadoPagoConnectionStep", () => {
     const connectButton = screen.getByRole("button", { name: "Conectar con Mercado Pago" });
     fireEvent.click(connectButton);
 
-    const errorMessage = await screen.findByText("Hubo un problema al iniciar la conexión. Inténtalo nuevamente.");
+    const errorMessage = await screen.findByText(t.onboarding.mercadoPago.errorGeneric);
     expect(errorMessage).toBeInTheDocument();
     expect(connectButton).not.toBeDisabled();
     expect(connectButton).toHaveTextContent("Conectar con Mercado Pago");

@@ -12,14 +12,14 @@ function CollectionDetailError({ error, pending, hasCursor, onRetry, onReset }: 
   return (
     <section aria-labelledby="collection-detail-error-title" className="space-y-3">
       <h2 id="collection-detail-error-title" className="text-xl font-semibold">{t.providerCollections.detail}</h2>
-      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-900 space-y-3">
+      <div role="alert" className="rounded-xl border border-destructive/25 bg-badge-danger-bg p-4 text-badge-danger-fg space-y-3">
         <p>{error}</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             disabled={pending}
             onClick={onRetry}
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-brand-secondary"
+            className="rounded-lg bg-destructive px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-destructive disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-brand-secondary"
           >
             {t.providerCollections.retry}
           </button>
@@ -28,7 +28,7 @@ function CollectionDetailError({ error, pending, hasCursor, onRetry, onReset }: 
               type="button"
               disabled={pending}
               onClick={onReset}
-              className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 shadow-sm border border-slate-300 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-brand-secondary"
+              className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm border border-border hover:bg-muted/60 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-brand-secondary"
             >
               {t.providerCollections.firstPage}
             </button>

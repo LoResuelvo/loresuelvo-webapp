@@ -28,10 +28,10 @@ export function PaymentSuccessView({ isServiceBalance = false }: PaymentSuccessV
     <>
       <StatusBadge variant="success" icon={CheckCircle2} />
       <div className="space-y-2.5 max-w-sm sm:max-w-md">
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-snug">
           {title}
         </h1>
-        <p className="text-sm sm:text-base leading-relaxed text-slate-600">
+        <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
           {description}
         </p>
       </div>

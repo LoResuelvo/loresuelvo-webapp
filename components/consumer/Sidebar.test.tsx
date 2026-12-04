@@ -28,3 +28,16 @@ describe("Sidebar", () => {
     );
   });
 });
+
+describe("Sidebar - opción activa", () => {
+  it("marca solo la sección actual con aria-current", () => {
+    mockUsePathname.mockReturnValue("/consumidor/mis-servicios");
+    render(<Sidebar />);
+
+    const activeLinks = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page");
+    expect(activeLinks).toHaveLength(1);
+    expect(activeLinks[0]).toHaveAttribute("href", "/consumidor/mis-servicios");
+  });
+});

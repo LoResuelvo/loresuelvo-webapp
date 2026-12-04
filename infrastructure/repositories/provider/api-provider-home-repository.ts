@@ -2,18 +2,14 @@ import { api } from "@/infrastructure/api/base-client";
 import { ProviderHomeDashboard, ProviderWorkRequest } from "@/domain/provider/types";
 import { ProviderHomeRepository } from "@/ports/provider/provider-home-repository";
 
-import { ApiMessageImage } from "@/infrastructure/api/types";
+import type { ApiJobRequestSummary, ApiServiceAddress } from "@/infrastructure/api/types";
+import { formatRelativeDateTime } from "@/lib/date/date-utils";
 
-interface ApiWorkRequest {
-  id: number;
-  conversation_id: number;
-  title: string;
-  description: string;
-  requester: {
-    name: string;
-    surname: string;
-  };
-  images?: ApiMessageImage[];
+type ApiWorkRequest = ApiJobRequestSummary;
+
+function formatStreetAddress(address?: ApiServiceAddress | null): string {
+  if (!address) return "";
+  return [address.street, address.street_number].filter(Boolean).join(" ").trim();
 }
 
 function transformApiWorkRequest(apiRequest: ApiWorkRequest): ProviderWorkRequest {
@@ -24,8 +20,8 @@ function transformApiWorkRequest(apiRequest: ApiWorkRequest): ProviderWorkReques
     problemTitle: apiRequest.title,
     category: "",
     description: apiRequest.description,
-    location: "",
-    publishedAtLabel: "Ahora",
+    location: formatStreetAddress(apiRequest.service_address),
+    publishedAtLabel: formatRelativeDateTime(apiRequest.created_on),
     unreadMessagesCount: 0,
     images: apiRequest.images
       ? apiRequest.images.map((img) => ({

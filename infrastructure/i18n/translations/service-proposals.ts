@@ -1,19 +1,79 @@
 export const serviceProposals = {
-  sectionTitle: "Propuestas de Servicio",
+  sectionTitle: "Propuestas de servicio",
   emptyState: "No tenés propuestas de servicio",
   viewConversation: "Ver conversación",
   statusPending: "Pendiente",
   statusAccepted: "Aceptada",
   statusRejected: "Rechazada",
+  card: {
+    amount: "Monto",
+    scheduledOn: "Fecha y hora",
+    description: "Descripción",
+  },
   tabs: {
     pending: "Pendientes",
     accepted: "Aceptadas",
     rejected: "Rechazadas",
   },
+  jobs: {
+    subtitle: (isProvider: boolean) =>
+      isProvider
+        ? "Tus propuestas, tu agenda y lo que falta cobrar."
+        : "Tus propuestas, tus servicios agendados y lo que falta pagar.",
+    progress: (step: number, total: number, label: string) => `Paso ${step} de ${total}: ${label}`,
+    progressDone: "Contratación completa",
+    tabs: {
+      proposals: "Propuestas",
+      agenda: "Agenda",
+      to_close: "Por cerrar",
+      history: "Historial",
+    },
+    pendingActions: (count: number) => (count === 1 ? "1 pendiente de tu parte" : `${count} pendientes de tu parte`),
+    emptyTab: {
+      proposals: (isProvider: boolean) =>
+        isProvider ? "No tenés propuestas esperando respuesta." : "No tenés propuestas para revisar.",
+      agenda: "No tenés trabajos agendados.",
+      to_close: "No hay trabajos por cerrar.",
+      history: "Todavía no hay trabajos cerrados.",
+    },
+    searchLabel: "Buscar",
+    searchPlaceholder: (isProvider: boolean) =>
+      isProvider ? "Buscar por cliente o descripción" : "Buscar por prestador, rubro o descripción",
+    clearSearch: "Limpiar búsqueda",
+    noResults: (query: string) => `No encontramos resultados para "${query}".`,
+    groups: {
+      today: "Hoy",
+      tomorrow: "Mañana",
+      this_week: "Esta semana",
+      later: "Más adelante",
+      to_report: (isProvider: boolean) => (isProvider ? "Para informar" : "Esperando que el prestador informe"),
+      awaiting_payment: (isProvider: boolean) => (isProvider ? "Esperando el pago del cliente" : "Saldo a pagar"),
+      proposals: (isProvider: boolean) => (isProvider ? "Esperando respuesta del cliente" : "Para revisar"),
+    },
+    status: {
+      pending: (isProvider: boolean) => (isProvider ? "Esperando al cliente" : "Falta pagar la seña"),
+      accepted: "Aceptada",
+      rejected: "Rechazada",
+      upcoming: "Agendado",
+      to_report: (isProvider: boolean) => (isProvider ? "Para informar" : "Esperando finalización"),
+      awaiting_payment: (isProvider: boolean) => (isProvider ? "Esperando pago" : "Saldo a pagar"),
+      paid: (isProvider: boolean) => (isProvider ? "Cobrado" : "Pagado"),
+    },
+    openClaim: "Con reclamo",
+    actions: {
+      reportCompletion: "Informar finalización",
+      payBalance: "Pagar saldo",
+      payDeposit: "Pagar seña",
+    },
+    stageNotes: {
+      awaitingPayment: "Ya informaste la finalización. Falta que el cliente pague el saldo.",
+      paid: "El cliente pagó el saldo. El trabajo está terminado.",
+    },
+  },
   consumerHome: {
-    pendingTitle: "Propuestas Pendientes",
+    pendingTitle: "Propuestas pendientes",
     pendingSubtitle: "Requieren tu revisión",
-    acceptedTitle: "Servicios Próximos",
+    acceptedTitle: "Servicios próximos",
     emptyPending: "No tenés propuestas pendientes",
     emptyAccepted: "No tenés servicios próximos agendados",
     prevProposal: "Propuesta anterior",
@@ -22,7 +82,18 @@ export const serviceProposals = {
     nextService: "Siguiente servicio",
   },
   chatPanel: {
-    title: "Propuesta de Servicio",
+    title: "Propuesta de servicio",
+    proposalFrom: (name: string) => (name ? `Propuesta de ${name}` : "Propuesta de servicio"),
+    ownProposalTitle: "Tu propuesta",
+    proposalFor: (name: string) => (name ? `Tu propuesta para ${name}` : "Tu propuesta"),
+    receiptLabel: "Condiciones de la propuesta",
+    settlement: {
+      consumerPaysNow: (amount: string) => `Pagás ahora ${amount} de seña`,
+      consumerRestLater: "el resto al terminar",
+      providerDepositReceived: "Seña recibida",
+      providerBalanceToCollect: "Saldo a cobrar",
+      providerBalanceCollected: "Saldo cobrado",
+    },
     amountLabel: "Presupuesto total",
     dateLabel: "Fecha y hora",
     durationLabel: "Duración estimada",

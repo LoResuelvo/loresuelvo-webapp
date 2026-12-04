@@ -1,5 +1,5 @@
-import { Input } from "@/components/ui/input";
 import { t } from "@/infrastructure/i18n/translations";
+import { StatisticsDateField } from "./StatisticsDateField";
 
 interface StatisticsDateFieldsProps {
   readonly from: string;
@@ -13,14 +13,8 @@ interface StatisticsDateFieldsProps {
 export function StatisticsDateFields({ from, through, onFromChange, onThroughChange, helpId, required }: StatisticsDateFieldsProps) {
   return (
     <>
-      <label className="space-y-1 text-sm">
-        {t.providerActivity.from}
-        <Input type="date" required={required} value={from} onChange={event => onFromChange(event.target.value)} aria-describedby={helpId} />
-      </label>
-      <label className="space-y-1 text-sm">
-        {t.providerActivity.through}
-        <Input type="date" required={required} value={through} onChange={event => onThroughChange(event.target.value)} aria-describedby={helpId} />
-      </label>
+      <StatisticsDateField label={t.providerActivity.from} value={from} onChange={onFromChange} helpId={helpId} required={required} />
+      <StatisticsDateField label={t.providerActivity.through} value={through} onChange={onThroughChange} helpId={helpId} required={required} />
     </>
   );
 }

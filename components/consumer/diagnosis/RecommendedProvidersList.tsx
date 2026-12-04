@@ -31,7 +31,7 @@ export function RecommendedProvidersList({
   if (!providers || providers.length === 0) {
     return (
       <div className={cn("flex flex-col gap-1", className)}>
-<h3 className="text-2xl font-semibold">{t.aiDiagnosis.recommendedProviders}</h3>
+        <h3 className="text-subtitle font-semibold text-brand-primary">{t.aiDiagnosis.recommendedProviders}</h3>
         <InfoBanner tone="info">{t.aiDiagnosis.noProvidersFound}</InfoBanner>
       </div>
     );
@@ -55,12 +55,12 @@ export function RecommendedProvidersList({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <h3 className="text-2xl font-semibold">{t.aiDiagnosis.recommendedProviders}</h3>
-      <p data-testid="professionals-count" className="mt-0 text-base text-slate-700">
+      <h3 className="text-subtitle font-semibold text-brand-primary">{t.aiDiagnosis.recommendedProviders}</h3>
+      <p data-testid="professionals-count" className="mt-0 text-small text-muted-foreground">
         {t.aiDiagnosis.professionalsCount(total)}
       </p>
-{needsScroll ? (
-        <div className="rounded-xl border border-brand-primary/20 overflow-hidden">
+      {needsScroll ? (
+        <div className="rounded-md border border-border overflow-hidden">
           <div
             data-testid="providers-scroll-container"
             className="max-h-80 overflow-y-auto p-4 flex flex-col gap-3 [scrollbar-width:thin] [scrollbar-color:theme(colors.brand.primary)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-brand-primary [&::-webkit-scrollbar-thumb]:rounded-full"

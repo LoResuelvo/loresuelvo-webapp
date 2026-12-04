@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Wrench } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
 import { t } from "@/infrastructure/i18n/translations";
 import { cn } from "@/lib/utils";
@@ -10,28 +10,34 @@ interface CategoryHeaderProps {
 }
 
 export default function CategoryHeader({ categoryName, className }: CategoryHeaderProps) {
+  const { header } = t.consumerSearch;
+  const title = categoryName ? header.titleForCategory(categoryName) : header.title;
+
   return (
     <div className={cn("mb-8", className)}>
-      <div className="flex items-center gap-4 mb-6">
-        <Link
-          href={ROUTES.consumer.home}
-          className="flex items-center justify-center w-10 h-10 rounded-full border border-slate-200 bg-white text-slate-600 hover:text-brand-primary hover:bg-slate-50 transition-all shadow-sm group"
-          title={t.consumerSearch.header.backTitle}
-        >
-          <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-0.5" />
-        </Link>
+      <nav aria-label={header.breadcrumbLabel} className="mb-3">
+        <ol className="flex items-center gap-1.5 text-small text-muted-foreground">
+          <li>
+            <Link
+              href={ROUTES.consumer.home}
+              className="inline-flex items-center gap-1.5 rounded-sm font-medium hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {header.categoriesLink}
+            </Link>
+          </li>
+          {categoryName && (
+            <>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="font-medium text-brand-primary">
+                {categoryName}
+              </li>
+            </>
+          )}
+        </ol>
+      </nav>
 
-        {categoryName ? (
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-caption font-extrabold tracking-wider bg-emerald-50 text-emerald-700 uppercase border border-emerald-200/50 shadow-sm">
-            <Wrench className="w-3.5 h-3.5" aria-hidden="true" />
-            {t.consumerSearch.header.categoryPrefix} {categoryName}
-          </span>
-        ) : null}
-      </div>
-
-      <h2 className="text-3xl font-extrabold tracking-tight text-brand-primary">
-        {t.consumerSearch.header.title}
-      </h2>
+      <h2 className="text-3xl font-extrabold tracking-tight text-brand-primary">{title}</h2>
     </div>
   );
 }

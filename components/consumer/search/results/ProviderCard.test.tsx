@@ -58,7 +58,7 @@ describe('ProviderCard', () => {
         expect(screen.queryByText(/trabajos/i)).not.toBeInTheDocument();
     });
 
-    it("displays 'Sin reseñas aún' and no review count when the provider has no reviews", () => {
+    it("displays the 'Nuevo en LoResuelvo' badge and no review count when the provider has no reviews", () => {
         const mockProvider = {
             id: 1,
             name: "Juan",
@@ -71,7 +71,7 @@ describe('ProviderCard', () => {
 
         render(<ProviderCard provider={mockProvider} />);
 
-        expect(screen.getByText("Sin reseñas aún")).toBeInTheDocument();
+        expect(screen.getByText("Nuevo en LoResuelvo")).toBeInTheDocument();
         expect(screen.queryByText(/0 reseñas/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/trabajos/i)).not.toBeInTheDocument();
     });
@@ -90,7 +90,7 @@ describe('ProviderCard', () => {
         render(<ProviderCard provider={mockProvider} />);
 
         expect(screen.getByText("(1 reseña)")).toBeInTheDocument();
-        expect(screen.queryByText("Sin reseñas aún")).not.toBeInTheDocument();
+        expect(screen.queryByText("Nuevo en LoResuelvo")).not.toBeInTheDocument();
     });
 
     it("renders rating stars as decorative content", () => {

@@ -12,8 +12,8 @@ import {
 } from "@/app/consumidor/mensajes-ia/actions";
 import type { AiConversationContact } from "@/domain/messaging/types";
 import { ROUTES } from "@/lib/routes";
-import ContactItem from "@/components/messaging/contacts/ContactItem";
-import { Bot } from "lucide-react";
+import { Plus } from "lucide-react";
+import { AiConversationListItem } from "./AiConversationListItem";
 import { t } from "@/infrastructure/i18n/translations";
 import { Button } from "@/components/ui/button";
 import { logger } from "@/infrastructure/logging/logger";
@@ -99,41 +99,34 @@ export default function AiDiagnosisChatWrapper({
       <div
         className={`${
           isChatActive ? "hidden md:flex" : "flex"
-        } w-full md:w-[320px] md:shrink-0 border-r border-slate-200 bg-white flex-col h-full`}
+        } w-full md:w-[320px] md:shrink-0 border-r border-border bg-white flex-col h-full`}
       >
-        <div className="p-4 border-b border-slate-100 flex-shrink-0">
+        <div className="p-4 border-b border-border flex-shrink-0">
           <h2 className="mb-3 text-subtitle font-bold text-brand-primary">{t.aiDiagnosis.conversationsList}</h2>
           <Button
             variant="brand"
             onClick={handleNewChat}
-            className="w-full flex items-center gap-2 px-4 py-2 rounded-xl font-semibold transition-colors"
+            className="w-full flex items-center gap-2 px-4 py-2 rounded-lg font-semibold transition-colors"
           >
-            <Bot className="w-5 h-5" aria-hidden="true" />
+            <Plus className="w-5 h-5" aria-hidden="true" />
             {t.aiDiagnosis.newChat}
           </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto">
           {conversations.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
+            <div className="p-8 text-center text-muted-foreground">
               {t.aiDiagnosis.noConversations}
             </div>
           ) : (
             <div
-              className="divide-y divide-slate-100"
               role="list"
               aria-label={t.aiDiagnosis.conversationsList}
             >
               {conversations.map((conv) => (
-                <ContactItem
+                <AiConversationListItem
                   key={conv.id}
-                  id={conv.id}
-                  providerId={conv.id}
-                  providerName={conv.title}
-                  providerSurname=""
-                  lastMessage={conv.lastMessage || t.aiDiagnosis.noMessages}
-                  lastMessageAt={conv.lastMessageAt}
-                  pending={false}
+                  conversation={conv}
                   isSelected={selectedId === conv.id}
                   onClick={handleConversationClick}
                 />

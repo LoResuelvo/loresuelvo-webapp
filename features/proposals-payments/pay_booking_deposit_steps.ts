@@ -3,6 +3,7 @@ import assert from "assert";
 import type { PaymentIntentStatus } from "../../domain/payment/types";
 import { ROUTES } from "../../lib/routes";
 import { CustomWorld, APP_URL } from "../support/world";
+import { showJob } from "../support/jobs-list";
 import {
   aProposal,
   aBookingTerms,
@@ -117,7 +118,7 @@ async function openProposalDetail(world: CustomWorld): Promise<void> {
   const panel = world.page.getByTestId("service-proposal-panel");
   await panel.waitFor({ state: "visible", timeout: 15_000 });
   await panel.click();
-  await world.page.getByRole("dialog", { name: "Propuesta de Servicio" }).waitFor({ state: "visible" });
+  await world.page.getByRole("dialog", { name: "Propuesta de Juan" }).waitFor({ state: "visible" });
 }
 
 async function stubCheckout(world: CustomWorld, status: number): Promise<void> {
@@ -310,8 +311,8 @@ Then("la propuesta y los listados relacionados reflejan la confirmación", async
   await this.stubGet("/service-proposals", [proposalFixture("accepted")]);
   await this.page.getByRole("link", { name: "Volver a mis propuestas" }).click();
   await this.page.waitForURL(`${APP_URL}${ROUTES.consumer.services}`);
-  await this.page.getByRole("tab", { name: "Aceptadas" }).click();
-  await this.page.getByText("Aceptada", { exact: true }).waitFor({ state: "visible" });
+  const job = await showJob(this);
+  await job.getByText("Aceptada", { exact: true }).waitFor({ state: "visible" });
 });
 
 Then("puedo volver a mis propuestas", async function (this: CustomWorld) {

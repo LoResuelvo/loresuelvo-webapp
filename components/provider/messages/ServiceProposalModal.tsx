@@ -28,9 +28,34 @@ export interface ServiceProposalModalProps {
   onSubmit: (input: CreateServiceProposalInput) => Promise<void>;
 }
 
+const FORM_ID = "service-proposal-form";
+
 export function ServiceProposalModal(props: ServiceProposalModalProps) {
   const { open, onClose } = props;
   const form = useServiceProposalForm(props);
+
+  const footer = form.isSuccess ? undefined : (
+    <div className="flex justify-end gap-3 px-6 py-4">
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={onClose}
+        disabled={form.isSubmitting}
+        className="font-semibold cursor-pointer"
+      >
+        {t.messaging.serviceProposal.cancelButton}
+      </Button>
+      <Button
+        type="submit"
+        form={FORM_ID}
+        variant="brand"
+        disabled={form.isSubmitDisabled}
+        className="px-6 font-semibold cursor-pointer"
+      >
+        {form.isSubmitting ? t.messaging.serviceProposal.submittingButton : t.messaging.serviceProposal.submitButton}
+      </Button>
+    </div>
+  );
 
   return (
     <>
@@ -39,14 +64,15 @@ export function ServiceProposalModal(props: ServiceProposalModalProps) {
         onClose={onClose}
         title={t.messaging.serviceProposal.modalTitle}
         closeLabel={t.messaging.serviceProposal.closeLabel}
+        footer={footer}
       >
-        <form onSubmit={form.handleSubmit} onKeyDown={form.handleKeyDown} className="p-6 space-y-6">
+        <form id={FORM_ID} onSubmit={form.handleSubmit} onKeyDown={form.handleKeyDown} className="p-6 space-y-6">
           {form.isSuccess ? (
             <div className="flex flex-col items-center justify-center py-8 text-center space-y-4 animate-in fade-in zoom-in duration-300">
-              <CheckCircle2 className="w-16 h-16 text-emerald-500" />
+              <CheckCircle2 className="w-16 h-16 text-brand-secondary" />
               <div className="space-y-1">
-                <h3 className="text-lg font-semibold text-slate-900">{t.messaging.serviceProposal.successTitle}</h3>
-                <p className="text-sm text-slate-500 max-w-sm">
+                <h3 className="text-lg font-semibold text-foreground">{t.messaging.serviceProposal.successTitle}</h3>
+                <p className="text-sm text-muted-foreground max-w-sm">
                   {t.messaging.serviceProposal.successMessage}
                 </p>
               </div>
@@ -89,31 +115,12 @@ export function ServiceProposalModal(props: ServiceProposalModalProps) {
               </div>
 
               {form.submitError && (
-                <div className="flex items-start gap-3 p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 animate-in fade-in duration-200">
+                <div className="flex items-start gap-3 p-3 bg-badge-danger-bg border border-destructive/25 rounded-md text-destructive animate-in fade-in duration-200">
                   <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                   <p className="text-sm font-medium">{form.submitError}</p>
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={onClose}
-                  disabled={form.isSubmitting}
-                  className="semibold cursor-pointer"
-                >
-                  {t.messaging.serviceProposal.cancelButton}
-                </Button>
-                <Button
-                  type="submit"
-                  variant="brand"
-                  disabled={form.isSubmitDisabled}
-                  className="px-6 font-semibold cursor-pointer"
-                >
-                  {form.isSubmitting ? t.messaging.serviceProposal.submittingButton : t.messaging.serviceProposal.submitButton}
-                </Button>
-              </div>
             </>
           )}
         </form>

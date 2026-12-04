@@ -216,7 +216,7 @@ Given("que inicié la conversación con {string}", async function (this: CustomW
 });
 
 Then("puedo enviar mensajes adicionales al prestador", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor({ state: "visible" });
 
   const inputValue = await input.inputValue();

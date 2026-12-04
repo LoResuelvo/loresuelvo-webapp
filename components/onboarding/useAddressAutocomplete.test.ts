@@ -94,7 +94,12 @@ describe("useAddressAutocomplete", () => {
     });
 
     await waitFor(() => expect(result.current.status).toBe("ready"));
-    expect(loaderConstructor).toHaveBeenCalledWith({ apiKey: "test-key", libraries: ["places"] });
+    expect(loaderConstructor).toHaveBeenCalledWith({
+      apiKey: "test-key",
+      libraries: ["places"],
+      language: "es",
+      region: "AR",
+    });
     expect(autocompleteOptions[0]).toEqual({
       componentRestrictions: { country: "ar" },
       fields: ["address_components"],

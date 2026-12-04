@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { Given, When, Then } from "@cucumber/cucumber";
 import { CustomWorld, APP_URL, visibleTimeout } from "../support/world";
 import { aCoverageZone, aCategory, anApiError, aProvider, aPresignedUpload, aConfirmedFile } from "../support/factories";
@@ -55,7 +56,7 @@ When("elijo la opción de prestador y avanzo al paso de datos de perfil", async 
   await this.page.goto(APP_URL + ROUTES.onboarding);
   const providerButton = this.page
     .locator("#role-provider-btn")
-    .or(this.page.getByText("Soy Prestador"))
+    .or(this.page.getByText("Soy prestador"))
     .first();
   await providerButton.waitFor(visibleTimeout);
   await providerButton.click();
@@ -112,7 +113,7 @@ Then(
 );
 
 Then("no puedo finalizar el registro como prestador", async function (this: CustomWorld) {
-  const submitButton = this.page.getByRole("button", { name: /finalizar registro/i });
+  const submitButton = this.page.getByRole("button", { name: t.onboarding.profileForm.finishRegister });
   await submitButton.waitFor({ state: "visible", timeout: 5000 });
   assert.ok(
     await submitButton.isDisabled(),
@@ -131,7 +132,7 @@ Given("la consulta de zonas falló y veo su estado de error", async function (th
   await this.page.goto(APP_URL + ROUTES.onboarding);
   const providerButton = this.page
     .locator("#role-provider-btn")
-    .or(this.page.getByText("Soy Prestador"))
+    .or(this.page.getByText("Soy prestador"))
     .first();
   await providerButton.click();
   const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -223,7 +224,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.onboarding);
     const providerButton = this.page
       .locator("#role-provider-btn")
-      .or(this.page.getByText("Soy Prestador"))
+      .or(this.page.getByText("Soy prestador"))
       .first();
     await providerButton.click();
     const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -259,10 +260,8 @@ Then("ambos polígonos figuran seleccionados en el mapa", async function (this: 
   const mapZone14 = this.page.locator('[data-testid="map-zone-14"]').first();
   await mapZone6.waitFor({ state: "visible", timeout: 5000 });
   await mapZone14.waitFor({ state: "visible", timeout: 5000 });
-  const class6 = (await mapZone6.getAttribute("class")) || "";
-  const class14 = (await mapZone14.getAttribute("class")) || "";
-  assert.ok(class6.includes("bg-brand-primary"), "Comuna 6 no figura seleccionada en el mapa");
-  assert.ok(class14.includes("bg-brand-primary"), "Comuna 14 no figura seleccionada en el mapa");
+  assert.equal(await mapZone6.getAttribute("aria-pressed"), "true", "Comuna 6 no figura seleccionada en el mapa");
+  assert.equal(await mapZone14.getAttribute("aria-pressed"), "true", "Comuna 14 no figura seleccionada en el mapa");
 });
 
 Given(
@@ -287,7 +286,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.onboarding);
     const providerButton = this.page
       .locator("#role-provider-btn")
-      .or(this.page.getByText("Soy Prestador"))
+      .or(this.page.getByText("Soy prestador"))
       .first();
     await providerButton.click();
     const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -330,8 +329,7 @@ Then(
 Then("su polígono deja de figurar seleccionado en el mapa", async function (this: CustomWorld) {
   const mapZone6 = this.page.locator('[data-testid="map-zone-6"]').first();
   await mapZone6.waitFor({ state: "visible", timeout: 5000 });
-  const class6 = (await mapZone6.getAttribute("class")) || "";
-  assert.ok(!class6.includes("bg-brand-primary"), "El polígono no debería figurar seleccionado en el mapa");
+  assert.equal(await mapZone6.getAttribute("aria-pressed"), "false", "El polígono no debería figurar seleccionado en el mapa");
 });
 
 Given(
@@ -358,7 +356,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.onboarding);
     const providerButton = this.page
       .locator("#role-provider-btn")
-      .or(this.page.getByText("Soy Prestador"))
+      .or(this.page.getByText("Soy prestador"))
       .first();
     await providerButton.click();
     const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -424,7 +422,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.onboarding);
     const providerButton = this.page
       .locator("#role-provider-btn")
-      .or(this.page.getByText("Soy Prestador"))
+      .or(this.page.getByText("Soy prestador"))
       .first();
     await providerButton.click();
     const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -460,10 +458,7 @@ Then(
     const zoneId = parseId(zoneName, 14);
     const polygon = this.page.locator(`[data-testid="map-zone-${zoneId}"]`).first();
     await polygon.waitFor({ state: "visible", timeout: 5000 });
-    const classAttr = (await polygon.getAttribute("class")) || "";
-    const isSelected =
-      classAttr.includes("bg-brand-primary") ||
-      (await polygon.getAttribute("data-selected")) === "true";
+    const isSelected = (await polygon.getAttribute("aria-pressed")) === "true";
     assert.ok(isSelected, `El polígono de ${zoneName} debería figurar seleccionado en el mapa`);
   }
 );
@@ -503,7 +498,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.onboarding);
     const providerButton = this.page
       .locator("#role-provider-btn")
-      .or(this.page.getByText("Soy Prestador"))
+      .or(this.page.getByText("Soy prestador"))
       .first();
     await providerButton.click();
     const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -533,7 +528,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.onboarding);
     const providerButton = this.page
       .locator("#role-provider-btn")
-      .or(this.page.getByText("Soy Prestador"))
+      .or(this.page.getByText("Soy prestador"))
       .first();
     await providerButton.click();
     const continueButton = this.page.getByRole("button", { name: /continuar/i }).first();
@@ -580,7 +575,7 @@ Then(
 Then(
   "puedo continuar el registro mediante la lista",
   async function (this: CustomWorld) {
-    const submitButton = this.page.getByRole("button", { name: /finalizar registro/i }).first();
+    const submitButton = this.page.getByRole("button", { name: t.onboarding.profileForm.finishRegister }).first();
     await submitButton.waitFor({ state: "visible", timeout: 5000 });
     assert.ok(await submitButton.isEnabled(), "El botón de continuar/finalizar debería estar habilitado");
   }

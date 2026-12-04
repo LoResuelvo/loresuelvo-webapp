@@ -5,7 +5,8 @@ export function reputationRating(rating: number | null): string {
   return new Intl.NumberFormat("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating);
 }
 
+/** Whole-number coverage for the summary (88,89 → "89 %"). */
 export function reputationCoverage(percentage: number | null): string {
   if (percentage === null) return t.providerReputation.unavailable;
-  return `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(percentage)} %`;
+  return `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(Math.round(percentage))} %`;
 }

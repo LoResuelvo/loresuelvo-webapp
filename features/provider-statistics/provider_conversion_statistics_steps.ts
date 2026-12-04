@@ -37,9 +37,10 @@ Then("visualizo emitidas, contratadas, con finalización informada y con pago co
 });
 
 Then("visualizo las tasas sobre la cohorte y la etapa anterior con sus denominadores", async function (this: CustomWorld) {
-  await assertText(this.page.getByTestId("funnel-stage-contracted"), t.providerConversion.cohortRate, "6 de 10 emitidas (60 %)", t.providerConversion.previousStageRate);
-  await assertText(this.page.getByTestId("funnel-stage-reported"), t.providerConversion.cohortRate, "4 de 10 emitidas (40 %)", t.providerConversion.previousStageRate, "4 de 6 contratadas (66,67 %)");
-  await assertText(this.page.getByTestId("funnel-stage-paid"), t.providerConversion.cohortRate, "2 de 10 emitidas (20 %)", t.providerConversion.previousStageRate, "2 de 4 con finalización informada (50 %)");
+  await assertText(this.page.getByTestId("funnel-stage-contracted"), `60 % ${t.providerConversion.cohortRate}`, `60 % ${t.providerConversion.previousStageRate}`);
+  await assertText(this.page.getByTestId("funnel-stage-reported"), `40 % ${t.providerConversion.cohortRate}`, `67 % ${t.providerConversion.previousStageRate}`);
+  await assertText(this.page.getByTestId("funnel-stage-paid"), `20 % ${t.providerConversion.cohortRate}`, `50 % ${t.providerConversion.previousStageRate}`);
+  assert.equal(await this.page.getByRole("img", { name: "Contratadas: 6. 6 de 10 emitidas (60 %) del total. 6 de 10 emitidas (60 %) desde la etapa anterior" }).count(), 1);
 });
 
 Then("visualizo las propuestas sin contratación observada sin llamarlas rechazadas o perdidas", async function (this: CustomWorld) {
@@ -53,7 +54,7 @@ Then("visualizo el período efectivo y el instante de observación informados", 
 });
 
 Then("se explica que los resultados pueden cambiar cuando las propuestas avanzan", async function (this: CustomWorld) {
-  await this.page.getByText(t.providerConversion.cohortHelp, { exact: true }).waitFor({ state: "visible" });
+  assert.equal(await this.page.locator('[role="tooltip"]').filter({ hasText: t.providerConversion.cohortHelp }).count(), 1);
 });
 
 Given("que estoy consultando Conversión con un rango inicial", async function (this: CustomWorld) {
@@ -128,7 +129,7 @@ Then("visualizo el bloque de solicitudes con su porcentaje de aceptación", asyn
   await assertText(this.page.getByTestId("requests-received"), "8");
   await assertText(this.page.getByTestId("requests-accepted"), "6");
   await assertText(this.page.getByTestId("requests-pending"), "2");
-  await assertText(this.page.getByTestId("requests-acceptance-rate"), t.providerConversion.acceptanceRate, "6 de 8 recibidas (75 %)");
+  await assertText(this.page.getByTestId("requests-acceptance-rate"), t.providerConversion.acceptanceRate, "75 %", "6 de 8 recibidas");
 });
 
 Then("ese bloque permanece visible aunque el embudo esté vacío", async function (this: CustomWorld) {

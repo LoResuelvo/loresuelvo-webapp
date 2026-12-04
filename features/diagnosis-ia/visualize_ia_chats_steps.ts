@@ -124,7 +124,7 @@ Then("se crea una nueva conversación", async function (this: CustomWorld) {
 });
 
 Then("puedo comenzar a enviar mensajes", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Contanos qué pasa…");
   await input.waitFor(visibleTimeout);
   assert.ok(await input.isVisible(), "No se muestra el input para enviar mensajes");
 
@@ -195,7 +195,7 @@ When("recibo una nueva respuesta del asistente", async function (this: CustomWor
   await this.stubGet("/chatbot/conversations", [conv1, conv2]);
   await this.stubGet("/conversations/1", detail);
 
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Contanos qué pasa…");
   await input.fill("Ya revisé y no es eso.");
 
   const sendButton = this.page.getByRole("button", { name: "Enviar mensaje" });

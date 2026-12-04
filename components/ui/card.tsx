@@ -3,12 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const cardVariants = cva(
-  "group/card flex flex-col gap-4 overflow-hidden text-sm text-card-foreground transition-all duration-300 *:[img:first-child]:rounded-t-2xl *:[img:last-child]:rounded-b-2xl",
+  "group/card flex flex-col gap-4 overflow-hidden text-sm text-card-foreground transition-all duration-300 *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg",
   {
     variants: {
       variant: {
-        default: "bg-white rounded-2xl border border-slate-200 shadow-sm",
-        interactive: "bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 cursor-pointer hover:-translate-y-0.5",
+        default: "bg-white rounded-lg border border-brand-line",
+        interactive: "bg-white rounded-lg border border-brand-line cursor-pointer hover:border-brand-primary/30 hover:bg-brand-neutral/30",
         custom: "",
       },
       size: {
@@ -50,7 +50,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-2xl px-6 group-data-[size=sm]/card:px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3",
+        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-lg px-6 group-data-[size=sm]/card:px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-4 group-data-[size=sm]/card:[.border-b]:pb-3",
         className
       )}
       {...props}
@@ -63,7 +63,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
+        "font-heading text-base leading-snug font-semibold group-data-[size=sm]/card:text-sm",
         className
       )}
       {...props}
@@ -109,7 +109,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center rounded-b-2xl border-t bg-muted/50 p-6 group-data-[size=sm]/card:p-4",
+        "flex items-center rounded-b-lg border-t bg-muted/50 p-6 group-data-[size=sm]/card:p-4",
         className
       )}
       {...props}

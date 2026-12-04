@@ -23,7 +23,7 @@ export function EvidenceGrid({
       {images.map((img, index) => (
         <div
           key={img.id}
-          className="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-50 group"
+          className="relative aspect-square rounded-xl overflow-hidden border border-border bg-muted/60 group"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -36,7 +36,7 @@ export function EvidenceGrid({
             onClick={() => onRemove(img.id)}
             disabled={disabled}
             aria-label={`${t.workOrderCompletion.removeImageText} ${img.file.name}`}
-            className="absolute top-1.5 right-1.5 p-1 rounded-full bg-slate-900/70 text-white hover:bg-red-600 transition-colors shadow-sm"
+            className="absolute top-1.5 right-1.5 p-1 rounded-full bg-brand-primary/70 text-white hover:bg-destructive transition-colors shadow-sm"
           >
             <X className="w-3.5 h-3.5" />
           </button>

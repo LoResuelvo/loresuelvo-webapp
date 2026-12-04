@@ -54,3 +54,17 @@ export function resolvePaymentIntentId(
 export function isTerminalPaymentStatus(status: PaymentIntentStatus): boolean {
   return PaymentIntent.isTerminalStatus(status);
 }
+
+/**
+ * Amount for summaries: "$ 20.000" when it has no cents, "$ 20.000,50" otherwise.
+ * Receipts and breakdowns keep using Money.format with cents.
+ */
+export function formatSummaryAmount(amountCents: number): string {
+  const hasCents = amountCents % 100 !== 0;
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(amountCents / 100);
+}

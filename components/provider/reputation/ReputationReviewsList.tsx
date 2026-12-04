@@ -1,7 +1,7 @@
 import type { ProviderReview } from "@/domain/provider/reputation";
 import { Button } from "@/components/ui/button";
-import { RatingStars } from "@/components/ui/rating-stars";
 import { t } from "@/infrastructure/i18n/translations";
+import { ReputationStars } from "./ReputationStars";
 
 interface ReputationReviewsListProps {
   readonly reviews: readonly ProviderReview[];
@@ -21,15 +21,15 @@ function ReviewCard({ review }: { review: ProviderReview }) {
     <article
       data-testid="review-card"
       data-work-order-id={review.workOrderId}
-      className="rounded-xl border border-slate-200 bg-white p-4 min-w-0 space-y-3"
+      className="min-w-0 space-y-2 py-4"
     >
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-3">
-        <span className="min-w-0 break-words text-sm font-medium text-slate-600">
+        <span className="min-w-0 break-words text-sm font-medium text-muted-foreground">
           {labels.workOrder} #{review.workOrderId}
         </span>
         <div role="img" className="flex shrink-0 items-center gap-2" aria-label={ratingAria}>
-          <RatingStars rating={review.rating} />
-          <span className="text-sm font-semibold text-slate-800">
+          <ReputationStars rating={review.rating} />
+          <span className="text-sm font-semibold tabular-nums text-foreground">
             {review.rating}
           </span>
         </div>
@@ -38,7 +38,7 @@ function ReviewCard({ review }: { review: ProviderReview }) {
       {hasDescription && (
         <p
           data-testid="review-description"
-          className="break-words text-sm text-slate-700 leading-relaxed"
+          className="break-words text-sm text-foreground leading-relaxed"
         >
           {review.description}
         </p>
@@ -61,14 +61,14 @@ export function ReputationReviewsList({
       data-testid="reputation-reviews"
       className="space-y-3"
     >
-      <h2 id="reputation-reviews-title" className="text-xl font-semibold">
+      <h2 id="reputation-reviews-title" className="text-lg font-semibold">
         {labels.reviewsTitle}
       </h2>
 
       {reviews.length === 0 ? (
-        <p className="text-sm text-slate-600">{labels.noReviews}</p>
+        <p className="text-sm text-muted-foreground">{labels.noReviews}</p>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-brand-line border-y border-brand-line">
           {reviews.map((review) => (
             <ReviewCard key={review.workOrderId} review={review} />
           ))}
@@ -81,8 +81,7 @@ export function ReputationReviewsList({
             type="button"
             onClick={onNextPage}
             disabled={isLoadingNextPage}
-            variant="brand"
-            size="lg"
+            variant="outline"
           >
             {labels.nextPage}
           </Button>

@@ -7,11 +7,11 @@ import { Modal } from "@/components/ui/modal";
 import type { ClaimActionError, ClaimActionResult } from "@/app/claims/actions";
 import type { ClaimDetail } from "@/domain/claim/types";
 import { t } from "@/infrastructure/i18n/translations";
+import { formatDateTime } from "@/lib/date/date-utils";
+import { Badge } from "@/components/ui/badge";
+import { claimStatusVariant } from "./claim-status-variant";
+import { formatClaimOperation } from "./ClaimReferenceSummary";
 
-const CLAIM_DETAIL_DATE_FORMATTER = new Intl.DateTimeFormat("es-AR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 const CLAIM_COMPENSATION_FORMATTER = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "ARS",
@@ -51,22 +51,21 @@ function getDetailErrorMessage(error: ClaimActionError): string {
 }
 
 function formatClaimDetailDate(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : CLAIM_DETAIL_DATE_FORMATTER.format(date);
+  return formatDateTime(value) || value;
 }
 
 function ClaimDetailField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-slate-800">{children}</dd>
+      <dt className="text-small font-medium text-muted-foreground">{label}</dt>
+      <dd className="mt-1 break-words text-sm text-foreground">{children}</dd>
     </div>
   );
 }
 
 function ClaimDetailDates({ detail }: { detail: ClaimDetail }) {
   return (
-    <dl className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+    <dl className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
       <ClaimDetailField label={t.claims.detail.createdDateLabel}>
         <time dateTime={detail.createdOn}>{formatClaimDetailDate(detail.createdOn)}</time>
       </ClaimDetailField>
@@ -92,7 +91,7 @@ function ClaimDetailDates({ detail }: { detail: ClaimDetail }) {
 function ClaimResolution({ detail }: { detail: ClaimDetail }) {
   if (!detail.resolution) {
     return (
-      <p role="status" className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+      <p role="status" className="rounded-xl bg-muted/60 p-4 text-sm text-foreground">
         {t.claims.detail.noResolution}
       </p>
     );
@@ -100,7 +99,7 @@ function ClaimResolution({ detail }: { detail: ClaimDetail }) {
 
   const { resolution } = detail;
   return (
-    <section aria-labelledby="claim-resolution-heading" className="space-y-3 rounded-xl border border-slate-200 p-4">
+    <section aria-labelledby="claim-resolution-heading" className="space-y-3 rounded-xl border border-border p-4">
       <h3 id="claim-resolution-heading" className="text-base font-semibold text-brand-primary">
         {t.claims.detail.resolutionTitle}
       </h3>
@@ -145,7 +144,7 @@ function ClaimEvidence({
 
   return (
     <section aria-labelledby="claim-evidence-heading" className="space-y-3">
-      <h3 id="claim-evidence-heading" className="text-sm font-semibold text-slate-800">
+      <h3 id="claim-evidence-heading" className="text-sm font-semibold text-foreground">
         {t.claims.detail.evidenceTitle}
       </h3>
       <ul className="grid gap-3 sm:grid-cols-2">
@@ -154,10 +153,10 @@ function ClaimEvidence({
           const failed = !source || failedImageFileIds.includes(image.fileId);
           const alt = t.claims.detail.evidenceAlt(index + 1);
           return (
-            <li key={image.fileId} className="min-w-0 overflow-hidden rounded-xl border border-slate-200">
+            <li key={image.fileId} className="min-w-0 overflow-hidden rounded-xl border border-border">
               {failed ? (
-                <div role="group" aria-label={alt} className="flex min-h-44 flex-col items-center justify-center gap-3 bg-slate-50 p-4 text-center">
-                  <p role="alert" className="text-sm text-slate-700">{t.claims.detail.imageUnavailable}</p>
+                <div role="group" aria-label={alt} className="flex min-h-44 flex-col items-center justify-center gap-3 bg-muted/60 p-4 text-center">
+                  <p role="alert" className="text-sm text-foreground">{t.claims.detail.imageUnavailable}</p>
                   <Button type="button" variant="outline" onClick={onRetry}>
                     {t.claims.detail.refreshEvidence}
                   </Button>
@@ -196,25 +195,25 @@ function ClaimDetailContent({
     <div className="space-y-5" data-testid="claim-detail-content">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t.claims.detail.reasonLabel}</p>
-          <p className="mt-1 text-sm font-medium text-slate-800">{t.claims.reasons[detail.reason]}</p>
+          <p className="text-small font-medium text-muted-foreground">{t.claims.detail.reasonLabel}</p>
+          <p className="mt-1 text-sm font-medium text-foreground">{t.claims.reasons[detail.reason]}</p>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+        <Badge variant={claimStatusVariant[detail.status]} className="shrink-0">
           {t.claims.status[detail.status]}
-        </span>
+        </Badge>
       </div>
 
       <dl className="grid gap-4 sm:grid-cols-2">
-        <ClaimDetailField label={t.claims.detail.operationLabel}>{detail.operationId}</ClaimDetailField>
+        <ClaimDetailField label={t.claims.detail.operationLabel}>{formatClaimOperation(detail.reference)}</ClaimDetailField>
       </dl>
 
       <ClaimDetailDates detail={detail} />
 
       <section aria-labelledby="claim-description-heading" className="space-y-2">
-        <h3 id="claim-description-heading" className="text-sm font-semibold text-slate-800">
+        <h3 id="claim-description-heading" className="text-sm font-semibold text-foreground">
           {t.claims.detail.descriptionLabel}
         </h3>
-        <p className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+        <p className="whitespace-pre-wrap break-words rounded-xl bg-muted/60 p-4 text-sm leading-6 text-foreground">
           {detail.description}
         </p>
       </section>
@@ -308,12 +307,12 @@ export function ParticipantClaimDetailDialog({ claimId, onClose, onCloseAutoFocu
       bodyClassName="p-5 sm:p-6"
     >
       {claimId !== null && state.status === "loading" && (
-        <p role="status" aria-live="polite" className="py-10 text-center text-sm text-slate-600">
+        <p role="status" aria-live="polite" className="py-10 text-center text-sm text-muted-foreground">
           {t.claims.detail.loading}
         </p>
       )}
       {claimId !== null && state.status === "error" && (
-        <div role="alert" data-testid="claim-detail-error" className="flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between">
+        <div role="alert" data-testid="claim-detail-error" className="flex flex-col items-start gap-3 rounded-xl border border-destructive/25 bg-badge-danger-bg p-4 text-sm text-badge-danger-fg sm:flex-row sm:items-center sm:justify-between">
           <p>{state.message}</p>
           <Button type="button" variant="brand" onClick={() => setRetryCount((count) => count + 1)}>
             {t.claims.detail.retry}

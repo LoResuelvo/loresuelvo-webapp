@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { CoverageZone } from "@/domain/provider/coverage-zone";
 import { MapInstance, MapService, MapServiceStatus } from "@/ports/maps/map-service";
 import { getMapService } from "@/infrastructure/maps";
+import { t } from "@/infrastructure/i18n/translations";
 
 export type MapCoverageZone = CoverageZone;
 
@@ -21,7 +22,7 @@ export type MapStatus = MapServiceStatus;
 function handleInitError(err: unknown): { status: MapStatus; message?: string } {
   const msg = err instanceof Error ? err.message : "";
   return msg === "MAP_ERROR"
-    ? { status: "error", message: "No se pudo cargar el mapa" }
+    ? { status: "error", message: t.onboarding.coverageZones.mapLoadError }
     : { status: "unavailable" };
 }
 

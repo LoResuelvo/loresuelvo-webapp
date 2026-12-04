@@ -188,7 +188,7 @@ Then(
     const text = await confirmation.innerText();
     assert.ok(text.includes(`Reclamo #${CLAIM_ID} creado`));
     assert.ok(text.includes("Estado: Abierto"));
-    assert.ok(text.includes(`Operación: ${OPERATION_ID}`));
+    assert.ok(text.includes(`Operación: Solicitud #${JOB_REQUEST_ID}`));
   },
 );
 
@@ -296,7 +296,7 @@ Then(
     const text = await confirmation.innerText();
     assert.ok(text.includes(`Reclamo #${CLAIM_ID} creado`));
     assert.ok(text.includes("Estado: En revisión"));
-    assert.ok(text.includes(`Operación: ${OPERATION_ID}`));
+    assert.ok(text.includes(`Operación: Solicitud #${JOB_REQUEST_ID}`));
   },
 );
 
@@ -377,7 +377,7 @@ Then(
     const text = await confirmation.innerText();
     assert.ok(text.includes(`Reclamo #${CLAIM_ID + 1} creado`));
     assert.ok(text.includes("Estado: Abierto"));
-    assert.ok(text.includes(`Operación: ${SERVICE_PROPOSAL_OPERATION_ID}`));
+    assert.ok(text.includes(`Operación: Propuesta #${SERVICE_PROPOSAL_ID}`));
     assert.ok(text.includes("Reparación de cañería en cocina"));
     assert.ok(text.includes(`Referencia #${SERVICE_PROPOSAL_ID}`));
     assert.strictEqual(await confirmation.getByRole("button", { name: "Cambiar servicio" }).count(), 0);

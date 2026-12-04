@@ -45,7 +45,7 @@ describe("StarRatingInput", () => {
 
     // After hover, star 4 should have filled star styling
     const icon = star4.querySelector("svg");
-    expect(icon).toHaveClass("fill-amber-400");
+    expect(icon).toHaveClass("fill-brand-accent");
 
     fireEvent.mouseLeave(star4);
   });

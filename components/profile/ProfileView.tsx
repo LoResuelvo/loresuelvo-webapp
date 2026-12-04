@@ -23,14 +23,14 @@ export default function ProfileView({
   mercadoPagoResult,
 }: ProfileViewProps) {
   const fullName = `${user.firstName} ${user.lastName}`.trim();
-  const initials = user.firstName.charAt(0).toUpperCase();
+  const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 
   return (
-    <main className="min-w-0 w-full flex-1 bg-brand-neutral/30 px-4 py-8 font-sans text-brand-primary sm:px-8 sm:py-10 lg:px-10">
+    <main className="min-w-0 w-full flex-1 bg-brand-neutral/40 px-4 py-8 font-sans text-brand-primary sm:px-8 sm:py-10 lg:px-10">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         <header className="space-y-2">
           <h1 className="font-heading text-3xl font-bold">{t.profile.title}</h1>
-          <p className="text-body text-slate-600">{t.profile.description}</p>
+          <p className="text-body text-muted-foreground">{t.profile.description}</p>
         </header>
 
         <CalendarConnectionFeedback
@@ -43,15 +43,13 @@ export default function ProfileView({
             <Avatar
               src={user.profilePhoto?.url}
               alt={`${t.profile.photoAlt} ${fullName}`}
+              name={fullName}
               size="lg"
               initials={initials}
             />
             <div className="min-w-0">
-              <p className="text-small font-semibold uppercase tracking-wide text-slate-500">
-                {t.profile.nameLabel}
-              </p>
               <h2 className="break-words font-heading text-xl font-semibold">{fullName}</h2>
-              <p className="break-all text-body text-slate-600">{user.email}</p>
+              <p className="break-all text-body text-muted-foreground">{user.email}</p>
             </div>
           </CardContent>
         </Card>
@@ -66,20 +64,20 @@ export default function ProfileView({
                 {user.address ? (
                   <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <dt className="text-small font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-small font-medium text-muted-foreground">
                         {t.profile.streetLabel}
                       </dt>
                       <dd className="break-words text-body">{user.address.street}</dd>
                     </div>
                     <div className="space-y-1">
-                      <dt className="text-small font-semibold uppercase tracking-wide text-slate-500">
+                      <dt className="text-small font-medium text-muted-foreground">
                         {t.profile.streetNumberLabel}
                       </dt>
                       <dd className="break-words text-body">{user.address.streetNumber}</dd>
                     </div>
                     {user.address.floor && (
                       <div className="space-y-1">
-                        <dt className="text-small font-semibold uppercase tracking-wide text-slate-500">
+                        <dt className="text-small font-medium text-muted-foreground">
                           {t.profile.floorLabel}
                         </dt>
                         <dd className="break-words text-body">{user.address.floor}</dd>
@@ -87,7 +85,7 @@ export default function ProfileView({
                     )}
                     {user.address.unit && (
                       <div className="space-y-1">
-                        <dt className="text-small font-semibold uppercase tracking-wide text-slate-500">
+                        <dt className="text-small font-medium text-muted-foreground">
                           {t.profile.unitLabel}
                         </dt>
                         <dd className="break-words text-body">{user.address.unit}</dd>
@@ -95,7 +93,7 @@ export default function ProfileView({
                     )}
                   </dl>
                 ) : (
-                  <p className="text-body text-slate-600">{t.profile.addressMissing}</p>
+                  <p className="text-body text-muted-foreground">{t.profile.addressMissing}</p>
                 )}
               </CardContent>
             </Card>

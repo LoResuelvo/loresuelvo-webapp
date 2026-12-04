@@ -76,9 +76,9 @@ export function PaymentResultPage({
   const isServiceBalance = activePayment?.purpose === "service_balance";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100/70 px-4 py-8 sm:py-12">
+    <main className="flex min-h-screen items-center justify-center bg-brand-neutral px-4 py-8 sm:py-12">
       <Card
-        className="w-full max-w-md sm:max-w-lg rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/50 p-6 sm:p-8"
+        className="w-full max-w-md sm:max-w-lg rounded-xl border border-brand-line bg-white shadow-sm p-6 sm:p-8"
         aria-live="polite"
         aria-busy={polling.isLoading}
       >

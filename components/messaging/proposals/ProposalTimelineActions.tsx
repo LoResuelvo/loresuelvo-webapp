@@ -49,10 +49,10 @@ export function ProposalTimelineActions({
         onClick();
       }}
       className={cn(
-        "w-full h-10 py-2 text-body font-semibold rounded-xl cursor-pointer shadow-2xs gap-1.5",
+        "w-full h-10 py-2 text-body font-semibold rounded-md cursor-pointer gap-1.5",
         proposal.status === "pending" && !isProvider
           ? "bg-brand-primary text-white hover:bg-brand-primary/90"
-          : "hover:bg-slate-50",
+          : "hover:bg-muted/60",
         className,
       )}
     >

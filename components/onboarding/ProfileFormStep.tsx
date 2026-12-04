@@ -27,7 +27,11 @@ interface ProfileFormStepProps {
   className?: string;
 }
 
-function ProfileFormHeader({ onBack }: { onBack: () => void }) {
+function ProfileFormHeader({ onBack, role }: { onBack: () => void; role: "consumer" | "provider" | null }) {
+  const subtitle = role === "provider"
+    ? t.onboarding.profileForm.providerSubtitle
+    : t.onboarding.profileForm.subtitle;
+
   return (
     <>
       <Button variant="ghost" type="button" onClick={onBack} className="mb-6 h-auto p-0 flex items-center text-sm font-semibold text-muted-foreground hover:text-brand-primary hover:bg-transparent transition-colors">
@@ -35,7 +39,7 @@ function ProfileFormHeader({ onBack }: { onBack: () => void }) {
       </Button>
       <div className="mb-8 text-center">
         <h1 className="mb-2 text-title font-bold leading-tight tracking-tight text-brand-primary">{t.onboarding.profileForm.title}</h1>
-        <p className="text-body-lg text-muted-foreground">{t.onboarding.profileForm.subtitle}</p>
+        <p className="text-body-lg text-muted-foreground">{subtitle}</p>
       </div>
     </>
   );
@@ -172,13 +176,14 @@ export function ProfileFormStep({
 
   return (
     <div className={cn("w-full", className)}>
-      <ProfileFormHeader onBack={onBack} />
-      {error && <div className="mb-6 rounded-md bg-destructive/15 p-3 text-sm text-destructive">{error}</div>}
+      <ProfileFormHeader onBack={onBack} role={role} />
+      {error && <div role="alert" className="mb-6 rounded-md bg-badge-danger-bg p-3 text-sm text-badge-danger-fg">{error}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         {role === "consumer" && (
           <>
             <AvatarUploader
+              hint={t.onboarding.photoUpload.consumerHint}
               onPhotoSelected={(file) => validation.setProfilePhotoError(file ? validateProfilePhoto(file, t.onboarding.profileForm) : null)}
               error={validation.profilePhotoError}
             />
@@ -202,6 +207,7 @@ export function ProfileFormStep({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div className="space-y-5">
               <AvatarUploader
+                hint={t.onboarding.photoUpload.providerHint}
                 onPhotoSelected={(file) => validation.setProfilePhotoError(file ? validateProfilePhoto(file, t.onboarding.profileForm) : null)}
                 error={validation.profilePhotoError}
               />

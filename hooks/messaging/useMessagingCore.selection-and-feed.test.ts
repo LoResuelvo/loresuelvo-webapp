@@ -210,4 +210,60 @@ describe("useMessagingCore selection and feed", () => {
     expect(result.current.activeConversationId).toBe("3");
     expect(getConversationDetail).not.toHaveBeenCalled();
   });
+  describe("when switching to another chat", () => {
+    const detailFor = (conversationId: number, counterpartId: number, content: string): ConversationDetailInfo => ({
+      ...dummyDetail,
+      id: conversationId,
+      counterpart: { ...dummyDetail.counterpart, id: counterpartId },
+      messages: [{ id: `remote-${conversationId}`, content, senderId: "provider", sentAt: "10:00" }],
+    });
+
+    it("shows only the messages of the newly selected conversation", async () => {
+      getConversationDetail.mockImplementation(async (id) =>
+        id === "1" ? detailFor(1, 100, "Mensaje de Juan") : detailFor(2, 200, "Mensaje de Ana")
+      );
+      const { result, rerender } = renderHook((props: { counterpartId: string }) =>
+        useMessagingCore(createConfig({ selectedCounterpartId: props.counterpartId })),
+      { initialProps: { counterpartId: "100" } });
+      await waitFor(() => expect(result.current.viewMessages.map((m) => m.content)).toEqual(["Mensaje de Juan"]));
+
+      rerender({ counterpartId: "200" });
+
+      await waitFor(() => expect(result.current.viewMessages.map((m) => m.content)).toEqual(["Mensaje de Ana"]));
+    });
+
+    it("ignores a conversation that finishes loading after leaving it", async () => {
+      let resolveFirst: (detail: ConversationDetailInfo) => void = () => undefined;
+      getConversationDetail.mockImplementation((id) =>
+        id === "1"
+          ? new Promise((resolve) => { resolveFirst = resolve; })
+          : Promise.resolve(detailFor(2, 200, "Mensaje de Ana"))
+      );
+      const { result, rerender } = renderHook((props: { counterpartId: string }) =>
+        useMessagingCore(createConfig({ selectedCounterpartId: props.counterpartId })),
+      { initialProps: { counterpartId: "100" } });
+
+      rerender({ counterpartId: "200" });
+      await waitFor(() => expect(result.current.viewMessages.map((m) => m.content)).toEqual(["Mensaje de Ana"]));
+      await act(async () => resolveFirst(detailFor(1, 100, "Mensaje de Juan")));
+
+      expect(result.current.viewMessages.map((m) => m.content)).toEqual(["Mensaje de Ana"]);
+    });
+
+    it("forgets the conversation created in the previous chat", async () => {
+      const contactsWithNewChat = [{ ...contacts[0], id: "conv-new" }, contacts[1]];
+      const { result, rerender } = renderHook((props: { counterpartId: string }) =>
+        useMessagingCore(createConfig({ contacts: contactsWithNewChat, selectedCounterpartId: props.counterpartId })),
+      { initialProps: { counterpartId: "100" } });
+      act(() => result.current.setMessageInput("Primer mensaje"));
+      await act(async () => result.current.handleSendMessage());
+      expect(result.current.activeConversationId).toBe("3");
+
+      rerender({ counterpartId: "200" });
+
+      expect(result.current.activeConversationId).toBeNull();
+      expect(result.current.effectiveConversationId).toBe("2");
+      await waitFor(() => expect(result.current.viewMessages.map((m) => m.content)).toEqual(["Mensaje existente"]));
+    });
+  });
 });

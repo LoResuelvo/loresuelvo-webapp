@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
 import { CustomWorld, APP_URL } from "../support/world";
@@ -171,7 +172,7 @@ When(
     if (!(await this.page.getByTestId("work-order-detail-modal").isVisible().catch(() => false))) {
       await openWorkOrderDetailModal(this);
     }
-    await this.page.getByRole("button", { name: "Pagar saldo del servicio" }).click();
+    await this.page.getByRole("button", { name: t.payments.balanceCheckout.submitButton }).click();
     await this.page.waitForURL(CHECKOUT_URL, { timeout: 10_000 });
     (this as any).observedCheckoutUrl = this.page.url();
     (this as any).expectedCheckoutUrl = CHECKOUT_URL;
@@ -212,7 +213,7 @@ When(
     if (!(await this.page.getByTestId("work-order-detail-modal").isVisible().catch(() => false))) {
       await openWorkOrderDetailModal(this);
     }
-    const payButton = this.page.getByRole("button", { name: /Pagar saldo del servicio|Preparando pago/i });
+    const payButton = this.page.getByRole("button", { name: new RegExp(`^(${t.payments.balanceCheckout.submitButton}|${t.payments.balanceCheckout.submittingButton})`, "i") });
     await payButton.waitFor({ state: "visible", timeout: 10_000 });
     (this as any).balanceCheckoutRequestCount = 0;
     await payButton.evaluate((btn: HTMLButtonElement) => { btn.click(); btn.click(); });

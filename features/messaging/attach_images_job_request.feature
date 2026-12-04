@@ -10,16 +10,16 @@ Feature: US-52 Adjuntar imágenes a solicitud de trabajo
       | id       | name | surname | category_name | category_id |
       | prov-001 | Juan | Pérez   | Plomería      | 1           |
     And estoy en el listado de técnicos del rubro "Plomería"
-    And que tengo abierta la ventana modal "Crear Solicitud de Trabajo" para "Juan Pérez"
+    And que tengo abierta la ventana modal "Pedile un presupuesto a Juan" para "Juan Pérez"
 
   Scenario: 52.1-AIJR Carga exitosa de job request con una imagen adjunta
     Given que adjunté la imagen "perdida-bajo-mesada.jpg" a la solicitud
-    When ingreso un titulo, una descripcion y toco el boton "Enviar solicitud"
+    When ingreso un titulo, una descripcion y toco el boton "Enviar pedido"
     Then soy redirigido a la pantalla de mensajes con "Juan Pérez"
 
   Scenario: 52.2-AIJR Carga de múltiples imágenes a una job request exitosa
     Given que adjunté las imágenes "perdida-bajo-mesada.jpg", "detalle-sifon.webp" y "humedad-pared.png" a la solicitud
-    When ingreso un titulo, una descripcion y toco el boton "Enviar solicitud"
+    When ingreso un titulo, una descripcion y toco el boton "Enviar pedido"
     Then soy redirigido a la pantalla de mensajes con "Juan Pérez"
 
   Scenario: 52.3-AIJR No se puede adjuntar más de 3 imágenes a una job request

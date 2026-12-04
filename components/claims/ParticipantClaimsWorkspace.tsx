@@ -79,16 +79,28 @@ export function ParticipantClaimsWorkspace({
       id="claim-form-panel"
       aria-labelledby="claim-form-heading"
       hidden={!isFormOpen}
-      className="space-y-4"
+      className="w-full max-w-[640px] space-y-4"
     >
-      <h2
-        id="claim-form-heading"
-        ref={formHeadingRef}
-        tabIndex={-1}
-        className="text-xl font-bold text-brand-primary"
-      >
-        {t.claims.openForm}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2
+          id="claim-form-heading"
+          ref={formHeadingRef}
+          tabIndex={-1}
+          className="text-lg font-bold text-brand-primary"
+        >
+          {t.claims.formTitle}
+        </h2>
+        <Button
+          type="button"
+          variant="ghost"
+          data-testid="claim-form-toggle"
+          aria-expanded={isFormOpen}
+          aria-controls="claim-form-panel"
+          onClick={toggleClaimForm}
+        >
+          {t.claims.closeForm}
+        </Button>
+      </div>
       <ParticipantClaimForm
         key={requestedReference ?? "new-claim"}
         references={references}
@@ -100,16 +112,16 @@ export function ParticipantClaimsWorkspace({
     </section>
   );
 
-  const formToggle = (
+  const formToggle = isFormOpen ? undefined : (
     <Button
       type="button"
       variant="brand"
       data-testid="claim-form-toggle"
-      aria-expanded={isFormOpen}
+      aria-expanded={false}
       aria-controls="claim-form-panel"
       onClick={toggleClaimForm}
     >
-      {isFormOpen ? t.claims.closeForm : t.claims.openForm}
+      {t.claims.openForm}
     </Button>
   );
 

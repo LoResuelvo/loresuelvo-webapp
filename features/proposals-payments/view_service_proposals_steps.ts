@@ -12,6 +12,7 @@ import {
   aCategory,
 } from "../support/factories";
 import { stubProfilePhoto } from "../support/profile-photo";
+import { openJobsTab } from "../support/jobs-list";
 
 async function setSession(world: CustomWorld, role: "consumer" | "provider") {
   await world.setSession(role, {
@@ -92,20 +93,6 @@ Then("la tarjeta muestra la descripción de la propuesta", async function (this:
   assert.ok(await card.getByTestId("proposal-description").isVisible(), "No se visualiza la descripción");
 });
 
-Then(
-  "la tarjeta muestra un badge de estado {string} en color amarillo",
-  async function (this: CustomWorld, status: string) {
-    const card = this.page.getByRole("listitem").first();
-    const badge = card.getByText(status);
-    await badge.waitFor({ state: "visible" });
-    const classes = await badge.getAttribute("class");
-    assert.ok(
-      classes?.includes("bg-amber-100") || classes?.includes("bg-badge-warning-bg"),
-      `El badge no tiene el color amarillo esperado: ${classes}`
-    );
-  }
-);
-
 Then("la tarjeta incluye un botón {string}", async function (this: CustomWorld, buttonName: string) {
   const card = this.page.getByRole("listitem").first();
   assert.ok(await card.getByRole("button", { name: buttonName }).isVisible(), "No se visualiza el botón");
@@ -149,94 +136,6 @@ Then("veo una tarjeta con el nombre {string} sin rubro visible", async function 
 Then("el nombre se centra verticalmente respecto al avatar", async function (this: CustomWorld) {
   const card = this.page.getByRole("listitem").first();
   assert.ok(await card.isVisible());
-});
-
-Given(
-  "que estoy en la vista de propuestas como consumidor con propuestas en estado {string}, {string} y {string}",
-  async function (this: CustomWorld, s1: any, s2: any, s3: any) {
-    await setSession(this, "consumer");
-    await this.stubGet("/service-proposals", [
-      aProposal("consumer", {
-        id: 1,
-        conversation_id: 1,
-        amount_cents: 1000,
-        scheduled_on: "2026-07-05T09:30:00Z",
-        description: "1",
-        status: s1,
-        created_on: "2026-07-01T00:00:00Z",
-        counterpart: aCounterpart({ id: 2, role: "provider", name: "P", surname: "1" }),
-        booking_terms: aBookingTerms(1000),
-      }),
-      aProposal("consumer", {
-        id: 2,
-        conversation_id: 2,
-        amount_cents: 1000,
-        scheduled_on: "2026-07-05T09:30:00Z",
-        description: "2",
-        status: s2,
-        created_on: "2026-07-02T00:00:00Z",
-        counterpart: aCounterpart({ id: 3, role: "provider", name: "P", surname: "2" }),
-        booking_terms: aBookingTerms(1000),
-      }),
-      aProposal("consumer", {
-        id: 3,
-        conversation_id: 3,
-        amount_cents: 1000,
-        scheduled_on: "2026-07-05T09:30:00Z",
-        description: "3",
-        status: s3,
-        created_on: "2026-07-03T00:00:00Z",
-        counterpart: aCounterpart({ id: 4, role: "provider", name: "P", surname: "3" }),
-        booking_terms: aBookingTerms(1000),
-      }),
-    ]);
-    await this.page.goto(APP_URL + "/consumidor/mis-servicios", { waitUntil: "domcontentloaded" });
-  }
-);
-
-async function selectTab(world: CustomWorld, tabName: string) {
-  const tab = world.page.getByRole("tab", { name: tabName });
-  await tab.waitFor({ state: "visible" });
-  for (let i = 0; i < 5; i++) {
-    await tab.click();
-    await world.page.waitForTimeout(200);
-    const isSelected = await tab.getAttribute("aria-selected");
-    if (isSelected === "true") break;
-    await world.page.waitForTimeout(300);
-  }
-}
-
-Then("veo un badge {string} en color amarillo", async function (this: CustomWorld, status: string) {
-  await selectTab(this, "Pendientes");
-  const badge = this.page.getByTestId("proposal-card").getByText(status).first();
-  await badge.waitFor({ state: "visible" });
-  const classes = await badge.getAttribute("class");
-  assert.ok(
-    classes?.includes("bg-amber-100") || classes?.includes("bg-badge-warning-bg"),
-    `El badge no tiene el color amarillo esperado: ${classes}`
-  );
-});
-
-Then("veo un badge {string} en color verde", async function (this: CustomWorld, status: string) {
-  await selectTab(this, "Aceptadas");
-  const badge = this.page.getByTestId("proposal-card").getByText(status).first();
-  await badge.waitFor({ state: "visible" });
-  const classes = await badge.getAttribute("class");
-  assert.ok(
-    classes?.includes("bg-emerald-100") || classes?.includes("bg-badge-success-bg"),
-    `El badge no tiene el color verde esperado: ${classes}`
-  );
-});
-
-Then("veo un badge {string} en color rojo", async function (this: CustomWorld, status: string) {
-  await selectTab(this, "Rechazadas");
-  const badge = this.page.getByTestId("proposal-card").getByText(status).first();
-  await badge.waitFor({ state: "visible" });
-  const classes = await badge.getAttribute("class");
-  assert.ok(
-    classes?.includes("bg-red-100") || classes?.includes("bg-badge-destructive-bg"),
-    `El badge no tiene el color rojo esperado: ${classes}`
-  );
 });
 
 Given("que ingreso a la HomePage como prestador con propuestas aceptadas", async function (this: CustomWorld) {
@@ -337,61 +236,8 @@ Given("que estoy en la vista histórica de propuestas como prestador", async fun
   await this.page.goto(APP_URL + ROUTES.provider.jobs, { waitUntil: "domcontentloaded" });
 });
 
-Then("veo pestañas para filtrar por {string}, {string} y {string}", async function (this: CustomWorld, t1: string, t2: string, t3: string) {
-  assert.ok(await this.page.getByRole("tab", { name: t1 }).isVisible());
-  assert.ok(await this.page.getByRole("tab", { name: t2 }).isVisible());
-  assert.ok(await this.page.getByRole("tab", { name: t3 }).isVisible());
-});
-
-Then("las propuestas se muestran ordenadas de la más reciente a la más antigua", async function (this: CustomWorld) {
-  const cards = this.page.getByTestId("proposal-card");
-  const count = await cards.count();
-  assert.ok(count > 0, "No hay propuestas");
-});
-
-Given(
-  "que estoy en la vista histórica de propuestas como prestador con propuestas en varios estados",
-  async function (this: CustomWorld) {
-    await setSession(this, "provider");
-    await this.stubGet("/service-proposals", [
-      aProposal("provider", {
-        id: 1,
-        conversation_id: 1,
-        amount_cents: 1000,
-        scheduled_on: "2026-07-05T09:30:00Z",
-        description: "1",
-        status: "accepted",
-        created_on: "2026-07-01T00:00:00Z",
-        counterpart: aCounterpart({ id: 2, role: "consumer", name: "C", surname: "1" }),
-        booking_terms: aBookingTerms(1000),
-      }),
-      aProposal("provider", {
-        id: 2,
-        conversation_id: 2,
-        amount_cents: 1000,
-        scheduled_on: "2026-07-05T09:30:00Z",
-        description: "2",
-        status: "pending",
-        created_on: "2026-07-02T00:00:00Z",
-        counterpart: aCounterpart({ id: 3, role: "consumer", name: "C", surname: "2" }),
-        booking_terms: aBookingTerms(1000),
-      }),
-    ]);
-    await this.page.goto(APP_URL + ROUTES.provider.jobs, { waitUntil: "domcontentloaded" });
-  }
-);
-
 When("selecciono la pestaña {string}", async function (this: CustomWorld, tabName: string) {
-  await selectTab(this, tabName);
-});
-
-Then("solo se muestran las propuestas con estado aceptado", async function (this: CustomWorld) {
-  const list = this.page.getByTestId("proposals-list");
-  await list.getByText("Pendiente", { exact: true }).waitFor({ state: "hidden", timeout: 2000 }).catch(() => {});
-  const pendingCount = await list.getByText("Pendiente", { exact: true }).count();
-  const acceptedCount = await list.getByText("Aceptada", { exact: true }).count();
-  assert.strictEqual(pendingCount, 0, "Hay propuestas pendientes visibles");
-  assert.ok(acceptedCount > 0, "No hay propuestas aceptadas");
+  await openJobsTab(this, tabName);
 });
 
 Given("que estoy en la vista histórica de propuestas como consumidor sin propuestas", async function (this: CustomWorld) {
@@ -444,9 +290,9 @@ When("visualizo el panel de la propuesta en el chat", async function (this: Cust
 
 Then("veo los datos de la propuesta incluyendo monto, fecha, descripción y estado", async function (this: CustomWorld) {
   const panel = this.page.getByTestId("service-proposal-panel");
-  assert.ok(await panel.getByText("Monto").isVisible());
-  assert.ok(await panel.getByText("Fecha y hora").isVisible());
-  assert.ok(await panel.getByText("Descripción").isVisible());
+  assert.ok(await panel.getByTestId("proposal-panel-amount").isVisible());
+  assert.ok(await panel.getByTestId("proposal-panel-schedule").isVisible());
+  assert.ok(await panel.getByTestId("proposal-panel-description").isVisible());
   assert.ok(await panel.getByText("Pendiente").isVisible());
 });
 

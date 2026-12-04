@@ -45,12 +45,12 @@ describe("WorkRequestModal", () => {
   it("renders correctly with provider information and form fields", () => {
     render(<WorkRequestModal provider={mockProvider} onClose={mockOnClose} />);
 
-    expect(screen.getByRole("heading", { name: "Crear Solicitud de Trabajo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pedile un presupuesto a Juan" })).toBeInTheDocument();
     expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
-    expect(screen.getByText("Categoría: Plomería")).toBeInTheDocument();
+    expect(screen.getByText("Plomería")).toBeInTheDocument();
     expect(screen.getByLabelText(/título del problema/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/descripción del problema/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Enviar solicitud" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enviar pedido" })).toBeInTheDocument();
   });
 
   it("calls onClose when the close button is clicked", () => {
@@ -65,7 +65,7 @@ describe("WorkRequestModal", () => {
   it("shows validation error if submitted empty", async () => {
     render(<WorkRequestModal provider={mockProvider} onClose={mockOnClose} />);
 
-    const submitButton = screen.getByRole("button", { name: "Enviar solicitud" });
+    const submitButton = screen.getByRole("button", { name: "Enviar pedido" });
     fireEvent.click(submitButton);
 
     expect(actions.createJobRequest).not.toHaveBeenCalled();
@@ -87,7 +87,7 @@ describe("WorkRequestModal", () => {
 
     const titleInput = screen.getByLabelText(/título del problema/i);
     const descInput = screen.getByLabelText(/descripción del problema/i);
-    const submitButton = screen.getByRole("button", { name: "Enviar solicitud" });
+    const submitButton = screen.getByRole("button", { name: "Enviar pedido" });
 
     fireEvent.change(titleInput, { target: { value: "Gotera en cocina" } });
     fireEvent.change(descInput, { target: { value: "Tengo una filtración debajo de la bacha." } });
@@ -116,14 +116,14 @@ describe("WorkRequestModal", () => {
 
     const titleInput = screen.getByLabelText(/título del problema/i);
     const descInput = screen.getByLabelText(/descripción del problema/i);
-    const submitButton = screen.getByRole("button", { name: "Enviar solicitud" });
+    const submitButton = screen.getByRole("button", { name: "Enviar pedido" });
 
     fireEvent.change(titleInput, { target: { value: "Gotera en cocina" } });
     fireEvent.change(descInput, { target: { value: "Tengo una filtración debajo de la bacha." } });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(screen.getByText("Ya tienes una solicitud de trabajo o conversación pendiente con este profesional.")).toBeInTheDocument();
+      expect(screen.getByText("Ya tenés un pedido o una conversación pendiente con este profesional.")).toBeInTheDocument();
       expect(mockPush).not.toHaveBeenCalled();
     });
   });
@@ -195,7 +195,7 @@ describe("WorkRequestModal", () => {
     const descInput = screen.getByLabelText(/descripción del problema/i);
     const file = new File(["dummy content"], "test.png", { type: "image/png" });
     const input = document.querySelector("input[type='file']") as HTMLInputElement;
-    const submitButton = screen.getByRole("button", { name: "Enviar solicitud" });
+    const submitButton = screen.getByRole("button", { name: "Enviar pedido" });
 
     fireEvent.change(input, { target: { files: [file] } });
     fireEvent.change(titleInput, { target: { value: "Gotera en cocina" } });

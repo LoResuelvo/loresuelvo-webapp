@@ -13,8 +13,8 @@ export function RatingStars({ rating, maxStars = 5 }: RatingStarsProps) {
           key={i}
           className={`w-3.5 h-3.5 fill-current ${
             rating && i < Math.floor(rating)
-              ? "text-amber-400"
-              : "text-slate-200"
+              ? "text-brand-accent"
+              : "text-brand-neutral-strong"
           }`}
         />
       ))}

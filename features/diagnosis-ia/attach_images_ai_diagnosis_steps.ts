@@ -159,7 +159,7 @@ When("envío el mensaje de diagnóstico {string}", async function (this: CustomW
 
   state.images = [];
 
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill(mensaje);
 
   const sendButton = this.page.getByRole("button", { name: /enviar mensaje/i });
@@ -196,7 +196,7 @@ When("envío el mensaje de diagnóstico {string} y el procesamiento falla", asyn
 
   getDiagnosisState(this).images = [];
 
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill(mensaje);
 
   const sendButton = this.page.getByRole("button", { name: /enviar mensaje/i });
@@ -359,7 +359,7 @@ Given("falló el procesamiento de mi mensaje con la imagen {string}", async func
 
   await this.stubPost("/chatbot/conversations/1/messages", 500, anApiError("Internal Server Error"));
 
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill(state.lastSentText);
   const sendButton = this.page.getByRole("button", { name: /enviar mensaje/i });
   await sendButton.click();

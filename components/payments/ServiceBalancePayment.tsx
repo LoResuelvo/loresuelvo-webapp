@@ -33,27 +33,31 @@ export function ServiceBalancePayment({
   const serviceBalance = Money.percentage(total, 80);
   const platformFee = Money.percentage(total, 4);
   const totalDue = Money.add(serviceBalance, platformFee);
+  const depositPaid = Money.subtract(total, serviceBalance);
+  const rowClass = "flex items-center justify-between gap-4";
 
   return (
-    <section className="space-y-4 border-t border-slate-100 pt-5" aria-labelledby="service-balance-title">
+    <section className="space-y-4 border-t border-border pt-5" aria-labelledby="service-balance-title">
       <div>
-        <h3 id="service-balance-title" className="text-base font-semibold text-slate-800">{t.payments.balanceCheckout.title}</h3>
-        <p className="mt-1 text-sm text-slate-500">{t.payments.balanceCheckout.description}</p>
+        <h3 id="service-balance-title" className="text-base font-semibold text-foreground">{t.payments.balanceCheckout.title}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{t.payments.balanceCheckout.description}</p>
       </div>
-      <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 p-4 space-y-3">
-        <dl className="space-y-2 text-sm">
-          <div className="flex items-center justify-between gap-4"><dt className="text-slate-600">{t.payments.balanceCheckout.serviceBalanceLabel}</dt><dd className="font-medium text-slate-800">{Money.format(serviceBalance)}</dd></div>
-          <div className="flex items-center justify-between gap-4"><dt className="text-slate-600">{t.payments.balanceCheckout.platformFeeLabel}</dt><dd className="font-medium text-slate-800">{Money.format(platformFee)}</dd></div>
-          <div className="flex items-center justify-between gap-4 border-t border-slate-200/80 pt-2.5"><dt className="font-semibold text-slate-800">{t.payments.balanceCheckout.totalLabel}</dt><dd className="text-subtitle font-bold text-brand-primary">{Money.format(totalDue)}</dd></div>
+      <div className="rounded-md border border-brand-line bg-brand-neutral/40 p-4">
+        <dl className="space-y-2 text-sm tabular-nums">
+          <div className={rowClass}><dt className="text-muted-foreground">{t.payments.balanceCheckout.serviceTotalLabel}</dt><dd className="font-medium text-foreground">{Money.format(total)}</dd></div>
+          <div className={rowClass} data-testid="balance-deposit-paid"><dt className="text-muted-foreground">{t.payments.balanceCheckout.depositPaidLabel}</dt><dd className="font-medium text-muted-foreground">− {Money.format(depositPaid)}</dd></div>
+          <div className={`${rowClass} border-t border-brand-line pt-2`}><dt className="text-muted-foreground">{t.payments.balanceCheckout.serviceBalanceLabel}</dt><dd className="font-medium text-foreground">{Money.format(serviceBalance)}</dd></div>
+          <div className={rowClass}><dt className="text-muted-foreground">{t.payments.balanceCheckout.platformFeeLabel}</dt><dd className="font-medium text-foreground">+ {Money.format(platformFee)}</dd></div>
+          <div className={`${rowClass} border-t border-brand-line pt-2.5`}><dt className="font-semibold text-foreground">{t.payments.balanceCheckout.totalLabel}</dt><dd className="text-subtitle font-bold text-brand-primary">{Money.format(totalDue)}</dd></div>
         </dl>
       </div>
-      {errorMessage && <p role="alert" className="text-sm text-brand-danger bg-red-50 border border-red-200 rounded-lg p-3">{errorMessage}</p>}
+      {errorMessage && <p role="alert" className="text-sm text-brand-danger bg-badge-danger-bg border border-destructive/25 rounded-md p-3">{errorMessage}</p>}
       <div className="space-y-2.5 pt-1">
-        <Button type="button" variant="brand" size="action" disabled={isSubmitting} aria-busy={isSubmitting} onClick={handlePayment} className="shadow-2xs hover:shadow-xs transition-all cursor-pointer font-semibold">
+        <Button type="button" variant="brand" size="action" disabled={isSubmitting} aria-busy={isSubmitting} onClick={handlePayment} className="cursor-pointer font-semibold tabular-nums">
           {isSubmitting ? t.payments.balanceCheckout.submittingButton : t.payments.balanceCheckout.submitButton}
         </Button>
-        <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 font-medium">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground font-medium">
+          <ShieldCheck className="w-4 h-4 text-brand-secondary shrink-0" />
           <span>{t.payments.balanceCheckout.securePaymentNote}</span>
         </div>
       </div>

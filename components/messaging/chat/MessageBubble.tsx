@@ -41,7 +41,7 @@ export default function MessageBubble({
         className={`rounded-2xl p-4 max-w-md ${
           isOwnMessage
             ? "bg-brand-primary text-white rounded-tr-sm"
-            : "bg-white text-brand-primary border border-slate-200 rounded-tl-sm"
+            : "bg-white text-brand-primary border border-border rounded-tl-sm"
         }`}
       >
         {images && images.length > 0 && (
@@ -51,7 +51,7 @@ export default function MessageBubble({
                 key={img.id}
                 type="button"
                 onClick={() => setPreviewImage({ url: img.url, name: img.originalName })}
-                className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden border border-white/20 bg-slate-100 cursor-pointer block hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden border border-white/20 bg-muted cursor-pointer block hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <Image
                   src={img.url}
@@ -95,13 +95,13 @@ export default function MessageBubble({
             variant="ghost"
             onClick={() => onToggleExpand(id)}
             className={`text-caption mt-1 hover:underline p-0 h-auto hover:bg-transparent ${
-              isOwnMessage ? "text-white/70 hover:text-white" : "text-slate-500 hover:text-slate-700"
+              isOwnMessage ? "text-white/70 hover:text-white" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {isExpanded ? t.messaging.expandLess : t.messaging.expandMore}
           </Button>
         )}
-        <p className={`text-caption mt-2 ${isOwnMessage ? "text-white/70" : "text-slate-400"}`}>{sentAt}</p>
+        <p className={`text-caption mt-2 ${isOwnMessage ? "text-white/70" : "text-muted-foreground/70"}`}>{sentAt}</p>
       </div>
       
       <ImagePreviewModal

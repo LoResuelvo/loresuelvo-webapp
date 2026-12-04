@@ -55,8 +55,8 @@ export function StarRatingInput({
               className={cn(
                 "w-7 h-7 transition-colors",
                 isFilled
-                  ? "fill-amber-400 text-amber-400"
-                  : "text-slate-300 fill-transparent"
+                  ? "fill-brand-accent text-brand-accent"
+                  : "text-muted-foreground/50 fill-transparent"
               )}
             />
           </button>

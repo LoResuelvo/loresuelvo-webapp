@@ -32,7 +32,7 @@ function AttachmentMenuItem({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-lg md:rounded-xl transition-all cursor-pointer"
+      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-foreground hover:bg-muted/60 hover:text-foreground rounded-lg md:rounded-xl transition-all cursor-pointer"
       role="menuitem"
     >
       {icon}
@@ -57,18 +57,18 @@ function AttachmentDropdown({
 }: AttachmentDropdownProps) {
   return (
     <div
-      className="absolute bottom-12 left-0 mt-2 w-56 rounded-xl md:rounded-2xl border border-slate-300 bg-white p-2 shadow-md ring-black ring-opacity-5 focus:outline-none z-50 animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="absolute bottom-12 left-0 mt-2 w-56 rounded-xl md:rounded-2xl border border-border bg-white p-2 shadow-md ring-black ring-opacity-5 focus:outline-none z-50 animate-in fade-in slide-in-from-bottom-2 duration-200"
       role="menu"
       aria-orientation="vertical"
     >
       <AttachmentMenuItem
-        icon={<ImageIcon className="w-4 h-4 text-slate-500" />}
+        icon={<ImageIcon className="w-4 h-4 text-muted-foreground" />}
         label={t.messaging.attachmentMenu.attachImages}
         onClick={() => onSelect(onAttachImages)}
       />
       {onAttachAudio && (
         <AttachmentMenuItem
-          icon={<Music className="w-4 h-4 text-slate-500" />}
+          icon={<Music className="w-4 h-4 text-muted-foreground" />}
           label={t.messaging.attachmentMenu.attachAudio}
           onClick={() => onSelect(onAttachAudio)}
           disabled={audioDisabled}
@@ -76,7 +76,7 @@ function AttachmentDropdown({
       )}
       {onAttachVideo && (
         <AttachmentMenuItem
-          icon={<VideoIcon className="w-4 h-4 text-slate-500" />}
+          icon={<VideoIcon className="w-4 h-4 text-muted-foreground" />}
           label={t.messaging.attachmentMenu.attachVideo}
           onClick={() => onSelect(onAttachVideo)}
           disabled={videoDisabled}
@@ -84,7 +84,7 @@ function AttachmentDropdown({
       )}
       {showProposalOption && onCreateProposal && (
         <AttachmentMenuItem
-          icon={<FileText className="w-4 h-4 text-slate-500" />}
+          icon={<FileText className="w-4 h-4 text-muted-foreground" />}
           label={t.messaging.attachmentMenu.createProposal}
           onClick={() => onSelect(onCreateProposal)}
         />
@@ -123,7 +123,7 @@ export function AttachmentMenu(props: AttachmentMenuProps) {
         onClick={() => setIsOpen(!isOpen)}
         disabled={disabled}
         aria-label={t.messaging.attachmentMenu.openMenu}
-        className="text-slate-500 hover:text-brand-primary cursor-pointer"
+        className="text-muted-foreground hover:text-brand-primary cursor-pointer"
       >
         <Plus className="w-5 h-5" />
       </Button>

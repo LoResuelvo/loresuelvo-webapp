@@ -1,7 +1,7 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import { mkdir } from "node:fs/promises";
 import assert from "node:assert/strict";
-import type { Locator } from "playwright";
+import type { Locator, Page } from "playwright";
 import { createE2EStubCookies } from "../../infrastructure/api/e2e-stubs-utils";
 import { CustomWorld } from "../support/world";
 import { ROUTES } from "../../lib/routes";
@@ -17,6 +17,10 @@ async function stubInitialCollections(world: CustomWorld) {
 async function assertText(locator: Locator, text: string) {
   await locator.waitFor({ state: "visible" });
   assert.ok((await locator.innerText()).includes(text));
+}
+
+async function assertTooltip(page: Page, text: string) {
+  assert.equal(await page.locator('[role="tooltip"]').filter({ hasText: text }).count(), 1);
 }
 
 Given("tengo señas y saldos verificados en los últimos 30 días", async function (this: CustomWorld) {
@@ -41,10 +45,10 @@ Then("veo su evolución cronológica y el período efectivo", async function (th
   assert.deepEqual(await rows.nth(2).getByRole("cell").allTextContents(), ["$ 0,00", "$ 0,00", "$ 0,00"]);
 });
 Then("veo por separado cantidades e importes pendientes de trabajos programados y finalizados", async function (this: CustomWorld) {
-  assert.deepEqual(await this.page.getByRole("region", { name: "Saldos pendientes actuales" }).locator("dd").allTextContents(), ["3", "$ 30.000,00", "2", "$ 15.000,00"]);
+  assert.deepEqual(await this.page.getByRole("region", { name: "Saldos pendientes actuales" }).locator("dd").allTextContents(), ["3", "$ 30.000", "2", "$ 15.000"]);
 });
 Then("la pantalla distingue los cobros verificados del saldo bancario", async function (this: CustomWorld) {
-  await this.page.getByText("Importes del prestador, sin comisiones. No representan el saldo de tu cuenta bancaria.").waitFor({ state: "visible" });
+  await assertTooltip(this.page, "Importes del prestador, sin comisiones. No representan el saldo de tu cuenta bancaria.");
 });
 
 Given("estoy viendo mis cobros", async function (this: CustomWorld) {
@@ -69,7 +73,7 @@ Then("veo resumen, evolución y comparación correspondientes al período aplica
   await this.page.waitForFunction(() => document.querySelector('[data-testid="collection-period"]')?.textContent?.includes("4/8/26"));
   await assertText(this.page.getByTestId("collection-period"), "13/9/26");
   const results = this.page.getByRole("region", { name: "Cobros verificados del período" });
-  assert.deepEqual(await results.locator("dd").allTextContents(), ["$ 10.000,00", "$ 20.000,00", "$ 30.000,00"]);
+  assert.deepEqual(await results.locator("dd").allTextContents(), ["$ 10.000", "$ 20.000", "$ 30.000"]);
   const rows = this.page.getByRole("table", { name: "Evolución de cobros" }).getByRole("row");
   assert.equal(await rows.count(), 3);
   await assertText(rows.nth(1), "1/9/26");
@@ -80,8 +84,8 @@ Then("veo resumen, evolución y comparación correspondientes al período aplica
 });
 Then("los pendientes actuales no se filtran ni comparan con el período anterior", async function (this: CustomWorld) {
   const pending = this.page.getByRole("region", { name: "Saldos pendientes actuales" });
-  assert.deepEqual(await pending.locator("dd").allTextContents(), ["3", "$ 30.000,00", "2", "$ 15.000,00"]);
-  await assertText(pending, "No están filtrados por el período ni se comparan");
+  assert.deepEqual(await pending.locator("dd").allTextContents(), ["3", "$ 30.000", "2", "$ 15.000"]);
+  await assertTooltip(this.page, "No están filtrados por el período ni se comparan");
 });
 
 Given("estoy viendo el detalle de cobros del período aplicado", async function (this: CustomWorld) {
@@ -117,7 +121,7 @@ Then("veo sus referencias comerciales informadas por la API", async function (th
 Then("la cantidad y el importe total corresponden a todas las señas del período y no sólo a la página visible", async function (this: CustomWorld) {
   await assertText(this.page.getByTestId("collection-detail-count"), "23");
   await assertText(this.page.getByTestId("collection-detail-amount"), "12.000,01");
-  await this.page.getByText(t.providerCollections.detailHelp, { exact: true }).waitFor({ state: "visible" });
+  await assertTooltip(this.page, t.providerCollections.detailHelp);
   await this.page.getByLabel("Propósito").focus();
   assert.equal(await this.page.getByLabel("Propósito").evaluate(element => element === document.activeElement), true);
   await mkdir(".delivery/runtime/visual", { recursive: true });
@@ -189,18 +193,18 @@ When("abro mis cobros para ese período", async function (this: CustomWorld) {
 Then("veo totales y evolución en cero y un detalle sin transacciones", async function (this: CustomWorld) {
   const results = this.page.getByRole("region", { name: "Cobros verificados del período" });
   await results.waitFor({ state: "visible" });
-  assert.deepEqual(await results.locator("dd").allTextContents(), ["$ 0,00", "$ 0,00", "$ 0,00"]);
+  assert.deepEqual(await results.locator("dd").allTextContents(), ["$ 0", "$ 0", "$ 0"]);
   const rows = this.page.getByRole("table", { name: "Evolución de cobros" }).getByRole("row");
   assert.equal(await rows.count(), 31);
   assert.deepEqual(await rows.nth(2).getByRole("cell").allTextContents(), ["$ 0,00", "$ 0,00", "$ 0,00"]);
   await this.page.getByText(t.providerCollections.emptyTransactions).waitFor({ state: "visible" });
   assert.equal(await this.page.getByTestId("collection-detail-count").innerText(), "0");
-  assert.equal(await this.page.getByTestId("collection-detail-amount").innerText(), "$ 0,00");
+  assert.equal(await this.page.getByTestId("collection-detail-amount").innerText(), "$ 0");
 });
 
 Then("sigo viendo el saldo pendiente informado por la API", async function (this: CustomWorld) {
   const pending = this.page.getByRole("region", { name: "Saldos pendientes actuales" });
-  assert.deepEqual(await pending.locator("dd").allTextContents(), ["0", "$ 0,00", "1", "$ 15.000,00"]);
+  assert.deepEqual(await pending.locator("dd").allTextContents(), ["0", "$ 0", "1", "$ 15.000"]);
 });
 
 Then("no se me exige conectar Mercado Pago para consultar estos datos", async function (this: CustomWorld) {

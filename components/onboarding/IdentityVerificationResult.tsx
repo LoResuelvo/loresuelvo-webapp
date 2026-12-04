@@ -126,7 +126,7 @@ function ResultDetails({
       )}
 
       {timedOut && (
-        <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-800" role="alert">
+        <div className="rounded-md bg-brand-accent-soft p-3 text-sm text-brand-accent-fg" role="alert">
           {t.onboarding.identityVerification.timedOut}
         </div>
       )}

@@ -22,13 +22,13 @@ Feature: US-43 Responder solicitudes de trabajo
 
   Scenario: 03-RST Continuar conversación
     Given que me encuentro visualizando el detalle de una solicitud pendiente
-    When hago clic en "Continuar conversación"
+    When hago clic en "Responder a"
     Then la solicitud cambia a estado aceptada
     And deja de aparecer en la lista de solicitudes pendientes
 
   Scenario: 04-RST Rechazar solicitud
     Given que me encuentro visualizando el detalle de una solicitud pendiente
-    When hago clic en "Rechazar Solicitud"
+    When hago clic en "No puedo tomarlo"
     Then la solicitud cambia a estado rechazada
     And deja de aparecer en la lista de solicitudes pendientes
 
@@ -40,5 +40,5 @@ Feature: US-43 Responder solicitudes de trabajo
   @wip
   Scenario: 06-RST Continuar conversación abre el chat con el consumidor
     Given que me encuentro visualizando el detalle de una solicitud pendiente
-    When hago clic en "Continuar conversación"
+    When hago clic en "Responder a"
     Then se abre el chat con el consumidor para iniciar la comunicación

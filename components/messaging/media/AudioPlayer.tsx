@@ -111,7 +111,7 @@ export function AudioPlayer({
     <div
       data-testid="custom-audio-player"
       className={`flex items-center gap-2.5 py-1 px-1 rounded-2xl transition-all w-full max-w-sm ${
-        isOwnMessage ? "text-white" : "text-slate-800"
+        isOwnMessage ? "text-white" : "text-foreground"
       } ${className}`}
     >
       <audio
@@ -136,20 +136,20 @@ export function AudioPlayer({
         className={`h-9 w-9 p-0 shrink-0 rounded-full flex items-center justify-center transition-all active:scale-95 cursor-pointer outline-none focus-visible:ring-2 ${
           isOwnMessage
             ? "bg-transparent text-white hover:bg-white/20 active:bg-white/30 focus-visible:ring-white/50"
-            : "bg-transparent text-emerald-600 hover:bg-emerald-100 active:bg-emerald-100 focus-visible:ring-emerald-500/50"
+            : "bg-transparent text-brand-secondary hover:bg-badge-success-bg active:bg-badge-success-bg focus-visible:ring-brand-secondary/50"
         }`}
       >
         {isPlaying ? (
           <Pause
             className={`h-5 w-5 ${
-              isOwnMessage ? "text-white fill-white" : "text-emerald-600 fill-emerald-600"
+              isOwnMessage ? "text-white fill-white" : "text-brand-secondary fill-brand-secondary"
             }`}
             aria-hidden="true"
           />
         ) : (
           <Play
             className={`h-5 w-5 ${
-              isOwnMessage ? "text-white fill-white" : "text-emerald-600 fill-emerald-600"
+              isOwnMessage ? "text-white fill-white" : "text-brand-secondary fill-brand-secondary"
             }`}
             aria-hidden="true"
           />
@@ -178,10 +178,10 @@ export function AudioPlayer({
                   isBarPlayed
                     ? isOwnMessage
                       ? "bg-white"
-                      : "bg-emerald-600"
+                      : "bg-brand-secondary"
                     : isOwnMessage
                     ? "bg-white/35 group-hover:bg-white/50"
-                    : "bg-slate-300 group-hover:bg-slate-400"
+                    : "bg-brand-neutral-strong group-hover:bg-brand-primary"
                 }`}
               />
             </div>
@@ -204,7 +204,7 @@ export function AudioPlayer({
       {/* Duration Timestamp */}
       <span
         className={`text-[12px] font-mono font-medium shrink-0 min-w-[32px] text-right ${
-          isOwnMessage ? "text-white/80" : "text-slate-500"
+          isOwnMessage ? "text-white/80" : "text-muted-foreground"
         }`}
       >
         {displayTime}

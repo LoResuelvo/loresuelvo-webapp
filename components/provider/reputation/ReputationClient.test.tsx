@@ -31,7 +31,7 @@ describe("ReputationClient", () => {
     render(<ReputationClient initialResult={{ success: true, data: mockReputation }} />);
     const indicators = screen.getByTestId("reputation-indicators");
     const scope = screen.getByRole("region", { name: t.providerReputation.scope });
-    expect(indicators.compareDocumentPosition(scope) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(scope.compareDocumentPosition(indicators) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByTestId("reputation-reviews")).toBeInTheDocument();
     expect(screen.getByTestId("review-card")).toBeInTheDocument();
   });

@@ -22,7 +22,7 @@ export function ThumbnailGrid({ files, onPreview, onRemove }: ThumbnailGridProps
             <button
               type="button"
               onClick={() => onPreview(file)}
-              className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative cursor-pointer block hover:ring-2 hover:ring-brand-primary/50 transition-all"
+              className="w-16 h-16 rounded-xl overflow-hidden border border-border bg-muted/60 relative cursor-pointer block hover:ring-2 hover:ring-brand-primary/50 transition-all"
             >
               <Image
                 src={url}
@@ -34,7 +34,7 @@ export function ThumbnailGrid({ files, onPreview, onRemove }: ThumbnailGridProps
             <button
               type="button"
               onClick={() => onRemove(idx)}
-              className="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-slate-700 transition-colors"
+              className="absolute -top-2 -right-2 bg-brand-primary text-white rounded-full p-1 hover:bg-brand-primary/85 transition-colors"
               aria-label={`Eliminar ${file.name}`}
             >
               <X className="w-3 h-3" />

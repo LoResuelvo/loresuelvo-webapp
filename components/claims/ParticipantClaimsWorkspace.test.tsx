@@ -153,7 +153,7 @@ describe("ParticipantClaimsWorkspace", () => {
     const context = screen.getByTestId("claim-reference-context");
     expect(context).toHaveTextContent("Cambio de grifería");
     expect(context).toHaveTextContent("María Gómez");
-    expect(context).toHaveTextContent("20 oct 2026");
+    expect(context).toHaveTextContent("20/10/2026");
     expect(context).toHaveTextContent("Aceptada");
     expect(screen.queryByTestId("claim-reference")).not.toBeInTheDocument();
 

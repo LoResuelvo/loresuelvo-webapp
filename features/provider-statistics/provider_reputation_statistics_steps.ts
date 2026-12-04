@@ -47,11 +47,11 @@ Then("visualizo los trabajos pagados elegibles, los que tienen reseña y su cobe
   await coverageSection.waitFor({ state: "visible" });
   await assertText(coverageSection, "6");
   await assertText(coverageSection, "5");
-  await assertText(coverageSection, "83,33 %");
+  await assertText(this.page.getByTestId("reputation-coverage-percentage"), "83 %");
 });
 
 Then("se explica qué trabajos forman el denominador de la cobertura", async function (this: CustomWorld) {
-  await this.page.getByText(t.providerReputation.denominatorExplanation, { exact: true }).waitFor({ state: "visible" });
+  assert.equal(await this.page.locator('[role="tooltip"]').filter({ hasText: t.providerReputation.coverageHelp }).count(), 1);
 });
 
 Then("no dispongo de filtros temporales ni comparación entre períodos", async function (this: CustomWorld) {
@@ -187,7 +187,7 @@ Then("el promedio se muestra como No disponible", async function (this: CustomWo
 Then(/^la cobertura se muestra como (.+)$/, async function (this: CustomWorld, cobertura: string) {
   const coverageSection = this.page.getByTestId("reputation-coverage");
   await coverageSection.waitFor({ state: "visible" });
-  const percentageElement = coverageSection.locator("dd").first();
+  const percentageElement = this.page.getByTestId("reputation-coverage-percentage");
   if (cobertura === "cero") {
     await assertText(percentageElement, "0 %");
   } else {

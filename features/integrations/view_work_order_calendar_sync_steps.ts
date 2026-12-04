@@ -3,6 +3,7 @@ import assert from "assert";
 import { ROUTES } from "../../lib/routes";
 import { aCurrentUser, aProposal, aWorkOrder } from "../support/factories";
 import { APP_URL, CustomWorld, visibleTimeout, waitTimeout } from "../support/world";
+import { showJob } from "../support/jobs-list";
 import { openWorkOrderDetailModal } from "../work-orders/view_work_order_detail_steps";
 import { t } from "../../infrastructure/i18n/translations";
 
@@ -134,10 +135,7 @@ When(/^consulto una orden propia en (el listado de turnos|el detalle de la orden
     ? ROUTES.provider.jobs
     : ROUTES.consumer.services;
   await this.page.goto(`${APP_URL}${route}`, { waitUntil: "domcontentloaded" });
-  const accepted = this.page.getByRole("tab", { name: "Aceptadas", exact: true });
-  await accepted.waitFor(visibleTimeout);
-  await accepted.click();
-  await this.page.getByTestId("proposal-card").first().waitFor(visibleTimeout);
+  await showJob(this);
 });
 
 Then('visualizo "Google Calendar vinculado"', async function (this: CustomWorld) {

@@ -5,10 +5,11 @@ import type { ActivityInterval } from "@/domain/provider/activity";
 import { t } from "@/infrastructure/i18n/translations";
 import { activityDate, activityRange } from "./activity-format";
 
+// Brand navy, green and a darkened mustard (#A8842A, 3.5:1 on white) so every bar stays distinguishable.
 const series = [
-  { key: "confirmedBookings", color: "#25415c" },
-  { key: "reportedCompletions", color: "#147d73" },
-  { key: "fullyPaidWorkOrders", color: "#8b5b12" },
+  { key: "confirmedBookings", color: "#1A2B48" },
+  { key: "reportedCompletions", color: "#147560" },
+  { key: "fullyPaidWorkOrders", color: "#A8842A" },
 ] as const;
 
 function shortDate(instant: string): string {
@@ -85,11 +86,11 @@ export function ActivityEvolutionChart({ intervals }: { intervals: readonly Acti
   }
 
   return (
-    <figure className="relative rounded-xl border border-slate-200 bg-white p-4">
-      <figcaption className="flex flex-wrap gap-3 text-xs text-slate-600">
+    <figure className="relative rounded-lg border border-brand-line bg-white p-4">
+      <figcaption className="flex flex-wrap gap-3 text-xs text-muted-foreground">
         {series.map(item => (
           <span key={item.key} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: item.color }} />
             {t.providerActivity[item.key]}
           </span>
         ))}
@@ -98,20 +99,20 @@ export function ActivityEvolutionChart({ intervals }: { intervals: readonly Acti
       {hoveredIndex !== null && intervals[hoveredIndex] && (
         <div
           role="status"
-          className="pointer-events-none absolute z-20 rounded-lg border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-sm transition-all"
+          className="pointer-events-none absolute z-20 rounded-lg border border-border bg-white/95 p-3 shadow-lg backdrop-blur-sm transition-all"
           style={tooltipStyle}
         >
-          <p className="text-xs font-semibold text-slate-800">
+          <p className="text-xs font-semibold text-foreground">
             {activityRange(intervals[hoveredIndex].from, intervals[hoveredIndex].to)}
           </p>
           <div className="mt-1.5 space-y-1 text-xs">
             {series.map(item => (
               <div key={item.key} className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-slate-600">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
                   {t.providerActivity[item.key]}
                 </span>
-                <span className="font-semibold tabular-nums text-slate-900">
+                <span className="font-semibold tabular-nums text-foreground">
                   {intervals[hoveredIndex][item.key]}
                 </span>
               </div>
@@ -139,7 +140,7 @@ export function ActivityEvolutionChart({ intervals }: { intervals: readonly Acti
                 x={plotLeft - 8}
                 y={yPos + 4}
                 textAnchor="end"
-                className="text-[11px] font-mono fill-slate-400 select-none"
+                className="text-[11px] font-mono fill-muted-foreground select-none"
               >
                 {tick}
               </text>
@@ -200,7 +201,7 @@ export function ActivityEvolutionChart({ intervals }: { intervals: readonly Acti
                 x={centerX}
                 y={plotBottom + 18}
                 textAnchor="middle"
-                className="text-[11px] fill-slate-500 font-medium select-none"
+                className="text-[11px] fill-muted-foreground font-medium select-none"
               >
                 {shortDate(interval.from)}
               </text>
@@ -220,7 +221,7 @@ export function ActivityEvolutionChart({ intervals }: { intervals: readonly Acti
             className="cursor-pointer focus:outline-none"
             tabIndex={0}
             role="button"
-            aria-label={`${activityRange(interval.from, interval.to)}: ${interval.confirmedBookings} contrataciones, ${interval.reportedCompletions} finalizaciones, ${interval.fullyPaidWorkOrders} pagos`}
+            aria-label={`${activityRange(interval.from, interval.to)}: ${series.map(item => `${t.providerActivity[item.key]} ${interval[item.key]}`).join(", ")}`}
             onMouseEnter={() => setHoveredIndex(index)}
             onMouseLeave={() => setHoveredIndex(null)}
             onFocus={() => setHoveredIndex(index)}
@@ -229,11 +230,11 @@ export function ActivityEvolutionChart({ intervals }: { intervals: readonly Acti
         ))}
       </svg>
 
-      <div className="mt-1 flex justify-between gap-3 text-xs text-slate-500">
+      <div className="mt-1 flex justify-between gap-3 text-xs text-muted-foreground">
         <span>{activityDate(intervals[0].from)}</span>
         <span>{activityDate(intervals[intervals.length - 1].to)}</span>
       </div>
-      <p className="mt-2 text-xs text-slate-500">{t.providerActivity.chartHelp}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t.providerActivity.chartHelp}</p>
     </figure>
   );
 }

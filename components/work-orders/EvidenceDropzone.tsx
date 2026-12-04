@@ -26,7 +26,7 @@ export function EvidenceDropzone({
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
           className={cn(
-            "aspect-square rounded-xl border-2 border-dashed border-slate-200 hover:border-brand-primary hover:bg-brand-primary/5 transition-all flex flex-col items-center justify-center gap-1.5 text-slate-500 hover:text-brand-primary cursor-pointer p-2",
+            "aspect-square rounded-xl border-2 border-dashed border-border hover:border-brand-primary hover:bg-brand-primary/5 transition-all flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:text-brand-primary cursor-pointer p-2",
             disabled && "opacity-50 cursor-not-allowed"
           )}
         >

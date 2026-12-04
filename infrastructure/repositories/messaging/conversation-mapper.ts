@@ -1,17 +1,14 @@
 import { ApiConversation, ApiConversationDetail, ApiConversationMessage, ApiMessageVideo } from "@/infrastructure/api/types";
 import { ConsumerConversationContact, ProviderConversationContact, ConversationDetailInfo, Message, MessageVideo } from "@/domain/messaging/types";
 import { formatMessagePreview } from "@/lib/messaging/message-preview";
-import { formatConversationLastMessageDate } from "@/lib/date/date-utils";
+import { formatConversationLastMessageDate, formatTime } from "@/lib/date/date-utils";
 
 export function formatToLocalShortDateTime(dateString: string | Date): string {
   return formatConversationLastMessageDate(dateString);
 }
 
 export function formatToLocalTime(dateString: string | Date): string {
-  return new Date(dateString).toLocaleString("es-AR", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatTime(dateString);
 }
 
 function mapApiVideoToDomain(video?: ApiMessageVideo): MessageVideo | undefined {

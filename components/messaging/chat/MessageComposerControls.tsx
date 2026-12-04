@@ -72,7 +72,7 @@ function MessageTextInputBar({
   } = props;
 
   return (
-    <div className="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-full px-3 py-1 shadow-sm min-h-[44px]">
+    <div className="flex-1 flex items-center gap-2 bg-white border border-border rounded-full px-3 py-1 shadow-sm min-h-[44px]">
       {onAttachFiles && (
         <AttachmentMenu
           onAttachImages={() => composer.fileInputRef.current?.click()}

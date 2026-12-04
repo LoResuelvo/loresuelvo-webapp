@@ -64,10 +64,10 @@ export function AiChatInputArea({
     !disabled && !isAnyUploading && !hasFailed && (Boolean(value.trim()) || attachments.length > 0);
 
   return (
-    <div className={cn("flex flex-col border-t border-slate-200 bg-white flex-shrink-0 relative", className)}>
+    <div className={cn("flex flex-col border-t border-border bg-white flex-shrink-0 relative", className)}>
       <AiChatImageAttachments attachments={attachments} onRemove={onRemoveAttachment} onPreview={onPreviewImage} />
-      <div className="p-3 bg-slate-50 border-t border-slate-200 flex gap-2.5 items-end">
-        <div className="flex-1 min-w-0 flex items-end gap-2 bg-white border border-slate-200 rounded-3xl px-3 py-1 shadow-sm min-h-[44px]">
+      <div className="p-3 bg-muted/60 border-t border-border flex gap-2.5 items-end">
+        <div className="flex-1 min-w-0 flex items-end gap-2 bg-white border border-border rounded-3xl px-3 py-1 min-h-[44px]">
           <input
             type="file"
             ref={fileInputRef}
@@ -84,7 +84,7 @@ export function AiChatInputArea({
             onClick={() => fileInputRef.current?.click()}
             disabled={!canAttach}
             aria-label={t.aiDiagnosis.attachImages}
-            className="h-9 w-9 text-slate-500 hover:text-brand-primary cursor-pointer flex-shrink-0"
+            className="h-9 w-9 text-muted-foreground hover:text-brand-primary cursor-pointer flex-shrink-0"
           >
             <Plus className="w-5 h-5" aria-hidden="true" />
           </Button>
@@ -100,10 +100,10 @@ export function AiChatInputArea({
                 }
               }
             }}
-            aria-label={t.messaging.inputPlaceholder}
+            aria-label={t.aiDiagnosis.inputPlaceholder}
             rows={1}
-            placeholder={t.messaging.inputPlaceholder}
-            className="flex-1 min-w-0 min-h-9 resize-none border-none bg-transparent shadow-none px-1 py-1.5 text-sm leading-6 focus-visible:ring-0 text-slate-800 placeholder:text-slate-400"
+            placeholder={t.aiDiagnosis.inputPlaceholder}
+            className="flex-1 min-w-0 min-h-9 resize-none border-none bg-transparent shadow-none px-1 py-1.5 text-sm leading-6 focus-visible:ring-0 text-foreground placeholder:text-muted-foreground/70"
             disabled={disabled}
           />
         </div>
@@ -119,10 +119,13 @@ export function AiChatInputArea({
         </Button>
       </div>
       {uploadError && (
-        <div role="alert" className="px-4 pb-2 text-red-500 text-sm font-medium">
+        <div role="alert" className="px-4 pb-2 bg-muted/60 text-destructive text-sm font-medium">
           {uploadError}
         </div>
       )}
+      <p className="bg-muted/60 px-4 pb-2 text-caption text-muted-foreground">
+        {t.aiDiagnosis.disclaimer}
+      </p>
     </div>
   );
 }

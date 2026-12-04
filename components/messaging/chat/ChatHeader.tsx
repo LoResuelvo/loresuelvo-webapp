@@ -55,11 +55,11 @@ export default function ChatHeader({
 
   return (
     <>
-      <div className="border-b border-slate-200 bg-white flex-shrink-0">
+      <div className="border-b border-border bg-white flex-shrink-0">
         <div className="h-16 flex items-center px-4 md:px-6 gap-3 md:gap-4">
           <button
             onClick={handleBack}
-            className="md:hidden p-2 -ml-2 text-slate-500 hover:text-brand-primary transition-colors"
+            className="md:hidden p-2 -ml-2 text-muted-foreground hover:text-brand-primary transition-colors"
             aria-label="Volver a la lista"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -76,7 +76,7 @@ export default function ChatHeader({
               {fullName}
             </p>
             {pending && (
-              <p className="text-caption text-amber-600">{t.messaging.waitingAcceptance}</p>
+              <p className="text-caption text-brand-accent-fg">{t.messaging.waitingAcceptance}</p>
             )}
           </div>
 

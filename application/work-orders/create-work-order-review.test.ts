@@ -7,7 +7,8 @@ describe("createWorkOrderReview Use Case", () => {
 
   beforeEach(() => {
     mockRepository = {
-      getByServiceProposalId: vi.fn(),
+      listMine: vi.fn(),
+    getByServiceProposalId: vi.fn(),
       getById: vi.fn(),
       getDetail: vi.fn(),
       reportCompletion: vi.fn(),

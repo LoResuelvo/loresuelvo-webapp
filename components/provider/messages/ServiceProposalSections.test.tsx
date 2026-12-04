@@ -35,7 +35,7 @@ describe("ServiceProposal Sections", () => {
       );
 
       const input = screen.getByLabelText("Monto");
-      expect(input).toHaveValue(1200);
+      expect(input).toHaveValue("1.200");
       expect(screen.getByText("Monto inválido")).toBeInTheDocument();
 
       fireEvent.change(input, { target: { value: "1500" } });
@@ -92,7 +92,7 @@ describe("ServiceProposal Sections", () => {
         />
       );
 
-      const textarea = screen.getByLabelText("Motivo de la visita");
+      const textarea = screen.getByLabelText("Qué incluye el trabajo");
       expect(textarea).toHaveValue("Arreglo de canilla");
 
       fireEvent.change(textarea, { target: { value: "Nueva descripción" } });

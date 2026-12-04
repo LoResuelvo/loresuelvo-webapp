@@ -89,12 +89,12 @@ describe("ServiceProposalModal", () => {
       />
     );
 
-    expect(screen.getByRole("heading", { name: "Propuesta de Servicio" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Propuesta de servicio" })).toBeInTheDocument();
     expect(screen.getByLabelText("Monto")).toBeInTheDocument();
     expect(screen.getByText("Fecha")).toBeInTheDocument();
     expect(screen.getByLabelText("Hora")).toBeInTheDocument();
     expect(screen.getByLabelText("Duración estimada")).toBeInTheDocument();
-    expect(screen.getByLabelText("Motivo de la visita")).toBeInTheDocument();
+    expect(screen.getByLabelText("Qué incluye el trabajo")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Enviar propuesta" })).toBeInTheDocument();
   });
 
@@ -219,7 +219,7 @@ describe("ServiceProposalModal", () => {
 
     const amountInput = screen.getByLabelText("Monto");
     const durationSelect = screen.getByLabelText("Duración estimada");
-    const descInput = screen.getByLabelText("Motivo de la visita");
+    const descInput = screen.getByLabelText("Qué incluye el trabajo");
     const sendBtn = screen.getByRole("button", { name: "Enviar propuesta" });
 
     fireEvent.change(amountInput, { target: { value: "15000.50" } });
@@ -274,7 +274,7 @@ describe("ServiceProposalModal", () => {
 
     const amountInput = screen.getByLabelText("Monto");
     const durationSelect = screen.getByLabelText("Duración estimada");
-    const descInput = screen.getByLabelText("Motivo de la visita");
+    const descInput = screen.getByLabelText("Qué incluye el trabajo");
     const sendBtn = screen.getByRole("button", { name: "Enviar propuesta" });
 
     fireEvent.change(amountInput, { target: { value: "15000.50" } });
@@ -298,7 +298,7 @@ describe("ServiceProposalModal", () => {
 
     await vi.runOnlyPendingTimersAsync();
 
-    expect(screen.getByText("Hubo un problema al enviar la propuesta. Por favor intenta de nuevo.")).toBeInTheDocument();
+    expect(screen.getByText("Hubo un problema al enviar la propuesta. Probá de nuevo.")).toBeInTheDocument();
     expect(mockOnClose).not.toHaveBeenCalled();
 
     vi.useRealTimers();

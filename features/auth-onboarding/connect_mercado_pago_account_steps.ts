@@ -33,7 +33,7 @@ When("finalizo el registro como prestador", async function (this: CustomWorld) {
   await zoneCheckbox.waitFor({ state: "visible", timeout: 10000 });
   await zoneCheckbox.check();
 
-  const button = this.page.getByRole("button", { name: "Finalizar Registro" }).first();
+  const button = this.page.getByRole("button", { name: "Listo, empezar" }).first();
   await button.waitFor();
   await button.click();
 });
@@ -85,7 +85,7 @@ Given(
     await zoneCheckbox.waitFor({ state: "visible", timeout: 10000 });
     await zoneCheckbox.check();
 
-    const button = this.page.getByRole("button", { name: "Finalizar Registro" }).first();
+    const button = this.page.getByRole("button", { name: "Listo, empezar" }).first();
     await button.waitFor();
     await button.click();
 

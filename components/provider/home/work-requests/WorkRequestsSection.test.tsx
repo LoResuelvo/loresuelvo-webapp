@@ -56,11 +56,11 @@ describe("WorkRequestsSection handleAccept redirect", () => {
 
     render(<WorkRequestsSection requests={mockWorkRequests} />);
 
-    const viewButton = screen.getByRole("button", { name: "Ver Solicitud" });
+    const viewButton = screen.getByRole("button", { name: "Ver solicitud" });
     fireEvent.click(viewButton);
 
     const modal = screen.getByRole("dialog");
-    const acceptButton = within(modal).getByRole("button", { name: "Continuar conversación" });
+    const acceptButton = within(modal).getByRole("button", { name: /^Responder a/ });
 
     await act(async () => {
       fireEvent.click(acceptButton);
@@ -90,7 +90,7 @@ describe("WorkRequestsSection handleAccept redirect", () => {
 
     const badge = screen.getByTestId("images-indicator");
     expect(badge).toBeInTheDocument();
-    expect(badge).toHaveTextContent("2 Imágenes");
+    expect(badge).toHaveTextContent("2 imágenes adjuntas");
   });
 
   it("does not render image count indicator badge when request has no images", () => {
@@ -110,7 +110,7 @@ describe("WorkRequestsSection handleAccept redirect", () => {
 
     render(<WorkRequestsSection requests={requestsWithImages} />);
 
-    const viewButton = screen.getByRole("button", { name: "Ver Solicitud" });
+    const viewButton = screen.getByRole("button", { name: "Ver solicitud" });
     fireEvent.click(viewButton);
 
     expect(screen.getByText("Imágenes adjuntas")).toBeInTheDocument();

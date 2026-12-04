@@ -30,7 +30,7 @@ Feature: Dashboard del Prestador
     # And cada solicitud muestra la ubicación
     And cada solicitud muestra la fecha u hora de publicación
    #  And cada solicitud posee una acción "Responder"
-    And cada solicitud posee una acción "Ver Solicitud"
+    And cada solicitud posee una acción "Ver solicitud"
 
   @wip
   Scenario: 03-HPP Verificar trabajos agendados

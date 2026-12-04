@@ -19,10 +19,10 @@ interface ContactItemProps {
 
 function MessagePreviewIcon({ message }: { message: string }) {
   if (isAudioPreview(message)) {
-    return <Mic className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />;
+    return <Mic className="w-3.5 h-3.5 text-brand-secondary shrink-0" aria-hidden="true" />;
   }
   if (isVideoPreview(message)) {
-    return <Video className="w-3.5 h-3.5 text-blue-600 shrink-0" data-testid="video-icon" aria-hidden="true" />;
+    return <Video className="w-3.5 h-3.5 text-brand-secondary shrink-0" data-testid="video-icon" aria-hidden="true" />;
   }
   return null;
 }
@@ -46,13 +46,15 @@ export default function ContactItem({
         data-status={pending ? "pending" : "accepted"}
         onClick={() => onClick(providerId)}
         aria-current={isSelected ? "true" : undefined}
-        className={`chat-list-item flex w-full min-w-0 items-center gap-3 border-b border-slate-100 p-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary ${
+        className={`chat-list-item flex w-full min-w-0 items-center gap-3 border-b border-border p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary ${
           isSelected ? "bg-brand-secondary/10" : ""
         }`}
       >
         <Avatar
           src={profilePhotoUrl}
           alt={`${t.messaging.photoAlt} ${providerName}`}
+          name={`${providerName} ${providerSurname}`}
+          initials={`${providerName.charAt(0)}${providerSurname.charAt(0)}`.toUpperCase()}
           size="md"
           imgTestId="chat-list-profile-photo"
         />
@@ -68,7 +70,7 @@ export default function ContactItem({
             <p
               data-field="last-message-at"
               data-testid="last-message-at"
-              className="shrink-0 whitespace-nowrap text-caption text-slate-400"
+              className="shrink-0 whitespace-nowrap text-caption text-muted-foreground/70"
             >
               {lastMessageAt}
             </p>
@@ -76,7 +78,7 @@ export default function ContactItem({
           <p
             data-field="last-message"
             data-testid="last-message"
-            className="flex min-w-0 items-center gap-1.5 truncate text-small text-slate-500"
+            className="flex min-w-0 items-center gap-1.5 truncate text-small text-muted-foreground"
           >
             <MessagePreviewIcon message={lastMessage} />
             <span className="min-w-0 truncate">{lastMessage}</span>

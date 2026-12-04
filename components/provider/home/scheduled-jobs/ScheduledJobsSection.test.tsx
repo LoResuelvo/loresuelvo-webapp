@@ -70,24 +70,25 @@ describe("ScheduledJobsSection", () => {
   it("shows empty state message when there are no scheduled jobs", () => {
     render(<ScheduledJobsSection jobs={[]} />);
 
-    const section = screen.getByRole("region", { name: "Trabajos Agendados" });
-    expect(within(section).getByText("No tienes trabajos agendados")).toBeInTheDocument();
+    const section = screen.getByRole("region", { name: "Trabajos agendados" });
+    expect(within(section).getByText("Todavía no tenés trabajos agendados.")).toBeInTheDocument();
   });
 
   it("renders scheduled jobs using ProposalCard", () => {
     render(<ScheduledJobsSection jobs={mockScheduledJobs} />);
 
-    const section = screen.getByRole("region", { name: "Trabajos Agendados" });
+    const section = screen.getByRole("region", { name: "Trabajos agendados" });
     const list = within(section).getByRole("list", { name: "Lista de trabajos agendados" });
     const items = within(list).getAllByRole("listitem");
 
     expect(items).toHaveLength(2);
 
-    const firstJob = items[0];
-    expect(within(firstJob).getByText("Reparación de grifería")).toBeInTheDocument();
-    expect(within(firstJob).getByText("Carlos Méndez")).toBeInTheDocument();
-    expect(within(firstJob).getByText("$ 45.000,00")).toBeInTheDocument();
-    expect(within(firstJob).getByText("Aceptada")).toBeInTheDocument();
+    const carlosJob = items.find((item) => item.textContent?.includes("Carlos Méndez"));
+    expect(carlosJob).toBeDefined();
+    expect(within(carlosJob!).getByText("Reparación de grifería")).toBeInTheDocument();
+    expect(within(carlosJob!).getByText("$ 45.000,00")).toBeInTheDocument();
+    // Every job here is accepted, so the card does not repeat the status.
+    expect(within(list).queryByText("Aceptada")).not.toBeInTheDocument();
   });
 
   it("opens proposal detail modal when clicking a scheduled job card", () => {
@@ -124,7 +125,7 @@ describe("ScheduledJobsSection", () => {
     render(<ScheduledJobsSection jobs={mockScheduledJobs} />);
     expect(within(screen.getByRole("list", { name: "Lista de trabajos agendados" }))
       .getAllByRole("listitem")).toHaveLength(2);
-    await user.click(screen.getAllByTestId("proposal-card")[0]);
+    await user.click(screen.getAllByTestId("proposal-card").find((card) => card.textContent?.includes("Carlos Méndez"))!);
     const modal = within(screen.getByTestId("service-proposal-detail-modal"));
     expect(modal.getByText("Reparación de grifería")).toBeInTheDocument();
 

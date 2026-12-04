@@ -141,7 +141,7 @@ Given("estoy autenticado como prestador {string}", async function (this: CustomW
 When("visualizo el detalle de la solicitud de trabajo", async function (this: CustomWorld) {
   await this.page.goto(APP_URL + ROUTES.provider.home, { waitUntil: "networkidle" });
 
-  const viewButton = this.page.getByRole("button", { name: "Ver Solicitud" }).first();
+  const viewButton = this.page.getByRole("button", { name: "Ver solicitud" }).first();
   await viewButton.waitFor({ state: "visible" });
   await viewButton.click();
 });

@@ -85,7 +85,7 @@ describe("01-VMP & 02-VMP: Visualizar lista de conversaciones", () => {
       />
     );
 
-    expect(screen.getByText("No tienes conversaciones aún")).toBeInTheDocument();
+    expect(screen.getByText("Todavía no tenés conversaciones")).toBeInTheDocument();
   });
 });
 

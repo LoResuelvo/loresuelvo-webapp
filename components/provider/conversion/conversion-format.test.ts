@@ -4,9 +4,10 @@ import { t } from "@/infrastructure/i18n/translations";
 
 describe("conversion-format", () => {
   describe("formatConversionPercentage", () => {
-    it("formats a valid percentage with comma decimal separator", () => {
+    it("rounds percentages to whole numbers for the summary", () => {
       expect(formatConversionPercentage(60)).toBe("60 %");
-      expect(formatConversionPercentage(66.67)).toBe("66,67 %");
+      expect(formatConversionPercentage(66.67)).toBe("67 %");
+      expect(formatConversionPercentage(57.14)).toBe("57 %");
       expect(formatConversionPercentage(0)).toBe("0 %");
     });
 
@@ -22,7 +23,7 @@ describe("conversion-format", () => {
       ).toBe("6 de 10 emitidas (60 %)");
       expect(
         formatConversionRatio({ numerator: 4, denominator: 6, percentage: 66.67 }, "contratadas")
-      ).toBe("4 de 6 contratadas (66,67 %)");
+      ).toBe("4 de 6 contratadas (67 %)");
     });
 
     it("formats ratio with null percentage as unavailable", () => {

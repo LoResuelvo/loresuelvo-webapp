@@ -8,15 +8,20 @@ export const sidebar = {
   calendar: "Calendario",
   jobs: "Trabajos",
   performance: "Mi desempeño",
-  services: "Mis Servicios",
+  services: "Mis servicios",
   claims: "Mis reclamos",
   profile: "Perfil",
 };
 
 export const header = {
+  brandName: "LoResuelvo",
+  brandHomeLink: "LoResuelvo, ir al inicio",
+  metaDescription:
+    "Prestadores de confianza para los arreglos de tu casa: electricistas, plomeros, gasistas y más, en tu barrio.",
   logout: "Cerrar sesión",
   greeting: "Hola, ",
-  login: "Iniciar Sesión",
+  login: "Iniciar sesión",
   signup: "Registrarse",
   profile: "Mi perfil",
+  accountMenu: "Abrir menú de tu cuenta",
 };

@@ -107,7 +107,7 @@ When("envío el mensaje {string}", async function (this: CustomWorld, mensaje: s
 
   this.currentAttachedImages = [];
 
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.fill(mensaje);
 
   const sendButton = this.page.getByRole("button", { name: /enviar/i });

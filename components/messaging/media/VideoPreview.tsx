@@ -99,15 +99,15 @@ export function VideoPreview({
   return (
     <div
       data-testid="video-preview"
-      className={`flex items-center gap-3 p-2 bg-slate-100/90 rounded-2xl border border-slate-200 ${className}`}
+      className={`flex items-center gap-3 p-2 bg-muted/90 rounded-2xl border border-border ${className}`}
     >
       <VideoThumbnail videoUrl={videoUrl} onDurationLoaded={handleDurationLoaded} />
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-slate-800 truncate" title={fileName}>
+        <p className="text-sm font-medium text-foreground truncate" title={fileName}>
           {fileName}
         </p>
-        <p className="text-xs text-slate-500 font-mono">
+        <p className="text-xs text-muted-foreground font-mono">
           {formatVideoDuration(effectiveDuration)}
         </p>
       </div>
@@ -118,7 +118,7 @@ export function VideoPreview({
         size="icon"
         onClick={onRemove}
         aria-label={t.messaging.videoPreview.removeLabel}
-        className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full shrink-0 transition-colors cursor-pointer"
+        className="h-8 w-8 text-muted-foreground/70 hover:text-destructive hover:bg-badge-danger-bg rounded-full shrink-0 transition-colors cursor-pointer"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </Button>

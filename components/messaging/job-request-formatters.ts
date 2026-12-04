@@ -1,5 +1,6 @@
 import type { ServiceAddress } from "@/domain/messaging/types";
 import { t } from "@/infrastructure/i18n/translations";
+import { formatRelativeDateTime } from "@/lib/date/date-utils";
 
 export function formatJobRequestAddress(address?: ServiceAddress | null): string {
   if (!address) return t.requestDetails.addressPending;
@@ -14,13 +15,7 @@ export function formatJobRequestAddress(address?: ServiceAddress | null): string
   return formattedAddress || t.requestDetails.addressPending;
 }
 
+/** "Hoy, 08:40", "Ayer, 19:15" or "24/10/2026" in Argentina time. */
 export function formatJobRequestCreatedDate(createdOn?: string | null): string | undefined {
-  if (!createdOn) return undefined;
-
-  const date = new Date(createdOn);
-  if (Number.isNaN(date.getTime())) return undefined;
-
-  return date.toLocaleDateString("es-AR", {
-    timeZone: "America/Argentina/Buenos_Aires",
-  });
+  return formatRelativeDateTime(createdOn) || undefined;
 }

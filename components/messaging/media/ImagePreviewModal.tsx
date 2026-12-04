@@ -56,7 +56,7 @@ export function ImagePreviewModal({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute -top-4 -right-4 p-2 rounded-full bg-slate-800 text-white hover:bg-slate-900 hover:text-white transition-colors h-10 w-10 border border-white/20 shadow-lg"
+                className="absolute -top-4 -right-4 p-2 rounded-full bg-brand-primary text-white hover:bg-brand-primary/85 hover:text-white transition-colors h-10 w-10 border border-white/20 shadow-lg"
                 aria-label={t.messaging.closePreview}
               >
                 <X className="h-5 w-5" />

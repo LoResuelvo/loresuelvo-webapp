@@ -11,6 +11,8 @@ interface ReviewWorkOrderModalProps {
   open: boolean;
   onClose: () => void;
   workOrderId: number;
+  /** Name of the reviewed provider, used to personalize the title. */
+  counterpartName?: string;
   onSubmitReview: (input: { rating: number; comment?: string }) => Promise<{ ok: boolean; message?: string | null; status?: number | null }>;
   onSuccess?: () => void;
 }
@@ -20,6 +22,7 @@ export function ReviewWorkOrderModal({
   open,
   onClose,
   workOrderId: _workOrderId,
+  counterpartName,
   onSubmitReview,
   onSuccess,
 }: ReviewWorkOrderModalProps) {
@@ -77,7 +80,7 @@ export function ReviewWorkOrderModal({
     <Modal
       open={open}
       onClose={handleClose}
-      title={t.workOrderReview.modalTitle}
+      title={counterpartName ? t.workOrderReview.titleWith(counterpartName) : t.workOrderReview.modalTitle}
       closeLabel={t.workOrderReview.closeButton}
       className="z-[70]"
       overlayClassName="z-[65]"
@@ -85,10 +88,10 @@ export function ReviewWorkOrderModal({
       <div className="p-6 space-y-5" data-testid="review-work-order-modal">
         {isSuccess ? (
           <div className="text-center py-6 space-y-4" data-testid="review-success-message">
-            <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 bg-badge-success-bg text-brand-secondary rounded-full flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <p className="text-lg font-bold text-slate-800">{t.workOrderReview.successMessage}</p>
+            <p className="text-lg font-bold text-foreground">{t.workOrderReview.successMessage}</p>
             <Button variant="brand" onClick={handleClose} className="w-full">
               {t.workOrderReview.closeButton}
             </Button>
@@ -96,25 +99,30 @@ export function ReviewWorkOrderModal({
         ) : (
           <>
             {errorMessage && (
-              <div role="alert" className="flex items-start gap-2.5 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+              <div role="alert" className="flex items-start gap-2.5 p-3 bg-badge-danger-bg border border-destructive/25 rounded-md text-badge-danger-fg text-sm">
                 <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
             <div className="space-y-2">
-              <label htmlFor="star-rating" className="text-sm font-semibold text-slate-700 block">
-                {t.workOrderReview.ratingLabel} <span className="text-red-500">*</span>
+              <label htmlFor="star-rating" className="text-sm font-semibold text-foreground block">
+                {t.workOrderReview.ratingLabel} <span className="text-destructive">*</span>
               </label>
-              <StarRatingInput value={rating} onChange={(r) => { setRating(r); setErrorMessage(null); }} disabled={isSubmitting} />
+              <div className="flex flex-wrap items-center gap-3">
+                <StarRatingInput value={rating} onChange={(r) => { setRating(r); setErrorMessage(null); }} disabled={isSubmitting} />
+                <span aria-live="polite" data-testid="review-rating-description" className="text-sm font-semibold text-brand-accent-fg">
+                  {rating > 0 ? t.workOrderReview.ratingDescriptions[rating - 1] : ""}
+                </span>
+              </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="review-comment" className="text-sm font-semibold text-slate-700">
+                <label htmlFor="review-comment" className="text-sm font-semibold text-foreground">
                   {t.workOrderReview.commentLabel}
                 </label>
-                <span className="text-xs text-slate-400 font-medium">{comment.length}/{maxChars}</span>
+                <span className="text-xs text-muted-foreground/70 font-medium">{comment.length}/{maxChars}</span>
               </div>
               <textarea
                 id="review-comment"
@@ -125,7 +133,7 @@ export function ReviewWorkOrderModal({
                 placeholder={t.workOrderReview.commentPlaceholder}
                 disabled={isSubmitting}
                 rows={3}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-primary/30 text-sm resize-none disabled:bg-slate-50"
+                className="w-full px-3.5 py-2.5 rounded-md border border-border focus:outline-none focus:ring-2 focus:ring-brand-primary/30 text-sm resize-none disabled:bg-muted/60"
               />
             </div>
 

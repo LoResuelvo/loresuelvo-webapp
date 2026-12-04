@@ -12,8 +12,8 @@ Feature: US-53.2 Tiempo estimado de trabajo
 
   Scenario: 01-TET Visualizar campo de duración estimada en el formulario de propuesta
     When abro el formulario de propuesta desde el menú de acciones
-    Then se abre el modal de propuesta "Propuesta de Servicio"
-    And veo los campos obligatorios "Monto", "Fecha", "Hora", "Duración estimada" y "Motivo de la visita"
+    Then se abre el modal de propuesta "Propuesta de servicio"
+    And veo los campos obligatorios "Monto", "Fecha", "Hora", "Duración estimada" y "Qué incluye el trabajo"
 
   Scenario: 02-TET Enviar propuesta con duración estimada válida exitosamente
     Given que tengo abierto el formulario de propuesta de servicio

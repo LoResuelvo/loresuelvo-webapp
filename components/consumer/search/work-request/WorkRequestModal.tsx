@@ -15,7 +15,7 @@ export default function WorkRequestModal({ provider, onClose }: WorkRequestModal
     <Modal
       open={true}
       onClose={onClose}
-      title={t.consumerSearch.modal.title}
+      title={t.consumerSearch.modal.title(provider.name)}
       closeLabel={t.consumerSearch.modal.closeLabel}
       className="max-w-lg"
     >

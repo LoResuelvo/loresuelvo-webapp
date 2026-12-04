@@ -18,15 +18,15 @@ export default function ProviderProfileNotFound() {
           <div className="mx-auto w-full max-w-4xl">
             <section
               aria-labelledby="not-found-title"
-              className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm sm:p-12"
+              className="rounded-2xl border border-border bg-white p-8 text-center shadow-sm sm:p-12"
             >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
                 <UserX className="h-7 w-7" aria-hidden="true" />
               </div>
               <h1 id="not-found-title" className="text-title font-bold text-brand-primary">
                 {t.consumerSearch.profile.notFoundTitle}
               </h1>
-              <p className="mt-2 text-body text-slate-500">
+              <p className="mt-2 text-body text-muted-foreground">
                 {t.consumerSearch.profile.notFoundDescription}
               </p>
               <div className="mt-6">

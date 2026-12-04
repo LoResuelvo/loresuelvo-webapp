@@ -82,7 +82,7 @@ async function enableGooglePlacesFake(page: Page, options: GooglePlacesFakeOptio
   }, options);
 
   await page.reload();
-  const consumerButton = page.getByText("Soy Cliente").first();
+  const consumerButton = page.getByText("Soy cliente").first();
   await consumerButton.waitFor({ state: "visible" });
   await consumerButton.click();
   await page.getByText("Continuar").first().click();
@@ -91,7 +91,7 @@ async function enableGooglePlacesFake(page: Page, options: GooglePlacesFakeOptio
 
 async function reloadConsumerProfile(page: Page) {
   await page.reload();
-  const consumerButton = page.getByText("Soy Cliente").first();
+  const consumerButton = page.getByText("Soy cliente").first();
   if (await consumerButton.isVisible().catch(() => false)) {
     await consumerButton.click();
     await page.getByText("Continuar").first().click();

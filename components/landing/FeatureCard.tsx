@@ -7,11 +7,11 @@ interface FeatureCardProps {
 
 export function FeatureCard({ title, description }: FeatureCardProps) {
   return (
-    <Card variant="interactive" size="none" className="p-8 border border-gray-50/50 flex flex-col items-center text-center">
-      <h4 className="text-lg font-bold text-brand-primary mb-3.5">
+    <Card variant="custom" size="none" className="flex flex-col items-start border-t-2 border-brand-accent pt-5 text-left">
+      <h4 className="font-heading text-lg font-bold text-brand-primary mb-2">
         {title}
       </h4>
-      <p className="text-body text-gray-500 leading-relaxed font-medium">
+      <p className="text-body text-muted-foreground leading-relaxed">
         {description}
       </p>
     </Card>

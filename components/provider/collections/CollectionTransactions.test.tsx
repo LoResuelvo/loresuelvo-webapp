@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CollectionTransactions } from "./CollectionTransactions";
+import { t } from "@/infrastructure/i18n/translations";
 
 describe("CollectionTransactions", () => {
   it("shows API totals independently from the visible page and real commercial references", () => {
@@ -16,8 +17,8 @@ describe("CollectionTransactions", () => {
   it("renders empty state message when transactions array is empty", () => {
     render(<CollectionTransactions detail={{ period: { from: "2026-08-01T00:00:00-03:00", to: "2026-08-31T00:00:00-03:00", timeZone: "America/Argentina/Buenos_Aires" }, calculatedAt: "2026-08-31T00:00:00-03:00", currency: "ARS", totalCount: 0, totalAmountCents: 0, nextCursor: null, transactions: [] }} pending={false} onPurpose={vi.fn()} />);
     expect(screen.getByTestId("collection-detail-count")).toHaveTextContent("0");
-    expect(screen.getByTestId("collection-detail-amount")).toHaveTextContent("$ 0,00");
-    expect(screen.getByText("No hay transacciones verificadas en este período.")).toBeVisible();
+    expect(screen.getByTestId("collection-detail-amount")).toHaveTextContent("$ 0");
+    expect(screen.getByText(t.providerCollections.emptyTransactions)).toBeVisible();
     expect(screen.queryByRole("table", { name: "Transacciones verificadas" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Siguiente página" })).toBeNull();
   });

@@ -28,6 +28,11 @@ import {
 } from "./work-order-mapper";
 
 export class ApiWorkOrderRepository implements WorkOrderRepository {
+  async listMine(): Promise<WorkOrder[]> {
+    const res = await api.get<ApiWorkOrder[] | null>("/work-orders");
+    return Array.isArray(res) ? res.map(transformApiToWorkOrder) : [];
+  }
+
   async getByServiceProposalId(serviceProposalId: number): Promise<WorkOrder | null> {
     const res = await api.get<ApiWorkOrder | ApiWorkOrder[] | null>(
       `/work-orders?service_proposal_id=${serviceProposalId}`

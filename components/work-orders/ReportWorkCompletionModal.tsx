@@ -53,11 +53,11 @@ export function ReportWorkCompletionModal({
       <div className="p-6 space-y-6" data-testid="report-work-completion-modal">
         {isSuccess ? (
           <div className="text-center py-8 space-y-4 animate-in fade-in zoom-in-95 duration-300">
-            <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50/50">
+            <div className="w-16 h-16 bg-badge-success-bg text-brand-secondary rounded-full flex items-center justify-center mx-auto ring-8 ring-brand-secondary/50">
               <CheckCircle2 className="w-10 h-10 animate-in zoom-in duration-200" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-xl font-bold text-slate-800">
+              <h3 className="text-xl font-bold text-foreground">
                 {t.workOrderCompletion.successMessage}
               </h3>
             </div>
@@ -73,14 +73,14 @@ export function ReportWorkCompletionModal({
           </div>
         ) : (
           <>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted-foreground">
               {t.workOrderCompletion.modalDescription}
             </p>
 
             {errorMessage && (
               <div
                 role="alert"
-                className="flex items-start gap-3 p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm"
+                className="flex items-start gap-3 p-3.5 bg-badge-danger-bg border border-destructive/25 rounded-md text-badge-danger-fg text-sm"
               >
                 <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{errorMessage}</span>
@@ -89,12 +89,12 @@ export function ReportWorkCompletionModal({
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-semibold text-slate-700">
+                <label className="text-sm font-semibold text-foreground">
                   {t.workOrderCompletion.evidenceImagesLabel}
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-destructive ml-1">*</span>
                 </label>
-                <span className="text-xs text-slate-400 font-medium">
-                  {selectedImages.length}/{maxImages} fotos
+                <span className="text-xs text-muted-foreground/70 font-medium">
+                  {t.workOrderCompletion.photoCount(selectedImages.length, maxImages)}
                 </span>
               </div>
 
@@ -111,7 +111,7 @@ export function ReportWorkCompletionModal({
                 />
               </EvidenceGrid>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 {t.workOrderCompletion.evidenceImagesHelp}
               </p>
             </div>
@@ -129,7 +129,7 @@ export function ReportWorkCompletionModal({
                 onClick={handleClose}
                 disabled={isSubmitting || isUploading}
               >
-                {t.workOrderCompletion.closeButton}
+                {t.workOrderCompletion.cancelButton}
               </Button>
               <Button
                 type="button"

@@ -29,8 +29,8 @@ export function ChatPanel({
     return (
       <div className={cn("flex-1 flex items-center justify-center bg-brand-neutral/30", className)}>
         <div className="text-center">
-          <MessageSquare className="w-14 h-14 text-slate-300 mx-auto mb-4" />
-          <p className="text-slate-400">{t.messaging.selectContact}</p>
+          <MessageSquare className="w-14 h-14 text-muted-foreground/50 mx-auto mb-4" />
+          <p className="text-muted-foreground/70">{t.messaging.selectContact}</p>
         </div>
       </div>
     );

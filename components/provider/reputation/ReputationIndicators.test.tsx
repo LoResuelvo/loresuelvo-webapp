@@ -39,10 +39,11 @@ describe("ReputationIndicators", () => {
 
     const coverage = screen.getByTestId("reputation-coverage");
     expect(coverage).toBeInTheDocument();
-    expect(coverage).toHaveTextContent("83,33 %");
+    expect(coverage).toHaveTextContent("5 de 6 trabajos pagados tienen reseña");
+    expect(screen.getByTestId("reputation-coverage-percentage")).toHaveTextContent("83 %");
     expect(coverage).toHaveTextContent("6");
     expect(coverage).toHaveTextContent("5");
 
-    expect(screen.getByText(t.providerReputation.denominatorExplanation)).toBeInTheDocument();
+    expect(screen.getByText(t.providerReputation.coverageHelp)).toBeInTheDocument();
   });
 });

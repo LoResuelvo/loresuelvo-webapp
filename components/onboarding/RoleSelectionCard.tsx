@@ -24,18 +24,23 @@ export function RoleSelectionCard({
       type="button"
       id={id}
       onClick={onClick}
-      className={`w-full flex flex-col items-center justify-center p-6 rounded-xl border-2 text-center transition-all duration-200 ${
+      aria-pressed={selected}
+      className={`w-full flex items-center gap-4 p-5 rounded-lg border-2 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
         selected
-          ? "border-brand-primary bg-brand-primary/5"
-          : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+          ? "border-brand-secondary bg-badge-success-bg/60"
+          : "border-brand-line bg-white hover:border-brand-primary/30 hover:bg-brand-neutral/40"
       }`}
     >
-      <div className={`p-3 rounded-full mb-3 ${selected ? "bg-brand-primary/10" : "bg-gray-100"}`}>
-        <Icon className={`h-6 w-6 ${selected ? "text-brand-primary" : "text-gray-600"}`} />
-      </div>
-      <span className="text-subtitle font-bold text-brand-primary">{title}</span>
-      <span className="text-small text-muted-foreground mt-1 max-w-[240px]">
-        {description}
+      <Icon
+        className={`h-7 w-7 shrink-0 ${selected ? "text-brand-secondary" : "text-muted-foreground"}`}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+      <span className="flex flex-col">
+        <span className="text-subtitle font-bold text-brand-primary">{title}</span>
+        <span className="text-small text-muted-foreground mt-0.5">
+          {description}
+        </span>
       </span>
     </button>
   );

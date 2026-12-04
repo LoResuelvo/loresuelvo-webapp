@@ -62,7 +62,7 @@ export function ProposalCarousel({
               </h2>
             </div>
             {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {subtitle}
               </p>
             )}
@@ -73,18 +73,18 @@ export function ProposalCarousel({
               <button
                 type="button"
                 onClick={handlePrev}
-                className="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
                 aria-label={prevLabel}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="text-xs font-semibold text-slate-500 px-1 text-center min-w-[34px]">
+              <span className="text-xs font-semibold text-muted-foreground px-1 text-center min-w-[34px]">
                 {currentIndex + 1}/{total}
               </span>
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600 hover:bg-slate-50 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary shadow-2xs cursor-pointer"
+                className="w-8 h-8 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
                 aria-label={nextLabel}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -94,14 +94,14 @@ export function ProposalCarousel({
         </div>
 
         {total === 0 ? (
-          <div className="bg-white rounded-2xl p-6 border border-dashed border-slate-200 text-center shadow-xs">
-            <p className="text-sm text-slate-400 font-medium">
+          <div className="bg-white rounded-md p-6 border border-dashed border-border text-center">
+            <p className="text-sm text-muted-foreground/70 font-medium">
               {emptyMessage}
             </p>
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="relative overflow-hidden rounded-2xl">
+            <div className="relative overflow-hidden rounded-md">
               <div
                 className="flex transition-transform duration-300 ease-out items-stretch"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}
@@ -129,7 +129,7 @@ export function ProposalCarousel({
                     aria-label={`Ir a tarjeta ${idx + 1}`}
                     className={cn(
                       "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
-                      currentIndex === idx ? cn("w-5", activeDotClass) : "w-1.5 bg-slate-300 hover:bg-slate-400"
+                      currentIndex === idx ? cn("w-5", activeDotClass) : "w-1.5 bg-brand-neutral-strong hover:bg-brand-primary"
                     )}
                   />
                 ))}

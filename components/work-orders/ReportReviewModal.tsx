@@ -125,7 +125,7 @@ export function ReportReviewModal({
             className="text-center py-6 space-y-4"
             data-testid="report-review-success-message"
           >
-            <p className="text-lg font-bold text-slate-800">
+            <p className="text-lg font-bold text-foreground">
               {t.workOrderReviewReport.successMessage}
             </p>
             <Button variant="brand" onClick={handleClose} className="w-full">
@@ -141,19 +141,19 @@ export function ReportReviewModal({
             }}
           >
             {isAlreadyReported && (
-              <p role="alert" aria-live="assertive" className="text-sm text-amber-800">
+              <p role="alert" aria-live="assertive" className="text-sm text-brand-accent-fg">
                 {t.workOrderReviewReport.alreadyReported}
               </p>
             )}
             {formState.kind === "failed" && (
-              <p role="alert" aria-live="assertive" className="text-sm text-red-700">
+              <p role="alert" aria-live="assertive" className="text-sm text-badge-danger-fg">
                 {getSubmissionErrorMessage(formState.status)}
               </p>
             )}
             <div className="space-y-2">
               <label
                 htmlFor="report-review-reason"
-                className="block text-sm font-semibold text-slate-700"
+                className="block text-sm font-semibold text-foreground"
               >
                 {t.workOrderReviewReport.reasonLabel}
               </label>
@@ -170,7 +170,7 @@ export function ReportReviewModal({
                 disabled={isSubmitting || isAlreadyReported}
                 aria-invalid={reasonError}
                 aria-describedby={reasonError ? "report-review-reason-error" : undefined}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/30 disabled:bg-slate-50"
+                className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/30 disabled:bg-muted/60"
               >
                 <option value="">{t.workOrderReviewReport.reasonPlaceholder}</option>
                 {reportReasons.map((reason) => (
@@ -183,7 +183,7 @@ export function ReportReviewModal({
                 <p
                   id="report-review-reason-error"
                   role="alert"
-                  className="text-sm text-red-700"
+                  className="text-sm text-badge-danger-fg"
                 >
                   {getValidationMessage(validationError!)}
                 </p>
@@ -193,7 +193,7 @@ export function ReportReviewModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="report-review-explanation"
-                className="block text-sm font-semibold text-slate-700"
+                className="block text-sm font-semibold text-foreground"
               >
                 {t.workOrderReviewReport.explanationLabel}
               </label>
@@ -211,13 +211,13 @@ export function ReportReviewModal({
                 aria-describedby={
                   explanationError ? "report-review-explanation-error" : undefined
                 }
-                className="w-full resize-y rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/30 disabled:bg-slate-50"
+                className="w-full resize-y rounded-xl border border-border px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/30 disabled:bg-muted/60"
               />
               {explanationError && (
                 <p
                   id="report-review-explanation-error"
                   role="alert"
-                  className="text-sm text-red-700"
+                  className="text-sm text-badge-danger-fg"
                 >
                   {getValidationMessage(validationError!)}
                 </p>

@@ -48,7 +48,7 @@ function ConversionErrorView({
       onRetry={onRetry}
     >
       {query?.from && query?.to && (
-        <p data-testid="conversion-failed-range" className="text-slate-600">
+        <p data-testid="conversion-failed-range" className="text-muted-foreground">
           {statisticsRange(query.from, query.to)}
         </p>
       )}

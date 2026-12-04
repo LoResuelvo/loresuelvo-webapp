@@ -121,7 +121,7 @@ describe("WorkOrder Domain Module", () => {
     it("returns correct badge for scheduled", () => {
       expect(WorkOrderModule.getStatusBadge("scheduled")).toEqual({
         label: "Programada",
-        variant: "default",
+        variant: "info",
       });
     });
 

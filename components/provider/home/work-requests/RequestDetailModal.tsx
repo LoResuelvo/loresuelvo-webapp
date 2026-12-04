@@ -7,6 +7,7 @@ import { t } from "@/infrastructure/i18n/translations";
 import { Modal } from "@/components/ui/modal";
 import { DetailPanel } from "@/components/shared/DetailPanel";
 import { ImageGalleryPreview } from "@/components/messaging/proposals/ImageGalleryPreview";
+import { JobRequestDescription } from "@/components/messaging/JobRequestDescription";
 
 interface RequestDetailModalProps {
   request: ProviderWorkRequest;
@@ -21,57 +22,67 @@ export default function RequestDetailModal({
   onAccept,
   onReject,
 }: RequestDetailModalProps) {
+  const copy = t.providerHome.workRequestsSection.modal;
+  const clientFirstName = request.clientName.trim().split(/\s+/)[0] ?? "";
+
   const footer = (
-    <div className="p-6 pt-4 bg-slate-50 space-y-3">
+    <div className="p-6 pt-4 bg-brand-neutral/40 space-y-2">
       <Button
-        variant="accept"
+        variant="brand"
         size="action"
         type="button"
         onClick={() => onAccept(request.id)}
       >
-        {t.providerHome.workRequestsSection.modal.acceptBtn}
+        {copy.acceptBtn(clientFirstName)}
       </Button>
       <Button
-        variant="danger"
-        size="action"
+        variant="ghost"
         type="button"
+        className="w-full text-brand-danger hover:bg-badge-danger-bg hover:text-brand-danger"
         onClick={() => onReject(request.id)}
       >
-        {t.providerHome.workRequestsSection.modal.rejectBtn}
+        {copy.rejectBtn}
       </Button>
     </div>
   );
+
+  const hasDetails = Boolean(request.location || request.publishedAtLabel);
 
   return (
     <Modal
       open={true}
       onClose={onClose}
-      title={t.providerHome.workRequestsSection.modal.title}
-      closeLabel={t.providerHome.workRequestsSection.modal.closeLabel}
+      title={copy.title}
+      closeLabel={copy.closeLabel}
       footer={footer}
     >
       <DetailPanel
         initials={request.clientName.charAt(0)}
         name={request.clientName}
         nameExtra={
-          <div className="mt-2 space-y-1">
-            <p className="flex items-center gap-2 text-body text-slate-600">
-              <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
-              {request.location}
-            </p>
-            <p className="flex items-center gap-2 text-body text-slate-600">
-              <Calendar className="h-4 w-4 text-slate-400" aria-hidden="true" />
-              {request.publishedAtLabel}
-            </p>
-          </div>
+          hasDetails ? (
+            <div className="mt-2 space-y-1">
+              {request.location && (
+                <p data-field="location" className="flex items-center gap-2 text-body text-muted-foreground">
+                  <MapPin className="h-4 w-4 text-muted-foreground/70" aria-hidden="true" />
+                  {request.location}
+                </p>
+              )}
+              {request.publishedAtLabel && (
+                <p data-field="published-at" className="flex items-center gap-2 text-body text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-muted-foreground/70" aria-hidden="true" />
+                  {request.publishedAtLabel}
+                </p>
+              )}
+            </div>
+          ) : undefined
         }
         title={request.problemTitle}
-        descriptionLabel={t.providerHome.workRequestsSection.modal.descriptionLabel}
-        description={request.description}
       >
+        <JobRequestDescription label={copy.descriptionLabel} description={request.description} />
         <ImageGalleryPreview
           images={request.images}
-          label={t.providerHome.workRequestsSection.modal.imagesLabel}
+          label={copy.imagesLabel}
         />
       </DetailPanel>
     </Modal>

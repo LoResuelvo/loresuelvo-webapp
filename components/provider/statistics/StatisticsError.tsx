@@ -11,7 +11,7 @@ interface StatisticsErrorProps {
 
 export function StatisticsError({ error, pending, retryLabel, onRetry, children }: StatisticsErrorProps) {
   return (
-    <div role="alert" className="space-y-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+    <div role="alert" className="space-y-3 rounded-xl border border-destructive/25 bg-badge-danger-bg p-4 text-sm text-badge-danger-fg">
       <p>{error}</p>
       {children}
       <Button type="button" disabled={pending} variant="outline" onClick={onRetry}>

@@ -77,7 +77,7 @@ async function stubProviderRegistration(world: CustomWorld): Promise<void> {
 }
 
 async function submitProviderProfile(world: CustomWorld): Promise<void> {
-  const submitButton = world.page.getByRole("button", { name: "Finalizar Registro" }).first();
+  const submitButton = world.page.getByRole("button", { name: "Listo, empezar" }).first();
   await submitButton.waitFor(visibleTimeout);
   await submitButton.click();
 }

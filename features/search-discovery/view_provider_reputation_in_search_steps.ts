@@ -92,7 +92,7 @@ Then(
     const card = providerCard(this, providerName);
     await card.waitFor({ state: "visible" });
     if (reviews === 0) {
-      const noReviewsText = card.getByText("Sin reseñas aún", { exact: true });
+      const noReviewsText = card.getByText("Nuevo en LoResuelvo", { exact: true });
       await noReviewsText.waitFor({ state: "visible" });
       assert.ok(await noReviewsText.isVisible(), `No se ve el indicador de sin reseñas de ${providerName}`);
     } else {

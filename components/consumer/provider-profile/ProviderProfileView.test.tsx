@@ -54,7 +54,7 @@ describe("ProviderProfileView", () => {
 
     const presentation = screen.getByRole("region", { name: "Juan Gómez" });
     expect(within(presentation).getByText("Identidad verificada", { exact: true })).toBeVisible();
-    expect(within(screen.getByRole("region", { name: /reputación/i })).queryByText("Identidad verificada")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: /reputación/i })).queryByText("Identidad verificada")).not.toBeInTheDocument();
   });
 
   it("renders the provider name, photo and category", () => {
@@ -118,17 +118,23 @@ describe("ProviderProfileView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Solicitar trabajo" }));
 
-    expect(screen.getByRole("heading", { name: "Crear Solicitud de Trabajo" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Pedile un presupuesto a Juan" })).toBeVisible();
   });
 
-  it("renders the public rating summary with decorative stars", () => {
+  it("renders the public rating summary next to the provider name with decorative stars", () => {
     render(<ProviderProfileView session={null} provider={aProviderProfile()} />);
 
-    expect(screen.getByRole("heading", { name: /reputación/i })).toBeInTheDocument();
-    expect(screen.getByText("4.8", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText("(12 reseñas)", { exact: true })).toBeInTheDocument();
-    const ratingSection = screen.getByRole("region", { name: /reputación/i });
-    expect(ratingSection.querySelector("[aria-hidden='true']")).not.toBeNull();
+    const presentation = screen.getByRole("region", { name: "Juan Gómez" });
+    const rating = within(presentation).getByRole("group", { name: /reputación/i });
+    expect(within(rating).getByText("4.8", { exact: true })).toBeInTheDocument();
+    expect(within(rating).getByText("12 reseñas", { exact: true })).toBeInTheDocument();
+    expect(rating.querySelector("[aria-hidden='true']")).not.toBeNull();
+  });
+
+  it("uses the singular when the provider has a single review", () => {
+    render(<ProviderProfileView session={null} provider={aProviderProfile({ rating: 5, reviews: 1 })} />);
+
+    expect(screen.getByText("1 reseña", { exact: true })).toBeInTheDocument();
   });
 
   it("renders an explicit accessible empty state when the provider has no reviews", () => {
@@ -162,8 +168,9 @@ describe("ProviderProfileView", () => {
     expect(screen.getByRole("heading", { name: /historial de trabajos/i })).toBeInTheDocument();
     expect(screen.getByRole("article")).toHaveTextContent("Reparación de cañería en cocina");
     expect(screen.getByRole("heading", { name: /reporte de finalización/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /reseña del consumidor/i })).toBeInTheDocument();
-    expect(screen.getByText(/calificación: 5\.0/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /reseña del cliente/i })).toBeInTheDocument();
+    expect(screen.getByText("Calificación: 5.0 de 5")).toBeInTheDocument();
+    expect(screen.getByText("“Excelente servicio, muy puntual y prolijo.”")).toBeInTheDocument();
   });
 
   it("renders an explicit empty state when a work has no review", () => {

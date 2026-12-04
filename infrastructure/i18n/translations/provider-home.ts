@@ -1,6 +1,8 @@
 export const providerHome = {
   overview: {
     title: "Inicio",
+    greeting: (name: string) => `Hola, ${name}`,
+    attachedImages: (count: number) => (count === 1 ? "1 imagen adjunta" : `${count} imágenes adjuntas`),
     description: "Revisá las solicitudes recibidas y organizá tus trabajos desde un mismo lugar.",
     performanceTitle: "Tu desempeño",
     performanceDescription: "Consultá tus ingresos, actividad y reseñas en el detalle de tu desempeño.",
@@ -19,7 +21,7 @@ export const providerHome = {
     ratingLabel: "PUNTAJE",
   },
   metricsSection: {
-    title: "Métricas del Prestador",
+    title: "Métricas del prestador",
     incomeLabel: "Ingresos del período",
     jobsLabel: "Trabajos realizados",
     ratingLabel: "Calificación promedio",
@@ -30,25 +32,26 @@ export const providerHome = {
     navLabel: "Navegación del prestador",
   },
   scheduledJobsSection: {
-    ariaLabel: "Trabajos Agendados",
-    title: "Trabajos Agendados",
-    emptyState: "No tienes trabajos agendados",
+    ariaLabel: "Trabajos agendados",
+    title: "Trabajos agendados",
+    emptyState: "Todavía no tenés trabajos agendados.",
     listLabel: "Lista de trabajos agendados",
   },
   workRequestsSection: {
-    ariaLabel: "Solicitudes de Trabajo",
-    title: "Solicitudes de Trabajo",
+    ariaLabel: "Solicitudes de trabajo",
+    title: "Solicitudes de trabajo",
+    // Texto exigido por el escenario aprobado 02.1-HPP.
     emptyState: "Todavía no tienes ninguna solicitud de trabajo :(",
     listLabel: "Lista de solicitudes de trabajo",
     justReceivedLabel: "Recién",
-    viewDetails: "Ver Solicitud",
+    viewDetails: "Ver solicitud",
     modal: {
-      title: "Detalle de Solicitud",
+      title: "Detalle de solicitud",
       closeLabel: "Cerrar",
       descriptionLabel: "Descripción",
       imagesLabel: "Imágenes adjuntas",
-      acceptBtn: "Continuar conversación",
-      rejectBtn: "Rechazar Solicitud",
+      acceptBtn: (name: string) => (name ? `Responder a ${name}` : "Responder"),
+      rejectBtn: "No puedo tomarlo",
     },
   },
 };

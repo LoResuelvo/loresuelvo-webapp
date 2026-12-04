@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
 import { CustomWorld, APP_URL } from "../support/world";
@@ -61,7 +62,7 @@ Given("que estoy en el chat del prestador con un consumidor pendiente", async fu
 });
 
 When("visualizo la barra de entrada de mensajes", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor({ state: "visible" });
   assert.ok(await input.isVisible(), "No se visualiza la barra de entrada de mensajes");
 });
@@ -125,7 +126,7 @@ Then("se abre el modal de propuesta {string}", async function (this: CustomWorld
 Then(
   "veo los campos obligatorios {string}, {string}, {string} y {string}",
   async function (this: CustomWorld, campo1: string, campo2: string, campo3: string, campo4: string) {
-    const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+    const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
 
     for (const campo of [campo1, campo2, campo3, campo4]) {
       const label = modal.getByText(campo, { exact: true });
@@ -138,7 +139,7 @@ Then(
 Then(
   "veo los campos obligatorios {string}, {string}, {string}, {string} y {string}",
   async function (this: CustomWorld, c1: string, c2: string, c3: string, c4: string, c5: string) {
-    const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+    const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
 
     for (const campo of [c1, c2, c3, c4, c5]) {
       const label = modal.getByText(campo, { exact: true });
@@ -169,7 +170,7 @@ Given("que tengo abierto el formulario de propuesta de servicio", async function
   await option.waitFor({ state: "visible" });
   await option.click();
 
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   await modal.waitFor({ state: "visible" });
 });
 
@@ -226,9 +227,9 @@ async function fillAndSubmitProposalForm(
     );
   }
 
-  const modal = world.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = world.page.getByRole("dialog", { name: "Propuesta de servicio" });
 
-  const inputMonto = modal.getByPlaceholder("Ej: 15000.50");
+  const inputMonto = modal.getByPlaceholder(t.messaging.serviceProposal.amountPlaceholder);
   await inputMonto.fill(monto);
 
   const dateTrigger = modal.getByRole("button", { name: /Seleccionar|\d{2}\/\d{2}\/\d{4}/ });
@@ -286,7 +287,7 @@ async function fillAndSubmitProposalForm(
     await customInput.fill(duracion);
   }
 
-  const inputMotivo = modal.getByPlaceholder("Ej: Reparación de pérdida de agua en cocina con materiales incluidos.");
+  const inputMotivo = modal.getByPlaceholder(t.messaging.serviceProposal.descriptionPlaceholder);
   await inputMotivo.fill(motivo);
 
   const submitButton = modal.getByRole("button", { name: "Enviar propuesta" });
@@ -313,42 +314,42 @@ When(
 );
 
 Then("veo un indicador de éxito informando que la propuesta fue enviada", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const successIndicator = modal.getByText("Propuesta enviada exitosamente. El consumidor fue notificado.");
   await successIndicator.waitFor({ state: "visible" });
   assert.ok(await successIndicator.isVisible(), "No se muestra el indicador de éxito");
 });
 
 Then("el formulario se cierra", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   await modal.waitFor({ state: "hidden", timeout: 5000 });
   assert.ok(!(await modal.isVisible()), "El modal no se cerró");
 });
 
 When("intento enviar la propuesta sin completar todos los campos", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
 
-  const inputMonto = modal.getByPlaceholder("Ej: 15000.50");
+  const inputMonto = modal.getByPlaceholder(t.messaging.serviceProposal.amountPlaceholder);
   await inputMonto.fill("");
 
-  const inputMotivo = modal.getByPlaceholder("Ej: Reparación de pérdida de agua en cocina con materiales incluidos.");
+  const inputMotivo = modal.getByPlaceholder(t.messaging.serviceProposal.descriptionPlaceholder);
   await inputMotivo.fill("");
 });
 
 When(
   "ingreso monto {string}, fecha futura y motivo {string} pero dejo la duración estimada vacía",
   async function (this: CustomWorld, monto: string, motivo: string) {
-    const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
-    const inputMonto = modal.getByPlaceholder("Ej: 15000.50");
+    const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
+    const inputMonto = modal.getByPlaceholder(t.messaging.serviceProposal.amountPlaceholder);
     await inputMonto.fill(monto);
 
-    const inputMotivo = modal.getByPlaceholder("Ej: Reparación de pérdida de agua en cocina con materiales incluidos.");
+    const inputMotivo = modal.getByPlaceholder(t.messaging.serviceProposal.descriptionPlaceholder);
     await inputMotivo.fill(motivo);
   }
 );
 
 When("ingreso una duración estimada de {string} minutos", async function (this: CustomWorld, duracion: string) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const durationTrigger = modal.getByLabel("Duración estimada");
   await durationTrigger.waitFor({ state: "visible" });
   await durationTrigger.click();
@@ -385,41 +386,41 @@ When("ingreso una duración estimada de {string} minutos", async function (this:
 });
 
 Then("veo un mensaje de error indicando que la duración mínima es de 15 minutos", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const errorMsg = modal.getByText("La duración mínima es de 15 minutos.");
   await errorMsg.waitFor({ state: "visible" });
   assert.ok(await errorMsg.isVisible(), "No se muestra el error de duración mínima");
 });
 
 Then("veo un mensaje de error indicando que la duración máxima es de 24 horas", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const errorMsg = modal.getByText(/La duración máxima es de 24 horas/);
   await errorMsg.waitFor({ state: "visible" });
   assert.ok(await errorMsg.isVisible(), "No se muestra el error de duración máxima");
 });
 
 Then("el botón de envío permanece deshabilitado", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const submitButton = modal.getByRole("button", { name: "Enviar propuesta" });
   const isDisabled = await submitButton.isDisabled();
   assert.ok(isDisabled, "El botón de envío no está deshabilitado");
 });
 
 When("ingreso un monto de {string} en el campo de monto", async function (this: CustomWorld, monto: string) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
-  const inputMonto = modal.getByPlaceholder("Ej: 15000.50");
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
+  const inputMonto = modal.getByPlaceholder(t.messaging.serviceProposal.amountPlaceholder);
   await inputMonto.fill(monto);
 });
 
 Then("veo un mensaje de error indicando que el monto debe ser mayor a cero", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const errorMsg = modal.getByText("El monto debe ser mayor a cero.");
   await errorMsg.waitFor({ state: "visible" });
   assert.ok(await errorMsg.isVisible(), "No se muestra el error de monto inválido");
 });
 
 When("selecciono una fecha y hora en el pasado", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const dateTrigger = modal.getByRole("button", { name: /Seleccionar|\d{2}\/\d{2}\/\d{4}/ });
   await dateTrigger.click();
 
@@ -439,7 +440,7 @@ When("selecciono una fecha y hora en el pasado", async function (this: CustomWor
 });
 
 Then("veo un mensaje de error indicando que la fecha debe ser futura", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
   const errorMsg = modal.getByText("La fecha y hora deben ser futuras.");
   await errorMsg.waitFor({ state: "visible" });
   assert.ok(await errorMsg.isVisible(), "No se muestra el error de fecha pasada");
@@ -450,8 +451,8 @@ Given("el servicio de propuestas no está disponible", async function (this: Cus
 });
 
 Then("veo un mensaje de error indicando el problema", async function (this: CustomWorld) {
-  const modal = this.page.getByRole("dialog", { name: "Propuesta de Servicio" });
-  const errorMsg = modal.getByText("Hubo un problema al enviar la propuesta. Por favor intenta de nuevo.");
+  const modal = this.page.getByRole("dialog", { name: "Propuesta de servicio" });
+  const errorMsg = modal.getByText("Hubo un problema al enviar la propuesta. Probá de nuevo.");
   await errorMsg.waitFor({ state: "visible" });
   assert.ok(await errorMsg.isVisible(), "No se muestra el error de servicio no disponible");
 });

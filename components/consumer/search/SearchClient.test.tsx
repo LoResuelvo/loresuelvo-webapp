@@ -54,9 +54,10 @@ describe('SearchClient', () => {
                 selectedCategory={mockCategories[0]} 
             />
         );
-        expect(screen.getByText("LoResuelvo")).toBeInTheDocument();
-        expect(screen.getByText("CATEGORÍA: Plomería")).toBeInTheDocument();
-        expect(screen.getByText("Prestadores")).toBeInTheDocument();
+        expect(screen.getAllByText("LoResuelvo").length).toBeGreaterThan(0);
+        expect(screen.getByRole("heading", { name: "Plomeros cerca tuyo" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Categorías" })).toHaveAttribute("href", "/consumidor/home");
+        expect(screen.queryByText(/CATEGORÍA:/i)).not.toBeInTheDocument();
     });
 
     it("renders the providers list successfully", () => {
@@ -99,7 +100,7 @@ describe('SearchClient', () => {
         );
 
         expect(screen.getByRole("heading", { name: "Elegí un rubro para empezar" })).toBeInTheDocument();
-        expect(screen.queryByText(/CATEGORÍA:/i)).not.toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Prestadores" })).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Cambiar rubro" })).toHaveAttribute("href", "/consumidor/home");
         expect(screen.getByRole("link", { name: "Probar diagnóstico" })).toHaveAttribute("href", "/consumidor/diagnostico");
     });
@@ -118,7 +119,7 @@ describe('SearchClient', () => {
         
         fireEvent.click(contactButtons[0]);
         
-        expect(screen.getByRole("heading", { name: "Crear Solicitud de Trabajo" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Pedile un presupuesto a Carlos" })).toBeInTheDocument();
         expect(screen.getAllByText("Carlos Mendoza").length).toBe(2);
     });
 });

@@ -61,7 +61,7 @@ describe("ParticipantClaimForm", () => {
 
     expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Reclamo #321 creado");
     expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Estado: Abierto");
-    expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Operación: jr-47");
+    expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Operación: Solicitud #47");
     expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Reparar una pérdida en la cocina.");
     expect(screen.getByTestId("claim-confirmation")).not.toHaveTextContent("Cambiar servicio");
     expect(createClaim).toHaveBeenCalledWith(

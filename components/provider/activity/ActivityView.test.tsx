@@ -16,11 +16,13 @@ describe("ActivityView", () => {
     render(<ActivityView activity={activity} />);
     const results = screen.getByRole("region", { name: "Resultados del período" });
     const period = screen.getByRole("region", { name: "Período consultado" });
-    expect(results.compareDocumentPosition(period) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(period.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(period).getByTestId("activity-period")).toHaveTextContent("1/8/26 – 31/8/26");
+    expect(within(results).getAllByRole("definition").map(value => value.textContent)).toEqual(["4", "3", "$\u00a0120.000", "3", "2", "2", "1", "$\u00a040.000"]);
     expect(screen.getByText("Clientes nuevos").nextElementSibling).toHaveTextContent("2");
     expect(screen.getByText("Clientes recurrentes").nextElementSibling).toHaveTextContent("1");
-    expect(screen.getByText("Valor pactado de trabajos finalizados").nextElementSibling).toHaveTextContent("120.000,00");
-    expect(screen.getByText("Importe promedio de trabajos finalizados").nextElementSibling).toHaveTextContent("40.000,00");
+    expect(screen.getByText("Valor contractual de los trabajos finalizados, en pesos argentinos. No es dinero cobrado.")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Pendientes actuales" })).getAllByRole("definition").map(value => value.textContent)).toEqual(["7", "8", "9"]);
     expect(within(screen.getByRole("table")).getAllByRole("cell")).toHaveLength(3);
     within(screen.getByRole("table")).getAllByRole("cell").forEach(cell => expect(cell).toHaveTextContent("0"));
   });

@@ -9,8 +9,8 @@ export interface MercadoPagoSuccessProps {
 export function MercadoPagoSuccess({ onContinue }: MercadoPagoSuccessProps) {
   return (
     <>
-      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 shadow-inner animate-bounce duration-1000">
-        <CheckCircle2 className="h-10 w-10" />
+      <div className="mb-6 flex size-14 items-center justify-center rounded-full bg-badge-success-bg text-brand-secondary">
+        <CheckCircle2 className="size-7" aria-hidden="true" />
       </div>
       <h1 className="mb-3 text-2xl font-bold tracking-tight text-foreground">
         {t.onboarding.mercadoPago.connectionSuccess}

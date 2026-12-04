@@ -6,7 +6,7 @@ describe("ChatPanel", () => {
   it("renders empty state when no slots are provided", () => {
     render(<ChatPanel />);
 
-    expect(screen.getByText("Selecciona un contacto para ver la conversación")).toBeInTheDocument();
+    expect(screen.getByText("Elegí una conversación para verla")).toBeInTheDocument();
   });
 
   it("renders custom emptyState when provided", () => {

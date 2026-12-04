@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, CalendarPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,9 +46,7 @@ export default function GoogleCalendarConnectionCard({
     >
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="shrink-0 rounded-xl bg-brand-secondary/10 p-2 text-brand-secondary" aria-hidden="true">
-            <CalendarDays className="h-5 w-5" />
-          </span>
+          <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-brand-secondary" strokeWidth={1.75} aria-hidden="true" />
           <div className="min-w-0">
             <h3 id="google-calendar-card-title" className="font-heading text-lg font-semibold">
               {calendarCopy.title}
@@ -58,13 +56,13 @@ export default function GoogleCalendarConnectionCard({
         </div>
         <Badge
           data-state={status}
-          className="shrink-0 self-start px-3 py-1 ring-1 ring-inset ring-slate-200/70 data-[state=disconnected]:bg-slate-100 data-[state=disconnected]:text-slate-600"
-          variant={status === "connected" ? "success" : status === "action_required" ? "warning" : "outline"}
+          className="shrink-0 self-start pt-1"
+          variant={status === "connected" ? "success" : status === "action_required" ? "pending" : "neutral"}
         >
           {statusLabel}
         </Badge>
       </CardHeader>
-      <CardContent className="space-y-4 sm:pl-18">
+      <CardContent className="space-y-4 sm:pl-14">
         {status === "action_required" && (
           <InfoBanner tone="warning">{calendarCopy.authorizationRequired}</InfoBanner>
         )}
@@ -72,7 +70,7 @@ export default function GoogleCalendarConnectionCard({
           <div
             role="alert"
             aria-live="assertive"
-            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-body text-rose-700"
+            className="mb-4 rounded-md border border-destructive/25 bg-badge-danger-bg p-4 text-body text-badge-danger-fg"
           >
             {resolvedAuthorizationError}
           </div>
@@ -80,24 +78,26 @@ export default function GoogleCalendarConnectionCard({
         {status === "disconnected" && (
           <Button
             type="button"
-            variant="brandSecondary"
+            variant="outline"
             size="action"
-            className="min-h-11 whitespace-normal sm:w-auto sm:px-5"
+            className="min-h-11 whitespace-normal border-brand-primary/25 text-brand-primary hover:border-brand-primary/50 hover:bg-brand-neutral/60 sm:w-auto sm:px-5"
             disabled={resolvedIsAuthorizing}
             onClick={handleAuthorize}
           >
+            <CalendarPlus className="mr-2 h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             {resolvedIsAuthorizing ? calendarCopy.connecting : calendarCopy.connectAction}
           </Button>
         )}
         {status === "action_required" && (
           <Button
             type="button"
-            variant="brandSecondary"
+            variant="outline"
             size="action"
-            className="min-h-11 whitespace-normal sm:w-auto sm:px-5"
+            className="min-h-11 whitespace-normal border-brand-primary/25 text-brand-primary hover:border-brand-primary/50 hover:bg-brand-neutral/60 sm:w-auto sm:px-5"
             disabled={resolvedIsAuthorizing}
             onClick={handleAuthorize}
           >
+            <CalendarPlus className="mr-2 h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             {resolvedIsAuthorizing ? calendarCopy.connecting : calendarCopy.reauthorizeAction}
           </Button>
         )}

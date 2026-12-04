@@ -18,7 +18,7 @@ Object.defineProperty(global, "sessionStorage", {
 Object.defineProperty(window, "location", {
   value: {
     _href: "",
-    get href() { return this._href; },
+    get href() { return new URL(this._href || "/", "http://localhost/").href; },
     set href(url: string) { this._href = url; mockAssign(url); },
   },
   writable: true,
@@ -62,14 +62,14 @@ describe("DiagnosisHero", () => {
   it("muestra el título y el input para describir el problema", () => {
     render(<DiagnosisHero />);
     expect(screen.getByText(/¿qué está pasando en tu hogar\?/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/describe el problema/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /diagnosticar/i })).toBeInTheDocument();
   });
 
   it("navega a la pantalla de chat al presionar Diagnosticar", async () => {
     render(<DiagnosisHero />);
 
-    fireEvent.change(screen.getByPlaceholderText(/describe el problema/i), {
+    fireEvent.change(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i), {
       target: { value: "Se está filtrando agua debajo de la bacha" },
     });
     fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));
@@ -82,7 +82,7 @@ describe("DiagnosisHero", () => {
   it("redirige con el id de la conversación creada después de esperar la respuesta del AI", async () => {
     render(<DiagnosisHero />);
 
-    fireEvent.change(screen.getByPlaceholderText(/describe el problema/i), {
+    fireEvent.change(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i), {
       target: { value: "Se está filtrando agua debajo de la bacha" },
     });
     fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));
@@ -104,7 +104,7 @@ describe("DiagnosisHero", () => {
 
     render(<DiagnosisHero />);
 
-    fireEvent.change(screen.getByPlaceholderText(/describe el problema/i), {
+    fireEvent.change(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i), {
       target: { value: "Se está filtrando agua debajo de la bacha" },
     });
     fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));

@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const avatarVariants = cva(
-  "rounded-full bg-slate-100 flex items-center justify-center flex-shrink-0 overflow-hidden relative select-none border border-slate-200/50 shadow-sm",
+  "rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden relative select-none",
   {
     variants: {
       size: {
@@ -31,6 +31,23 @@ const iconSizeMap: Record<string, string> = {
   xl: "w-10 h-10",
 };
 
+// Tonos de la paleta de marca para el fallback; el color se elige de forma
+// determinística por nombre para que una persona siempre tenga el mismo.
+const fallbackTones = [
+  "bg-brand-primary text-white",
+  "bg-brand-secondary text-white",
+  "bg-brand-accent text-brand-primary",
+  "bg-brand-neutral-strong text-brand-primary",
+] as const;
+
+export function getAvatarTone(seed: string): string {
+  let hash = 0;
+  for (const char of seed.trim().toLowerCase()) {
+    hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  }
+  return fallbackTones[hash % fallbackTones.length];
+}
+
 const textSizeMap: Record<string, string> = {
   xs: "text-xs",
   sm: "text-sm",
@@ -44,14 +61,17 @@ export interface AvatarProps
     VariantProps<typeof avatarVariants> {
   src?: string | null;
   alt: string;
+  /** Nombre de la persona; define el color del fallback. */
+  name?: string;
   initials?: string;
   imgTestId?: string;
   fallbackTestId?: string;
 }
 
 const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
-  ({ className, src, alt, size = "md", initials, imgTestId, fallbackTestId, ...props }, ref) => {
+  ({ className, src, alt, name, size = "md", initials, imgTestId, fallbackTestId, ...props }, ref) => {
     const sizeKey = size ?? "md";
+    const tone = getAvatarTone(name || initials || alt);
     const [failedSrc, setFailedSrc] = React.useState<string | undefined>();
     const displaySrc = src && failedSrc !== src ? src : undefined;
     const handleImageRef = React.useCallback(
@@ -66,7 +86,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
     return (
       <div
         ref={ref}
-        className={cn(avatarVariants({ size }), className)}
+        className={cn(avatarVariants({ size }), tone, className)}
         {...props}
       >
         {displaySrc ? (
@@ -81,14 +101,20 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
             onError={() => setFailedSrc(displaySrc)}
           />
         ) : initials ? (
-          <span className={cn("font-bold text-slate-600", textSizeMap[sizeKey])} data-testid={fallbackTestId}>
+          <span
+            role={alt ? "img" : undefined}
+            aria-label={alt}
+            className={cn("font-semibold leading-none tracking-wide", textSizeMap[sizeKey])}
+            data-testid={fallbackTestId}
+          >
             {initials}
           </span>
         ) : (
           <User
             role="img"
             aria-label={alt}
-            className={cn("text-slate-400", iconSizeMap[sizeKey])}
+            className={cn("opacity-80", iconSizeMap[sizeKey])}
+            strokeWidth={1.75}
             data-testid={fallbackTestId}
           />
         )}

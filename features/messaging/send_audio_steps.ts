@@ -458,7 +458,7 @@ Given("que estoy autenticado como prestador", async function (this: CustomWorld)
 });
 
 async function attachAudioFile(world: CustomWorld, fileName: string, bufferContent: string) {
-  const messageInput = world.page.getByPlaceholder("Escribe un mensaje...");
+  const messageInput = world.page.getByPlaceholder("Escribí un mensaje…");
   await messageInput.waitFor({ state: "visible", timeout: 5000 });
 
   const audioInput = world.page.locator('input[accept="audio/webm"]');

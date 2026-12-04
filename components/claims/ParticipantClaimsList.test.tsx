@@ -51,7 +51,8 @@ describe("ParticipantClaimsList", () => {
 
     render(<ParticipantClaimsList onListClaims={onListClaims} />);
 
-    expect(await screen.findByText("No tenés reclamos para los filtros elegidos.")).toBeInTheDocument();
+    expect(await screen.findByText("Todavía no presentaste reclamos.")).toBeInTheDocument();
+    expect(screen.queryByTestId("claim-list-status")).not.toBeVisible();
     expect(screen.queryByRole("list", { name: "Historial de reclamos" })).not.toBeInTheDocument();
   });
 
@@ -61,10 +62,10 @@ describe("ParticipantClaimsList", () => {
     render(<ParticipantClaimsList onListClaims={onListClaims} />);
 
     expect(await screen.findByText("Daño")).toBeInTheDocument();
-    expect(screen.getByText("jr-47")).toBeInTheDocument();
+    expect(screen.getByText("Solicitud #47")).toBeInTheDocument();
     expect(screen.getByText("Estado: En revisión")).toBeInTheDocument();
-    expect(screen.getByText("19 oct 2026")).toBeInTheDocument();
-    expect(screen.getByText("20 oct 2026")).toBeInTheDocument();
+    expect(screen.getByText("19/10/2026")).toBeInTheDocument();
+    expect(screen.getByText("20/10/2026")).toBeInTheDocument();
     expect(screen.queryByText("Cerrado")).not.toBeInTheDocument();
   });
 

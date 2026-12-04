@@ -16,7 +16,7 @@ Feature: US-26 Informar finalización de orden de trabajo
     Given que la orden de trabajo tiene fecha de servicio pasada
     And abro el detalle de la propuesta aceptada
     When elijo informar la finalización del trabajo
-    Then se abre el modal "Reporte de Finalización"
+    Then se abre el modal "Marcar trabajo como terminado"
     And veo los campos "Fotos de evidencia" y "Descripción de trabajo realizado"
 
   Scenario: 03-RWC Informar finalización exitosamente con 1 foto

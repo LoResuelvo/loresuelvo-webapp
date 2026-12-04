@@ -32,7 +32,7 @@ Then("ve únicamente sus reclamos con motivo, operación, estado y fechas dispon
   const list = this.page.getByRole("list", { name: "Historial de reclamos" });
   assert.strictEqual(await list.getByRole("article").count(), 1);
   assert.match(await list.innerText(), /Daño/);
-  assert.match(await list.innerText(), /jr-47/);
+  assert.match(await list.innerText(), /Solicitud #47/);
   assert.match(await list.innerText(), /Estado: Resuelto/);
   assert.strictEqual(await this.page.getByRole("heading", { name: "Reclamo #321", exact: true }).count(), 0);
   assert.strictEqual(await this.page.getByRole("button", { name: "Página anterior" }).isEnabled(), true);
@@ -94,7 +94,7 @@ Then(
     const text = await content.innerText();
     assert.match(text, /El servicio no se realizó/i);
     assert.match(text, /Daño/i);
-    assert.match(text, /jr-47/i);
+    assert.match(text, /Solicitud #47/i);
     assert.match(text, /Estado: Resuelto/i);
     assert.match(text, /Dictamen/i);
     assert.match(text, /A favor del consumidor/i);

@@ -25,7 +25,7 @@ export const MessageTextInput = forwardRef<HTMLInputElement, MessageTextInputPro
           }
         }}
         placeholder={placeholder ?? t.messaging.inputPlaceholder}
-        className="flex-1 h-9 border-none bg-transparent shadow-none px-1 text-sm focus-visible:ring-0 text-slate-800 placeholder:text-slate-400"
+        className="flex-1 h-9 border-none bg-transparent shadow-none px-1 text-sm focus-visible:ring-0 text-foreground placeholder:text-muted-foreground/70"
         disabled={disabled}
       />
     );

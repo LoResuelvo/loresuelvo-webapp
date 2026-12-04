@@ -36,7 +36,7 @@ export function ImageDropzone({
         variant="brandSecondary"
         onClick={() => fileInputRef.current?.click()}
         disabled={isActionDisabled}
-        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl font-semibold border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100"
+        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl font-semibold border-border text-foreground bg-muted/60 hover:bg-muted"
       >
         <Paperclip className="w-4 h-4" />
         {t.consumerSearch.form.attachImages}

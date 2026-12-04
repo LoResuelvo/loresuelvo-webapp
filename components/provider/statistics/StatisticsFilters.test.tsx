@@ -1,4 +1,4 @@
-import { render, within, screen } from "@testing-library/react";
+import { fireEvent, render, within, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { StatisticsFilters } from "./StatisticsFilters";
@@ -16,5 +16,14 @@ describe("StatisticsFilters interactivity", () => {
     expect(screen.getByLabelText("Desde")).toBeEnabled();
     view.rerender(<StatisticsFilters period={period} pending={true} title="Filtros de actividad" onApply={vi.fn()} />);
     expect(screen.getByLabelText("Desde")).toBeDisabled();
+  });
+  it("applies typed dd/mm/aaaa days as the same query contract", () => {
+    const onApply = vi.fn();
+    render(<StatisticsFilters period={period} pending={false} title="Filtros de actividad" onApply={onApply} />);
+    expect(screen.getByLabelText("Desde")).toHaveValue("01/08/2026");
+    fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "04/08/2026" } });
+    fireEvent.change(screen.getByLabelText("Hasta (incluido)"), { target: { value: "12/08/2026" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
+    expect(onApply).toHaveBeenCalledWith(expect.objectContaining({ from: "2026-08-04T00:00:00-03:00", to: "2026-08-13T00:00:00-03:00", granularity: "day" }));
   });
 });

@@ -10,6 +10,7 @@ import ServiceProposalDetailModal from "@/components/messaging/proposals/Service
 import { useRouter } from "next/navigation";
 import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
 import { Button } from "@/components/ui/button";
+import { orderUpcomingFirst } from "@/lib/proposals/proposal-utils";
 import { useRealtimeProposalList } from "@/components/messaging/proposals/useRealtimeProposalList";
 
 interface ScheduledJobsSectionProps {
@@ -37,16 +38,16 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
         role="region"
         aria-labelledby="scheduled-jobs-title"
         aria-label={t.providerHome.scheduledJobsSection.ariaLabel}
-        className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
+        className="min-w-0 rounded-lg border border-brand-line bg-white p-4 sm:p-6"
       >
-        <div className="mb-5 border-b border-slate-100 pb-5">
+        <div className="mb-5 border-b border-border pb-5">
           <h2
             id="scheduled-jobs-title"
             className="font-heading text-xl font-semibold text-brand-primary"
           >
             {t.providerHome.scheduledJobsSection.title}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">{t.providerHome.overview.jobsDescription}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.providerHome.overview.jobsDescription}</p>
           <Link href={ROUTES.provider.jobs} className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-brand-secondary underline-offset-4 hover:underline">{t.providerHome.overview.viewJobs}</Link>
         </div>
 
@@ -55,7 +56,7 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
             role="alert"
             aria-live="assertive"
             data-testid="scheduled-jobs-refresh-error"
-            className="flex items-center justify-between gap-3 p-3 mb-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-caption"
+            className="flex items-center justify-between gap-3 p-3 mb-4 rounded-md bg-brand-accent-soft border border-brand-accent text-brand-accent-fg text-caption"
           >
             <span>{t.notifications.refreshError.message}</span>
             <Button size="sm" variant="brand" onClick={retry}>
@@ -65,17 +66,18 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
         )}
 
         {scheduledJobs.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-12 text-center text-sm leading-relaxed text-slate-500">{t.providerHome.scheduledJobsSection.emptyState}</p>
+          <p className="rounded-md border border-dashed border-brand-line bg-brand-neutral/40 px-4 py-8 text-center text-sm leading-relaxed text-muted-foreground">{t.providerHome.scheduledJobsSection.emptyState}</p>
         ) : (
           <ul
             aria-label={t.providerHome.scheduledJobsSection.listLabel}
             className="flex flex-col gap-4"
           >
-            {scheduledJobs.map((job) => (
+            {orderUpcomingFirst(scheduledJobs).map((job) => (
               <li key={job.id}>
                 <ProposalCard 
                   proposal={job} 
                   isProvider={true} 
+                  showStatus={false}
                   onClick={() => setSelectedJobId(job.id)}
                 />
               </li>

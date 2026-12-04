@@ -27,10 +27,10 @@ export function AiChatImageAttachments({ attachments, onRemove, onPreview }: AiC
                   type="button"
                   onClick={() => onPreview({ url: attachment.previewUrl, name: attachment.file.name })}
                   className={cn(
-                    "w-16 h-16 rounded-xl overflow-hidden border bg-slate-50 relative cursor-pointer block transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40",
+                    "w-16 h-16 rounded-xl overflow-hidden border bg-muted/60 relative cursor-pointer block transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40",
                     isFailed
-                      ? "border-red-500 ring-1 ring-red-500"
-                      : "border-slate-200 hover:ring-2 hover:ring-brand-primary/40"
+                      ? "border-destructive ring-1 ring-destructive"
+                      : "border-border hover:ring-2 hover:ring-brand-primary/40"
                   )}
                 >
                   <Image
@@ -53,14 +53,14 @@ export function AiChatImageAttachments({ attachments, onRemove, onPreview }: AiC
                       className="absolute inset-0 flex items-center justify-center bg-red-950/40"
                       aria-label={t.aiDiagnosis.imageUploadFailed}
                     >
-                      <AlertCircle className="w-5 h-5 text-red-500" />
+                      <AlertCircle className="w-5 h-5 text-destructive" />
                     </div>
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => onRemove(attachment.id)}
-                  className="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                  className="absolute -top-2 -right-2 bg-brand-primary text-white rounded-full p-1 hover:bg-brand-primary/85 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
                   aria-label={t.aiDiagnosis.removeImage(attachment.file.name)}
                 >
                   <X className="w-3 h-3" />

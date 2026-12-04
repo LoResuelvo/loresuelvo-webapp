@@ -1,21 +1,24 @@
 import React from "react";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
 import { Money } from "@/domain/shared/Money";
-import { ScheduledDateTime } from "@/domain/shared/ScheduledDateTime";
 import { ServiceProposal } from "@/domain/messaging/ServiceProposal";
 import { Provider } from "@/domain/provider/Provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/date/date-utils";
+import { t } from "@/infrastructure/i18n/translations";
 
 interface ProposalCardProps {
   proposal: ServiceProposalSummary;
   onClick?: () => void;
   isProvider: boolean;
   className?: string;
+  /** Hide the status when the surrounding list already implies it. */
+  showStatus?: boolean;
 }
 
-export function ProposalCard({ proposal, onClick, isProvider, className }: ProposalCardProps) {
+export function ProposalCard({ proposal, onClick, isProvider, className, showStatus = true }: ProposalCardProps) {
   const { counterpart } = proposal;
   const statusBadge = ServiceProposal.getStatusBadge(proposal.status);
   
@@ -71,29 +74,31 @@ export function ProposalCard({ proposal, onClick, isProvider, className }: Propo
             </div>
           </div>
 
-          <Badge variant={statusBadge.variant} className="shrink-0 whitespace-nowrap px-2.5 py-0.5">
-            {statusBadge.label}
-          </Badge>
+          {showStatus && (
+            <Badge variant={statusBadge.variant} className="shrink-0 whitespace-nowrap">
+              {statusBadge.label}
+            </Badge>
+          )}
         </div>
 
         <div className="bg-muted/30 grid grid-cols-2 gap-2 rounded-lg p-3">
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-caption font-medium uppercase tracking-wider">Monto</span>
+            <span className="text-small font-medium text-muted-foreground">{t.serviceProposals.card.amount}</span>
             <span className="text-foreground text-body font-semibold">
               {Money.format(Money.create(proposal.amountCents))}
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-caption font-medium uppercase tracking-wider">Fecha y hora</span>
-            <span className="text-foreground text-body font-medium">
-              {ScheduledDateTime.formatWithTime(ScheduledDateTime.create(proposal.scheduledOn))}
+            <span className="text-small font-medium text-muted-foreground">{t.serviceProposals.card.scheduledOn}</span>
+            <span className="text-foreground text-body font-medium whitespace-nowrap tabular-nums">
+              {formatDateTime(proposal.scheduledOn)}
             </span>
           </div>
         </div>
 
         {proposal.description && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-muted-foreground text-caption font-medium uppercase tracking-wider">Descripción</span>
+            <span className="text-small font-medium text-muted-foreground">{t.serviceProposals.card.description}</span>
             <p 
               className="text-foreground/90 text-body leading-relaxed line-clamp-2 break-words" 
               data-testid="proposal-description"

@@ -1,30 +1,32 @@
 export const home = {
   hero: {
-    badge: "Profesionales verificados",
-    title: "Soluciones profesionales para tu hogar",
-    subtitle: "Conecta al instante con expertos certificados para reparar, mejorar o mantener tu espacio vital. Precisión artesanal, tecnología moderna.",
+    badge: "Prestadores verificados",
+    title: "Los arreglos de tu casa, resueltos",
+    subtitle: "Contanos qué pasa, te orientamos con el asistente y te conectamos con electricistas, plomeros y gasistas verificados de tu barrio.",
   },
   roleSelection: {
-    clienteDesc: "Busco ayuda profesional certificada para resolver problemas y mantenimiento en mi hogar con facilidad y seguridad.",
-    clienteBtn: "Encontrar un profesional",
-    tecnicoDesc: "Quiero ofrecer mis servicios especializados, gestionar mis trabajos y hacer crecer mi negocio con el respaldo de LoResuelvo.",
-    tecnicoBtn: "Unirme como profesional",
+    clienteTitle: "Soy cliente",
+    clienteDesc: "Tengo algo para arreglar en casa y quiero alguien de confianza que lo resuelva.",
+    clienteBtn: "Buscar un prestador",
+    tecnicoTitle: "Soy prestador",
+    tecnicoDesc: "Quiero ofrecer mi oficio, organizar mis trabajos y cobrar sin vueltas.",
+    tecnicoBtn: "Sumarme como prestador",
   },
   whyChooseUs: {
-    title: "¿Por qué elegir LoResuelvo?",
-    subtitle: "Nuestra plataforma simplifica el mantenimiento de tu hogar combinando tecnología inteligente con el mejor talento local.",
+    title: "¿Por qué LoResuelvo?",
+    subtitle: "Menos llamadas y presupuestos a ciegas: sabés quién va, cuándo y cuánto sale.",
     features: {
       aiDiagnosis: {
-        title: "Diagnóstico con IA",
-        description: "Sube una foto o describe el problema. Nuestra inteligencia artificial te guiará para identificar la solución y el profesional adecuado.",
+        title: "Asistente para orientarte",
+        description: "Sacale una foto al problema o describilo. El asistente te dice qué puede ser y qué prestador te conviene.",
       },
       verifiedExperts: {
-        title: "Expertos Verificados",
-        description: "Todos nuestros técnicos pasan por un proceso de selección, validación de credenciales y revisión de antecedentes.",
+        title: "Prestadores verificados",
+        description: "Validamos la identidad de cada prestador y ves las reseñas de otros vecinos antes de elegir.",
       },
       easyToUse: {
-        title: "Fácil de Usar",
-        description: "Agenda visitas, aprueba presupuestos y realiza pagos de forma segura desde nuestra plataforma intuitiva, todo en un solo lugar.",
+        title: "Todo en un lugar",
+        description: "Coordinás por chat, aceptás la propuesta y pagás la seña con Mercado Pago. El resto, al terminar.",
       },
     },
   },

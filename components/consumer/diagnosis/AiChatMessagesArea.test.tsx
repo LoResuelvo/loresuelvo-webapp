@@ -7,7 +7,7 @@ import type { AiMessage } from "@/infrastructure/storage/ai-chat-storage";
 describe("AiChatMessagesArea", () => {
   const userId = "consumer-ai-diagnosis";
 
-  it("renders disclaimer banner and empty state when there are no messages", () => {
+  it("renders the empty state when there are no messages", () => {
     render(
       <AiChatMessagesArea
         messages={[]}
@@ -17,7 +17,7 @@ describe("AiChatMessagesArea", () => {
       />
     );
 
-    expect(screen.getByText(t.aiDiagnosis.disclaimer)).toBeInTheDocument();
+    expect(screen.queryByText(t.aiDiagnosis.disclaimer)).not.toBeInTheDocument();
     expect(screen.getByText(t.aiDiagnosis.chatTitle)).toBeInTheDocument();
     expect(screen.getByText(t.aiDiagnosis.chatDescription)).toBeInTheDocument();
   });

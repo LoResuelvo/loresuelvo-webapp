@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Info, Paperclip, Loader2 } from "lucide-react";
+import { Paperclip, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { t } from "@/infrastructure/i18n/translations";
@@ -8,6 +8,7 @@ import { ImagePreviewModal } from "@/components/messaging/media/ImagePreviewModa
 import { DiagnosisTextInput } from "./DiagnosisTextInput";
 import { DiagnosisImageUploader } from "./DiagnosisImageUploader";
 import { useInitialDiagnosis } from "./useInitialDiagnosis";
+import { AssistantMark } from "./AssistantMark";
 import { cn } from "@/lib/utils";
 
 const HERO_IMAGE = "/illustrations/hero-home-ai-diagnosis.png";
@@ -35,7 +36,7 @@ export default function DiagnosisHero({ className }: DiagnosisHeroProps) {
     <section
       aria-label={t.consumerDiagnosis.hero.ariaLabel}
       className={cn(
-        "relative rounded-2xl border border-white/30 shadow-sm overflow-hidden",
+        "relative rounded-lg overflow-hidden",
         className
       )}
     >
@@ -46,12 +47,12 @@ export default function DiagnosisHero({ className }: DiagnosisHeroProps) {
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover"
       />
-      <div aria-hidden="true" className="absolute inset-0 bg-slate-900/50" />
+      <div aria-hidden="true" className="absolute inset-0 bg-brand-primary/50" />
 
       <div className="relative h-full p-4 sm:p-6 lg:p-8 flex flex-col justify-center max-w-3xl gap-4">
         <div className="flex items-center gap-2.5 text-white">
-          <Sparkles className="w-6 h-6" aria-hidden="true" />
-          <span className="text-small font-semibold tracking-wide uppercase">
+          <AssistantMark className="size-8 bg-brand-neutral/90" />
+          <span className="text-body font-semibold">
             {t.consumerDiagnosis.hero.badge}
           </span>
         </div>
@@ -63,7 +64,7 @@ export default function DiagnosisHero({ className }: DiagnosisHeroProps) {
           <Label htmlFor="diagnosis-message" className="sr-only">
             {t.consumerDiagnosis.hero.label}
           </Label>
-          <div className="flex flex-col gap-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/30 p-2">
+          <div className="flex flex-col gap-2 rounded-lg bg-white/15 backdrop-blur-md border border-white/30 p-2">
             <DiagnosisImageUploader
               attachments={attachments}
               fileInputRef={fileInputRef}
@@ -79,7 +80,7 @@ export default function DiagnosisHero({ className }: DiagnosisHeroProps) {
                 size="icon"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isSubmitting || attachments.length >= 5}
-                aria-label="Adjuntar imágenes"
+                aria-label={t.aiDiagnosis.attachImages}
                 className="text-white hover:text-white/80 hover:bg-white/10 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <Paperclip className="w-5 h-5" />
@@ -93,12 +94,12 @@ export default function DiagnosisHero({ className }: DiagnosisHeroProps) {
                 variant="brand"
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto px-5 py-3 h-auto whitespace-nowrap shadow-sm font-semibold rounded-lg disabled:opacity-100"
+                className="w-full sm:w-auto px-5 py-3 h-auto whitespace-nowrap font-semibold rounded-md disabled:opacity-100"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
-                    Diagnosticando…
+                    {t.consumerDiagnosis.hero.submitting}
                   </>
                 ) : (
                   t.consumerDiagnosis.hero.buttonText
@@ -111,10 +112,7 @@ export default function DiagnosisHero({ className }: DiagnosisHeroProps) {
               {error}
             </div>
           )}
-          <div className="flex items-center gap-2 text-white/80 text-body mt-3">
-            <Info className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-            <span>{t.consumerDiagnosis.hero.infoText}</span>
-          </div>
+          <p className="mt-3 text-body text-white/85">{t.consumerDiagnosis.hero.infoText}</p>
         </form>
       </div>
       <ImagePreviewModal

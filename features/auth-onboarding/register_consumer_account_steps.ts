@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { Given, When, Then } from "@cucumber/cucumber";
 import { CustomWorld, APP_URL, visibleTimeout, attachedTimeout, waitTimeout, attachedState } from "../support/world";
 import assert from "assert";
@@ -60,7 +61,7 @@ When("finalizo el registro", async function (this: CustomWorld) {
     profile_photo: null,
   });
 
-  const finalizeOptions = { name: "Finalizar Registro" };
+  const finalizeOptions = { name: "Listo, empezar" };
   const button = this.page.getByRole("button", finalizeOptions).first();
   await button.waitFor(visibleTimeout);
 
@@ -120,7 +121,7 @@ Given("elegí la opción de consumidor en la pagina de registro", async function
   await this.page.goto(APP_URL + ROUTES.onboarding);
   const consumerButton = this.page
     .locator("#role-consumer-btn")
-    .or(this.page.getByText("Soy Cliente"))
+    .or(this.page.getByText("Soy cliente"))
     .first();
   await consumerButton.waitFor(visibleTimeout);
   await consumerButton.click();
@@ -150,6 +151,11 @@ Then("veo el botón de {string}", async function (this: CustomWorld, buttonName:
     .getByRole("button", { name: buttonName })
     .or(this.page.getByRole("link", { name: buttonName }))
     .first();
+  // Account actions live in the account menu; open it when they are not on screen yet.
+  const accountMenu = this.page.getByRole("button", { name: t.header.accountMenu });
+  if (!(await button.isVisible()) && (await accountMenu.count()) > 0) {
+    await accountMenu.first().click();
+  }
   await button.waitFor();
   assert.ok(await button.isVisible(), `There is no button or link "${buttonName}"`);
 });

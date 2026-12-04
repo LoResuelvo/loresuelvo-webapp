@@ -48,7 +48,7 @@ const MessageInput = forwardRef<MessageInputHandle, MessageInputProps>((props, r
   const errorMessage = composer.error || composer.recorderErrorMessage;
 
   return (
-    <div className="border-t border-slate-200 bg-white relative">
+    <div className="border-t border-border bg-white relative">
       <AttachedFilesList
         files={attachedFiles}
         onPreview={(file, url) => composer.setPreviewImage({ url, name: file.name })}
@@ -66,13 +66,13 @@ const MessageInput = forwardRef<MessageInputHandle, MessageInputProps>((props, r
         </div>
       )}
 
-      <div className="p-3 bg-slate-50 border-t border-slate-200 flex gap-2.5 items-center">
+      <div className="p-3 bg-muted/60 border-t border-border flex gap-2.5 items-center">
         {onAttachFiles && <MessageHiddenInputs props={props} composer={composer} />}
         <MessageComposerControls props={props} composer={composer} onSendText={handleTextSend} />
       </div>
 
       {errorMessage && (
-        <div data-testid="video-upload-error" className="px-4 pb-2 text-red-500 text-sm font-medium">
+        <div data-testid="video-upload-error" className="px-4 pb-2 text-destructive text-sm font-medium">
           {errorMessage}
         </div>
       )}

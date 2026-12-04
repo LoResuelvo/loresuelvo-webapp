@@ -16,9 +16,17 @@ export function useMessagingCore<TContact extends BaseConversationContact>({
 }: UseMessagingCoreConfig<TContact>): UseMessagingCoreReturn<TContact> {
   const { now } = useClock();
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
+  const [activeCounterpartId, setActiveCounterpartId] = useState(selectedCounterpartId);
   const [isSending, setIsSending] = useState(false);
   const [expandedMessages, setExpandedMessages] = useState<Set<string>>(new Set());
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // A conversation created from one chat must not stay active after opening another chat.
+  if (activeCounterpartId !== selectedCounterpartId) {
+    setActiveCounterpartId(selectedCounterpartId);
+    setActiveConversationId(null);
+  }
+
   const selectedContact = contacts.find((contact) => getCounterpartIdFromContact(contact) === selectedCounterpartId);
   const effectiveConversationId = activeConversationId || selectedContact?.id.replace("conv-", "");
   const currentConversationId = activeConversationId || selectedContact?.id.replace("conv-", "");

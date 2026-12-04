@@ -22,15 +22,15 @@ export default function ProfileError({ reset }: ProfileErrorProps) {
         <section
           role="alert"
           aria-labelledby="profile-error-title"
-          className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm sm:p-12"
+          className="rounded-2xl border border-destructive/25 bg-white p-8 text-center shadow-sm sm:p-12"
         >
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-badge-danger-bg text-destructive">
             <AlertCircle className="h-7 w-7" aria-hidden="true" />
           </div>
           <h1 id="profile-error-title" className="font-heading text-2xl font-bold text-brand-primary">
             {copy.title}
           </h1>
-          <p className="mt-2 text-body text-slate-500">{copy.description}</p>
+          <p className="mt-2 text-body text-muted-foreground">{copy.description}</p>
           <div className="mt-6">
             <Button type="button" variant="brandSecondary" onClick={handleRetry}>
               {copy.retry}

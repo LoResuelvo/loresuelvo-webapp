@@ -22,7 +22,7 @@ Given("elegí la opción de prestador en la pagina de registro", async function 
   await this.page.goto(APP_URL + ROUTES.onboarding);
   const providerButton = this.page
     .locator("#role-provider-btn")
-    .or(this.page.getByText("Soy Prestador"))
+    .or(this.page.getByText("Soy prestador"))
     .first();
   await providerButton.waitFor(visibleTimeout);
   await providerButton.click();

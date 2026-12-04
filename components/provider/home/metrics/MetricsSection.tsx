@@ -29,7 +29,7 @@ export default function MetricsSection({ metrics }: MetricsSectionProps) {
         >
           <CardContent className="p-5 flex flex-col items-center text-center gap-2">
             <DollarSign className="h-8 w-8 text-brand-secondary" aria-hidden="true" />
-            <p className="text-body font-medium text-slate-500">{t.providerHome.metricsSection.incomeLabel}</p>
+            <p className="text-body font-medium text-muted-foreground">{t.providerHome.metricsSection.incomeLabel}</p>
             <p className="text-title font-bold text-brand-primary">{metrics.incomeLabel}</p>
           </CardContent>
         </Card>
@@ -40,7 +40,7 @@ export default function MetricsSection({ metrics }: MetricsSectionProps) {
         >
           <CardContent className="p-5 flex flex-col items-center text-center gap-2">
             <Wrench className="h-8 w-8 text-brand-secondary" aria-hidden="true" />
-            <p className="text-body font-medium text-slate-500">{t.providerHome.metricsSection.jobsLabel}</p>
+            <p className="text-body font-medium text-muted-foreground">{t.providerHome.metricsSection.jobsLabel}</p>
             <p className="text-title font-bold text-brand-primary">{metrics.jobsCompletedCount}</p>
           </CardContent>
         </Card>
@@ -51,7 +51,7 @@ export default function MetricsSection({ metrics }: MetricsSectionProps) {
         >
           <CardContent className="p-5 flex flex-col items-center text-center gap-2">
             <Star className="h-8 w-8 text-brand-secondary" aria-hidden="true" />
-            <p className="text-body font-medium text-slate-500">{t.providerHome.metricsSection.ratingLabel}</p>
+            <p className="text-body font-medium text-muted-foreground">{t.providerHome.metricsSection.ratingLabel}</p>
             <p className="text-title font-bold text-brand-primary">{metrics.ratingLabel}</p>
           </CardContent>
         </Card>

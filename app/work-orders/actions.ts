@@ -2,6 +2,7 @@
 
 import { createServiceBalanceCheckout } from "@/application/payments/create-service-balance-checkout";
 import { getWorkOrderByProposal } from "@/application/work-orders/get-work-order";
+import { listMyWorkOrders } from "@/application/work-orders/list-my-work-orders";
 import { getWorkOrderDetail } from "@/application/work-orders/get-work-order-detail";
 import { reportWorkCompletion } from "@/application/work-orders/report-work-completion";
 import { createWorkOrderReview } from "@/application/work-orders/create-work-order-review";
@@ -28,6 +29,10 @@ export type GetWorkOrderResult =
   | { ok: true; workOrder: WorkOrder | null }
   | { ok: false; status: number | null };
 
+export type ListMyWorkOrdersResult =
+  | { ok: true; workOrders: WorkOrder[] }
+  | { ok: false; status: number | null };
+
 export type GetWorkOrderDetailResult =
   | { ok: true; detail: WorkOrderDetail }
   | { ok: false; status: number | null };
@@ -51,6 +56,18 @@ export async function getWorkOrderByProposalAction(
     const repository = new ApiWorkOrderRepository();
     const workOrder = await getWorkOrderByProposal(repository, serviceProposalId);
     return { ok: true, workOrder };
+  } catch (error: unknown) {
+    return {
+      ok: false,
+      status: error instanceof ApiClientError ? error.status : null,
+    };
+  }
+}
+
+export async function listMyWorkOrdersAction(): Promise<ListMyWorkOrdersResult> {
+  try {
+    const workOrders = await listMyWorkOrders(new ApiWorkOrderRepository());
+    return { ok: true, workOrders };
   } catch (error: unknown) {
     return {
       ok: false,

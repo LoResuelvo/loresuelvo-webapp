@@ -6,6 +6,7 @@ import { FutureStatisticsDateError, statisticsQueryForDays, statisticsQueryForPe
 import { t } from "@/infrastructure/i18n/translations";
 import { Button } from "@/components/ui/button";
 import { StatisticsDateFields } from "./StatisticsDateFields";
+import { StatisticsInfoTip } from "./StatisticsInfoTip";
 import { statisticsDay } from "./statistics-format";
 
 export function StatisticsFilters({ period, pending, onApply, comparison, title }: { period: StatisticsPeriod; pending: boolean; onApply: (query: StatisticsQuery) => void; comparison?: boolean; title: string }) {
@@ -34,20 +35,23 @@ export function StatisticsFilters({ period, pending, onApply, comparison, title 
   }
 
   return (
-    <form onSubmit={apply} aria-busy={!ready || pending} aria-label={title} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
-      <fieldset disabled={!ready || pending} className="space-y-2">
+    <form onSubmit={apply} aria-busy={!ready || pending} aria-label={title} className="space-y-2">
+      <fieldset disabled={!ready || pending} className="flex flex-wrap items-end gap-x-3 gap-y-2">
         <legend className="sr-only">{title}</legend>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 items-end">
-          <StatisticsDateFields from={from} through={through} onFromChange={setFrom} onThroughChange={setThrough} helpId="statistics-filter-help" required />
-          <label className="space-y-1 text-sm">{labels.granularity}<select value={granularity} onChange={event => setGranularity(event.target.value as StatisticsGranularity)} className="block w-full rounded-lg border border-slate-300 h-8 px-2 focus-visible:outline-2 focus-visible:outline-brand-secondary">
+        <StatisticsDateFields from={from} through={through} onFromChange={setFrom} onThroughChange={setThrough} helpId="statistics-filter-help" required />
+        <label className="space-y-1">
+          <span className="block text-xs font-medium text-muted-foreground">{labels.granularity}</span>
+          <select value={granularity} onChange={event => setGranularity(event.target.value as StatisticsGranularity)} className="block h-8 rounded-lg border border-input bg-white px-2 text-sm focus-visible:outline-2 focus-visible:outline-brand-secondary">
             {(["day", "week", "month"] as const).map(value => <option key={value} value={value}>{labels[value]}</option>)}
-          </select></label>
-          <Button type="submit" variant="brand">{labels.apply}</Button>
+          </select>
+        </label>
+        {comparison !== undefined && <label className="flex h-8 items-center gap-2 text-sm"><input type="checkbox" checked={comparePrevious} onChange={event => setComparePrevious(event.target.checked)} className="accent-brand-secondary" />{labels.compare}</label>}
+        <div className="flex h-8 items-center gap-1">
+          <Button type="submit" variant="brand" aria-label={labels.applyFilters} className="px-4">{labels.apply}</Button>
+          <StatisticsInfoTip id="statistics-filter-help" text={labels.filterHelp} align="end" />
         </div>
-        {comparison !== undefined && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={comparePrevious} onChange={event => setComparePrevious(event.target.checked)} className="accent-brand-secondary" />{labels.compare}</label>}
       </fieldset>
-      <p id="statistics-filter-help" className="text-xs text-slate-600">{labels.filterHelp}</p>
-      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-badge-danger-fg">{error}</p>}
     </form>
   );
 }

@@ -16,7 +16,7 @@ export function AudioPreview({ audioUrl, fileName, onRemove, onDurationLoaded }:
   return (
     <div
       data-testid="audio-preview"
-      className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/90 py-1 px-3 flex-1 min-w-0"
+      className="flex items-center gap-2 rounded-full border border-border bg-muted/90 py-1 px-3 flex-1 min-w-0"
     >
       <Button
         type="button"
@@ -24,7 +24,7 @@ export function AudioPreview({ audioUrl, fileName, onRemove, onDurationLoaded }:
         size="icon"
         onClick={onRemove}
         aria-label={`${t.messaging.audioPreview.removeLabel} ${fileName}`}
-        className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full shrink-0 transition-colors cursor-pointer"
+        className="h-8 w-8 text-muted-foreground/70 hover:text-destructive hover:bg-badge-danger-bg rounded-full shrink-0 transition-colors cursor-pointer"
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
       </Button>

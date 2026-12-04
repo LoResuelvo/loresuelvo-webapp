@@ -30,11 +30,25 @@ describe("ProposalTimelineCard", () => {
       />,
     );
 
-    expect(screen.getByText("Propuesta de Servicio")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Propuesta de Juan" })).toBeInTheDocument();
     expect(screen.getByText("Pendiente")).toBeInTheDocument();
-    expect(screen.getByText("$ 30.000,00")).toBeInTheDocument();
-    expect(screen.getByText(/01\/09\/2026/i)).toBeInTheDocument();
+    expect(screen.getByTestId("proposal-panel-amount")).toHaveTextContent("$ 30.000");
+    expect(screen.getByTestId("proposal-panel-schedule")).toHaveTextContent("mar 01/09 · 12:00 · 1 h");
     expect(screen.getByText(/Reparación completa/i)).toBeInTheDocument();
+    expect(screen.getByText("11:22")).toBeInTheDocument();
+  });
+
+  it("highlights the deposit step while the proposal is pending", () => {
+    render(<ProposalTimelineCard proposal={mockProposal} isProvider={false} onClick={vi.fn()} />);
+
+    const steps = screen.getByRole("list", { name: "Avance de la contratación" });
+    expect(steps.querySelector('[aria-current="step"]')).toHaveTextContent("Seña");
+  });
+
+  it("titles the provider's own proposal", () => {
+    render(<ProposalTimelineCard proposal={mockProposal} isProvider onClick={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { name: "Tu propuesta" })).toBeInTheDocument();
   });
 
   it("renders 'Revisar y pagar seña' button for consumer when pending", () => {

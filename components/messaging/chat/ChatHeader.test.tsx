@@ -139,7 +139,7 @@ describe("ChatHeader", () => {
 
     const chip = screen.getByRole("button", { name: /ver propuesta de servicio pendiente/i });
     expect(chip).toBeInTheDocument();
-    expect(screen.getByText("$ 30.000,00")).toBeInTheDocument();
+    expect(screen.getByText("$ 30.000")).toBeInTheDocument();
 
     fireEvent.click(chip);
     expect(handleOpenProposal).toHaveBeenCalledTimes(1);

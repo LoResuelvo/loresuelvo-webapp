@@ -260,7 +260,7 @@ describe("WorkOrderDetailModal", () => {
       expect(screen.getByTestId("work-order-detail-error")).toBeInTheDocument();
       expect(
         screen.getByText(
-          "No se pudo cargar el detalle de la orden. Por favor intenta nuevamente."
+          "No se pudo cargar el detalle de la orden. Probá de nuevo."
         )
       ).toBeInTheDocument();
     });

@@ -10,14 +10,14 @@ interface InfoBannerProps {
 
 const TONE_STYLES: Record<InfoBannerTone, { container: string; text: string; icon: string }> = {
   info: {
-    container: "bg-blue-50 border-blue-200",
-    text: "text-blue-700",
-    icon: "text-blue-500",
+    container: "bg-brand-neutral border-brand-line",
+    text: "text-foreground",
+    icon: "text-muted-foreground",
   },
   warning: {
-    container: "bg-amber-50 border-amber-200",
-    text: "text-amber-800",
-    icon: "text-amber-600",
+    container: "bg-brand-accent-soft border-brand-accent",
+    text: "text-brand-accent-fg",
+    icon: "text-brand-accent-fg",
   },
 };
 
@@ -28,7 +28,7 @@ export default function InfoBanner({ children, tone = "info" }: InfoBannerProps)
   return (
     <div
       role="status"
-      className={`${styles.container} border rounded-xl p-4 flex items-start gap-3`}
+      className={`${styles.container} border rounded-md px-4 py-3 flex items-start gap-3`}
     >
       <Icon className={`w-5 h-5 ${styles.icon} flex-shrink-0 mt-0.5`} aria-hidden="true" />
       <p className={`${styles.text} text-body`}>{children}</p>

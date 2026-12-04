@@ -1,53 +1,124 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { ServiceProposalSummary } from "@/domain/messaging/types";
-import { ProposalCard } from "@/components/messaging/proposals/ProposalCard";
-import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
-import { t } from "@/infrastructure/i18n/translations";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import type { ServiceProposalSummary } from "@/domain/messaging/types";
+import type { JobTab } from "@/domain/work-order/job-stage";
+import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
+import ReportWorkCompletionModal from "@/components/work-orders/ReportWorkCompletionModal";
+import { WorkOrderDetailModal } from "@/components/work-orders/WorkOrderDetailModal";
 import WorkOrderCalendarConnection from "@/components/work-orders/WorkOrderCalendarConnection";
 import { useWorkOrderCalendarConnection } from "@/components/work-orders/useWorkOrderCalendarConnection";
-import { ROUTES } from "@/lib/routes";
 import { useCalendarAuthorization } from "@/components/profile/useCalendarAuthorization";
 import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
 import { Button } from "@/components/ui/button";
 import { useRealtimeProposalList } from "@/components/messaging/proposals/useRealtimeProposalList";
+import { useClock } from "@/hooks/useClock";
+import { t } from "@/infrastructure/i18n/translations";
+import { ROUTES } from "@/lib/routes";
+import { matchesProposalSearch } from "@/lib/proposals/proposal-utils";
+import { buildJobBoard, type JobSectionKey } from "@/lib/proposals/job-board";
+import { JobRow, type JobAction } from "./JobRow";
+import { JobTabs } from "./JobTabs";
+import { ProposalSearchField } from "./ProposalSearchField";
+import { useJobProgress } from "./useJobProgress";
 
 interface ProposalHistoryViewProps {
   proposals: ServiceProposalSummary[];
   isProvider: boolean;
 }
 
-type TabType = "pending" | "accepted" | "rejected";
+type OpenJobAction = { kind: "report_completion" | "pay_balance"; proposal: ServiceProposalSummary; workOrderId: number };
+
+const monthTitle = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
+
+function sectionTitle(key: JobSectionKey, isProvider: boolean): string {
+  const groups = t.serviceProposals.jobs.groups;
+  switch (key.kind) {
+    case "agenda":
+      return groups[key.group];
+    case "closing":
+      return groups[key.stage](isProvider);
+    case "proposals":
+      return groups.proposals(isProvider);
+    case "month": {
+      const title = monthTitle.format(new Date(key.year, key.month, 1));
+      return title.charAt(0).toUpperCase() + title.slice(1);
+    }
+  }
+}
+
+/** Default tab: where something waits on this person, otherwise the agenda. */
+function initialTab(pendingActions: Record<JobTab, number>): JobTab {
+  if (pendingActions.to_close > 0) return "to_close";
+  if (pendingActions.proposals > 0) return "proposals";
+  return "agenda";
+}
 
 export function ProposalHistoryView({ proposals: initialProposals, isProvider }: ProposalHistoryViewProps) {
   const { items: proposals, refreshError, retry } = useRealtimeProposalList(
     initialProposals,
     getServiceProposalsAction
   );
-  const [activeTab, setActiveTab] = useState<TabType>("pending");
+  const { progressFor, reload: reloadProgress } = useJobProgress(proposals);
+  const { now } = useClock();
+  const [selectedTab, setSelectedTab] = useState<JobTab | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedProposalId, setSelectedProposalId] = useState<number | null>(null);
+  const [openAction, setOpenAction] = useState<OpenJobAction | null>(null);
   const router = useRouter();
   const calendarConnection = useWorkOrderCalendarConnection();
   const calendarAuthorization = useCalendarAuthorization();
 
-
-  const filteredProposals = useMemo(() => {
-    return proposals
-      .filter(p => p.status === activeTab)
-      .sort((a, b) => new Date(b.createdOn).getTime() - new Date(a.createdOn).getTime());
-  }, [proposals, activeTab]);
+  const entries = proposals
+    .filter((proposal) => matchesProposalSearch(proposal, searchQuery))
+    .map((proposal) => {
+      const progress = proposal.status === "accepted" ? progressFor(proposal.id) : null;
+      return { proposal, stage: progress?.stage ?? null, hasOpenClaim: progress?.hasOpenClaim ?? false };
+    });
+  const board = buildJobBoard(entries, isProvider, now());
+  const activeTab = selectedTab ?? initialTab(board.pendingActionsByTab);
+  const sections = board.sectionsByTab[activeTab];
   const selectedProposal = proposals.find((proposal) => proposal.id === selectedProposalId) ?? null;
+  const query = searchQuery.trim();
+  const emptyMessage =
+    proposals.length === 0
+      ? t.serviceProposals.emptyState
+      : query
+        ? t.serviceProposals.jobs.noResults(query)
+        : activeTab === "proposals"
+          ? t.serviceProposals.jobs.emptyTab.proposals(isProvider)
+          : t.serviceProposals.jobs.emptyTab[activeTab];
+
+  const openConversation = (proposal: ServiceProposalSummary) => {
+    const counterpartId = proposal.counterpart.id;
+    setSelectedProposalId(null);
+    router.push(
+      isProvider
+        ? `${ROUTES.provider.messages}?consumer_id=${counterpartId}`
+        : `${ROUTES.consumer.messages}?provider_id=${counterpartId}`
+    );
+  };
+
+  const runAction = (action: JobAction, proposal: ServiceProposalSummary) => {
+    if (action === "pay_deposit") {
+      setSelectedProposalId(proposal.id);
+      return;
+    }
+    const workOrder = progressFor(proposal.id).workOrder;
+    if (workOrder) setOpenAction({ kind: action, proposal, workOrderId: workOrder.id });
+  };
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto">
-      <header className="space-y-1">
-        <h1 className="text-title font-bold text-brand-primary">
-          {isProvider ? t.sidebar.jobs : t.sidebar.services}
-        </h1>
-        <p className="text-body text-slate-600">{t.serviceProposals.sectionTitle}</p>
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-title font-bold text-brand-primary">
+            {isProvider ? t.sidebar.jobs : t.sidebar.services}
+          </h1>
+          <p className="text-body text-muted-foreground">{t.serviceProposals.jobs.subtitle(isProvider)}</p>
+        </div>
+        <ProposalSearchField value={searchQuery} onChange={setSearchQuery} isProvider={isProvider} />
       </header>
 
       <WorkOrderCalendarConnection
@@ -62,57 +133,44 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
           role="alert"
           aria-live="assertive"
           data-testid="proposal-refresh-error"
-          className="flex items-center justify-between p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-body"
+          className="flex items-center justify-between p-4 rounded-xl bg-brand-accent-soft border border-brand-accent/40 text-brand-accent-fg text-body"
         >
           <span>{t.notifications.refreshError.message}</span>
-          <Button
-            size="sm"
-            variant="brand"
-            onClick={retry}
-            className="h-8 px-3 text-caption font-semibold"
-          >
+          <Button size="sm" variant="brand" onClick={retry} className="h-8 px-3 text-caption font-semibold">
             {t.notifications.refreshError.retry}
           </Button>
         </div>
       )}
 
-      <div className="flex gap-2 border-b border-gray-200" role="tablist">
-        {(["pending", "accepted", "rejected"] as TabType[]).map((tab) => (
-          <button
-            key={tab}
-            role="tab"
-            aria-selected={activeTab === tab}
-            onClick={() => setActiveTab(tab)}
-            className={cn(
-              "px-4 py-2 font-medium text-sm transition-colors border-b-2 cursor-pointer",
-              activeTab === tab
-                ? "border-brand-primary text-brand-primary"
-                : "border-transparent text-gray-500 hover:text-brand-primary hover:border-gray-300"
-            )}
-          >
-            {t.serviceProposals.tabs[tab]}
-          </button>
-        ))}
-      </div>
+      <JobTabs activeTab={activeTab} pendingActions={board.pendingActionsByTab} onSelect={setSelectedTab} />
 
-      <div role="tabpanel" className="flex flex-col gap-4">
-        <div data-testid="proposals-list" role="list" className="flex flex-col gap-4">
-          {filteredProposals.length === 0 ? (
-            <p className="text-center text-gray-500 py-10 bg-white rounded-xl shadow-sm border border-gray-100">
-              {t.serviceProposals.emptyState}
-            </p>
-          ) : (
-            filteredProposals.map((proposal) => (
-              <div key={proposal.id} role="listitem">
-                <ProposalCard 
-                  proposal={proposal} 
-                  isProvider={isProvider} 
-                  onClick={() => setSelectedProposalId(proposal.id)}
-                />
+      <div role="tabpanel" data-testid="proposals-list" className="flex flex-col gap-7">
+        {sections.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-brand-line py-12 text-center text-body text-muted-foreground">
+            {emptyMessage}
+          </p>
+        ) : (
+          sections.map((section) => (
+            <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-2.5">
+              <h2 id={section.id} className="flex items-baseline gap-2 text-body font-semibold text-brand-primary">
+                {sectionTitle(section.key, isProvider)}
+                <span className="text-small font-normal text-muted-foreground">{section.entries.length}</span>
+              </h2>
+              <div role="list" className="flex flex-col gap-2">
+                {section.entries.map((entry) => (
+                  <div key={entry.proposal.id} role="listitem">
+                    <JobRow
+                      entry={entry}
+                      isProvider={isProvider}
+                      onOpenDetail={() => setSelectedProposalId(entry.proposal.id)}
+                      onAction={(action) => runAction(action, entry.proposal)}
+                    />
+                  </div>
+                ))}
               </div>
-            ))
-          )}
-        </div>
+            </section>
+          ))
+        )}
       </div>
 
       {selectedProposal && (
@@ -121,15 +179,33 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
           calendarConnection={calendarConnection}
           calendarAuthorization={calendarAuthorization}
           onClose={() => setSelectedProposalId(null)}
-          onViewConversation={() => {
-            const counterpartId = selectedProposal.counterpart.id;
-            setSelectedProposalId(null);
-            if (isProvider) {
-              router.push(`/prestador/mensajes?consumer_id=${counterpartId}`);
-            } else {
-              router.push(`/consumidor/mensajes?provider_id=${counterpartId}`);
-            }
+          onViewConversation={() => openConversation(selectedProposal)}
+        />
+      )}
+
+      {openAction?.kind === "report_completion" && (
+        <ReportWorkCompletionModal
+          open={true}
+          workOrderId={openAction.workOrderId}
+          onClose={() => setOpenAction(null)}
+          onSuccess={() => {
+            reloadProgress().catch(() => undefined);
           }}
+        />
+      )}
+
+      {openAction?.kind === "pay_balance" && (
+        <WorkOrderDetailModal
+          open={true}
+          onClose={() => setOpenAction(null)}
+          workOrderId={openAction.workOrderId}
+          initialAmountCents={openAction.proposal.amountCents}
+          initialScheduledOn={openAction.proposal.scheduledOn}
+          initialDescription={openAction.proposal.description}
+          isConsumer={!isProvider}
+          counterpartName={openAction.proposal.counterpart.name}
+          calendarConnection={calendarConnection}
+          calendarAuthorization={calendarAuthorization}
         />
       )}
     </div>

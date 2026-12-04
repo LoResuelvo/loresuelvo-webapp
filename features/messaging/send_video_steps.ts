@@ -118,7 +118,7 @@ async function attachVideoFile(world: VideoWorld, fileName: string, sizeBytes?: 
     { name: fileName }
   );
 
-  const messageInput = world.page.getByPlaceholder("Escribe un mensaje...");
+  const messageInput = world.page.getByPlaceholder("Escribí un mensaje…");
   await messageInput.waitFor({ state: "visible", timeout: 5000 });
 
   const videoInput = world.page.locator('input[accept="video/mp4"]');
@@ -217,7 +217,7 @@ Then("veo su miniatura, nombre y duración en la vista previa", async function (
 });
 
 Then("puedo escribir un texto para acompañarlo", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor(visibleTimeout);
   assert.ok(await input.isEnabled());
   await input.fill("Texto de prueba");
@@ -242,7 +242,7 @@ Given(
     this.currentVideoFileName = fileName;
     await attachVideoFile(this, fileName, 1048576);
 
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     await input.fill(text);
   }
 );
@@ -258,7 +258,7 @@ Then("desaparece la vista previa del video", async function (this: CustomWorld) 
 });
 
 Then("se conserva el texto {string}", async function (this: CustomWorld, text: string) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor(visibleTimeout);
   assert.strictEqual(await input.inputValue(), text);
 });
@@ -309,7 +309,7 @@ Then("todavía no se ha enviado ningún video", async function (this: CustomWorl
 
 Given("que estoy en un chat activo con un borrador de texto", async function (this: CustomWorld) {
   await openActiveVideoChat(this);
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor(visibleTimeout);
   await input.fill("Mi borrador de texto");
 });
@@ -399,7 +399,7 @@ When("intento adjuntar el archivo", async function (this: VideoWorld) {
 });
 
 Then("veo un mensaje en español que indica {string}", async function (this: CustomWorld, motivo: string) {
-  const errorNotice = this.page.locator("div.text-red-500");
+  const errorNotice = this.page.getByTestId("video-upload-error");
   await errorNotice.waitFor(visibleTimeout);
   const text = (await errorNotice.textContent()) || "";
   assert.ok(
@@ -414,7 +414,7 @@ Then("el archivo no queda disponible para enviar", async function (this: CustomW
 });
 
 Then("se conserva mi borrador de texto", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor(visibleTimeout);
   assert.strictEqual(await input.inputValue(), "Mi borrador de texto");
 });
@@ -432,7 +432,7 @@ Given(
     await openActiveVideoChat(this);
 
     if (actual === "video") {
-      const input = this.page.getByPlaceholder("Escribe un mensaje...");
+      const input = this.page.getByPlaceholder("Escribí un mensaje…");
       await input.waitFor(visibleTimeout);
       await input.fill("Mi borrador de texto");
 
@@ -440,7 +440,7 @@ Given(
       const preview = this.page.getByTestId("video-preview");
       await preview.waitFor(visibleTimeout);
     } else if (actual === "imagen") {
-      const input = this.page.getByPlaceholder("Escribe un mensaje...");
+      const input = this.page.getByPlaceholder("Escribí un mensaje…");
       await input.waitFor(visibleTimeout);
       await input.fill("Mi borrador de texto");
 
@@ -519,7 +519,7 @@ When("intento agregar {string}", async function (this: VideoWorld, nuevo: string
 });
 
 Then("veo que debo quitar el adjunto actual para agregar el nuevo", async function (this: CustomWorld) {
-  const errorNotice = this.page.locator("div.text-red-500");
+  const errorNotice = this.page.getByTestId("video-upload-error");
   await errorNotice.waitFor(visibleTimeout);
   const text = (await errorNotice.textContent()) || "";
   assert.ok(
@@ -534,12 +534,12 @@ Then("se conservan el adjunto actual y mi borrador de texto", async function (th
   if (actual === "video") {
     const videoPreview = this.page.getByTestId("video-preview");
     assert.strictEqual(await videoPreview.count(), 1);
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     assert.strictEqual(await input.inputValue(), "Mi borrador de texto");
   } else if (actual === "imagen") {
     const imageThumbnail = this.page.getByRole("img", { name: "perdida-actual.jpg" });
     assert.ok((await imageThumbnail.count()) > 0);
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     assert.strictEqual(await input.inputValue(), "Mi borrador de texto");
   } else if (actual === "audio adjunto" || actual === "audio grabado") {
     const audioPreview = this.page.getByTestId("audio-preview");
@@ -719,7 +719,7 @@ Given(
   "que el campo de texto contiene {string}",
   async function (this: VideoWorld, texto: string) {
     if (texto && texto.trim().length > 0) {
-      const input = this.page.getByPlaceholder("Escribe un mensaje...");
+      const input = this.page.getByPlaceholder("Escribí un mensaje…");
       await input.waitFor(visibleTimeout);
       await input.fill(texto);
 
@@ -784,7 +784,7 @@ Then("se vacían el campo de texto y la selección de video", async function (th
   await preview.waitFor({ state: "detached", timeout: 10000 });
   assert.strictEqual(await preview.count(), 0);
 
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor(visibleTimeout);
   let value = await input.inputValue();
   const start = Date.now();
@@ -966,7 +966,7 @@ When("intento enviar el mensaje", async function (this: CustomWorld) {
 });
 
 Then("veo un error en español que explica {string}", async function (this: CustomWorld, motivo: string) {
-  const errorNotice = this.page.locator("div.text-red-500");
+  const errorNotice = this.page.getByTestId("video-upload-error");
   await errorNotice.waitFor(visibleTimeout);
   const text = (await errorNotice.textContent()) || "";
   assert.ok(
@@ -982,14 +982,14 @@ Then(
     await preview.waitFor(visibleTimeout);
     assert.strictEqual(await preview.count(), 1);
 
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     await input.waitFor(visibleTimeout);
     assert.strictEqual(await input.inputValue(), "La pérdida está aquí");
   }
 );
 
 Then("el campo de mensaje vuelve a estar habilitado", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor(visibleTimeout);
   assert.ok(await input.isEnabled());
 
@@ -1021,7 +1021,7 @@ Given(
       { name: fileName }
     );
     await attachVideoFile(this, fileName, 1048576);
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     await input.fill("La pérdida está aquí");
 
     await this.stubPost("/files/presign", 500, { error: "Network error" });
@@ -1029,7 +1029,7 @@ Given(
     const sendButton = this.page.getByRole("button", { name: /Enviar mensaje/i });
     await sendButton.click();
 
-    const errorNotice = this.page.locator("div.text-red-500");
+    const errorNotice = this.page.getByTestId("video-upload-error");
     await errorNotice.waitFor(visibleTimeout);
   }
 );
@@ -1672,7 +1672,7 @@ Then("veo {string}", async function (this: CustomWorld, resultado: string) {
     await videoPlayer.waitFor(visibleTimeout);
     assert.ok(await videoPlayer.isVisible());
   } else if (resultado === "un aviso de que alcancé el límite de mensajes pendientes") {
-    const errorNotice = this.page.locator("div.text-red-500").first();
+    const errorNotice = this.page.getByTestId("video-upload-error").first();
     await errorNotice.waitFor(visibleTimeout);
     assert.ok(await errorNotice.isVisible());
     const text = (await errorNotice.textContent()) || "";
@@ -2134,14 +2134,14 @@ Given(
     const preview = this.page.getByTestId("video-preview");
     await preview.waitFor(visibleTimeout);
 
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     await input.waitFor(visibleTimeout);
     await input.fill("Texto con video");
   }
 );
 
 Then("el borrador queda {string}", async function (this: CustomWorld, borrador: string) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   const preview = this.page.getByTestId("video-preview");
 
   if (borrador === "vacío") {
@@ -2251,14 +2251,14 @@ Given(
     const preview = this.page.getByTestId("video-preview");
     await preview.waitFor(visibleTimeout);
 
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     await input.waitFor(visibleTimeout);
     await input.fill("Texto con video");
 
     const sendButton = this.page.getByRole("button", { name: /Enviar mensaje/i });
     await sendButton.click();
 
-    const errorNotice = this.page.locator("div.text-red-500").first();
+    const errorNotice = this.page.getByTestId("video-upload-error").first();
     await errorNotice.waitFor(visibleTimeout);
     assert.ok(await errorNotice.isVisible());
   }
@@ -2269,7 +2269,7 @@ Given(
   async function (this: CustomWorld) {
     const preview = this.page.getByTestId("video-preview");
     assert.ok(await preview.isVisible());
-    const input = this.page.getByPlaceholder("Escribe un mensaje...");
+    const input = this.page.getByPlaceholder("Escribí un mensaje…");
     assert.strictEqual(await input.inputValue(), "Texto con video");
 
     await this.stubPost(

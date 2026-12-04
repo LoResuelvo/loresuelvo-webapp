@@ -3,16 +3,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const detailFieldVariants = cva(
-  "flex items-center gap-3.5 rounded-xl border transition-colors",
+  "flex items-center gap-3 rounded-lg border transition-colors",
   {
     variants: {
       variant: {
         default:
-          "bg-slate-50/80 border-slate-200/60 p-3.5 hover:bg-slate-50",
+          "bg-transparent border-brand-line p-3.5",
         highlight:
-          "bg-slate-50/80 border-slate-200/60 p-3.5 hover:bg-slate-50",
+          "bg-brand-neutral/40 border-brand-line p-3.5",
         compact:
-          "bg-slate-50/50 border-slate-200/40 p-2.5",
+          "bg-transparent border-brand-line p-2.5",
         subtle:
           "bg-transparent border-transparent p-0",
       },
@@ -24,14 +24,14 @@ const detailFieldVariants = cva(
 );
 
 const iconWrapperVariants = cva(
-  "rounded-lg bg-white border border-slate-200/70 shadow-2xs flex items-center justify-center shrink-0",
+  "flex items-center justify-center shrink-0 text-muted-foreground [&_svg]:stroke-[1.75]",
   {
     variants: {
       variant: {
-        default: "w-10 h-10 text-brand-primary",
-        highlight: "w-10 h-10 text-brand-primary",
-        compact: "w-8 h-8 text-brand-primary",
-        subtle: "w-6 h-6 text-brand-primary bg-transparent border-none shadow-none",
+        default: "w-6 h-6",
+        highlight: "w-6 h-6",
+        compact: "w-5 h-5",
+        subtle: "w-6 h-6 text-brand-primary",
       },
     },
     defaultVariants: {
@@ -41,14 +41,14 @@ const iconWrapperVariants = cva(
 );
 
 const labelVariants = cva(
-  "font-semibold text-slate-400 uppercase tracking-wider",
+  "font-medium text-muted-foreground",
   {
     variants: {
       variant: {
-        default: "text-caption",
-        highlight: "text-caption",
+        default: "text-small",
+        highlight: "text-small",
         compact: "text-caption",
-        subtle: "text-caption",
+        subtle: "text-small",
       },
     },
     defaultVariants: {
@@ -60,10 +60,10 @@ const labelVariants = cva(
 const valueVariants = cva("truncate leading-tight", {
   variants: {
     variant: {
-      default: "text-body-lg font-semibold text-slate-700",
-      highlight: "text-title font-bold text-slate-800",
-      compact: "text-body font-medium text-slate-700",
-      subtle: "text-body font-medium text-slate-700",
+      default: "text-body-lg font-semibold text-brand-primary",
+      highlight: "text-title font-bold text-brand-primary font-amount",
+      compact: "text-body font-medium text-brand-primary",
+      subtle: "text-body font-medium text-brand-primary",
     },
   },
   defaultVariants: {

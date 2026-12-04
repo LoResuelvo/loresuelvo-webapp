@@ -75,7 +75,7 @@ export default function ConsumerHome({
 
               {/* Columna Derecha: Panel de Propuestas y Servicios (~40% / 5 cols) */}
               <aside 
-                aria-label="Panel de actividad y servicios" 
+                aria-label={t.consumerHome.activityPanelLabel} 
                 className="lg:col-span-5 flex flex-col gap-8"
               >
                 {refreshError && (
@@ -83,7 +83,7 @@ export default function ConsumerHome({
                     role="alert"
                     aria-live="assertive"
                     data-testid="consumer-home-proposals-refresh-error"
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-caption"
+                    className="flex items-center justify-between gap-3 p-3 rounded-md bg-brand-accent-soft border border-brand-accent/40 text-brand-accent-fg text-caption"
                   >
                     <span>{t.notifications.refreshError.message}</span>
                     <Button size="sm" variant="brand" onClick={retry}>
@@ -94,15 +94,15 @@ export default function ConsumerHome({
                 {/* Carousel de Propuestas Pendientes */}
                 {hasLoaded && <ProposalCarousel
                   config={{
-                    title: t.serviceProposals.consumerHome.pendingTitle,
+                    title: t.consumerHome.pendingProposalsTitle,
                     titleId: "pending-proposals-title",
                     icon: Clock,
-                    iconColor: "text-amber-500",
-                    badgeClass: "bg-amber-100 text-amber-800",
+                    iconColor: "text-brand-accent-fg",
+                    badgeClass: "bg-brand-accent-soft text-brand-accent-fg",
                     emptyMessage: t.serviceProposals.consumerHome.emptyPending,
                     prevLabel: t.serviceProposals.consumerHome.prevProposal,
                     nextLabel: t.serviceProposals.consumerHome.nextProposal,
-                    activeDotClass: "bg-amber-500",
+                    activeDotClass: "bg-brand-accent",
                   }}
                   proposals={pendingProposals}
                   onViewConversation={handleViewConversation}
@@ -111,15 +111,15 @@ export default function ConsumerHome({
                 {/* Carousel de Servicios Próximos */}
                 {hasLoaded && <ProposalCarousel
                   config={{
-                    title: t.serviceProposals.consumerHome.acceptedTitle,
+                    title: t.consumerHome.upcomingServicesTitle,
                     titleId: "accepted-proposals-title",
                     icon: CalendarCheck,
-                    iconColor: "text-emerald-600",
-                    badgeClass: "bg-emerald-100 text-emerald-800",
+                    iconColor: "text-brand-secondary",
+                    badgeClass: "bg-badge-success-bg text-badge-success-fg",
                     emptyMessage: t.serviceProposals.consumerHome.emptyAccepted,
                     prevLabel: t.serviceProposals.consumerHome.prevService,
                     nextLabel: t.serviceProposals.consumerHome.nextService,
-                    activeDotClass: "bg-emerald-600",
+                    activeDotClass: "bg-brand-secondary",
                   }}
                   proposals={acceptedProposals}
                   onViewConversation={handleViewConversation}

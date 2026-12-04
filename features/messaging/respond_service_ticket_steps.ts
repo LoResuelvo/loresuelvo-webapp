@@ -83,7 +83,7 @@ Then("visualizo:", async function (this: CustomWorld, dataTable: { raw: () => st
         await modal.getByText("María Fernández").waitFor(visibleTimeout);
         break;
       case "fecha de creación":
-        await modal.getByText(/Ahora|Hace/).waitFor(visibleTimeout);
+        await modal.getByText(/Ahora|Hace|Hoy|Ayer|\d{2}\/\d{2}\/\d{4}/).first().waitFor(visibleTimeout);
         break;
       case "descripción del problema":
         await modal.getByText(/fuga en la cocina/i).waitFor(visibleTimeout);
@@ -131,11 +131,11 @@ Given("que me encuentro visualizando el detalle de una solicitud pendiente", asy
 });
 
 Then("la solicitud cambia a estado aceptada", async function (this: CustomWorld) {
-  await this.page.waitForSelector('button:has-text("Continuar conversación")', { state: "hidden", timeout: 5000 }).catch(() => {});
+  await this.page.waitForSelector('button:has-text("Responder a")', { state: "hidden", timeout: 5000 }).catch(() => {});
 });
 
 Then("la solicitud cambia a estado rechazada", async function (this: CustomWorld) {
-  await this.page.waitForSelector('button:has-text("Rechazar Solicitud")', { state: "hidden", timeout: 5000 }).catch(() => {});
+  await this.page.waitForSelector('button:has-text("No puedo tomarlo")', { state: "hidden", timeout: 5000 }).catch(() => {});
 });
 
 Then("deja de aparecer en la lista de solicitudes pendientes", async function (this: CustomWorld) {

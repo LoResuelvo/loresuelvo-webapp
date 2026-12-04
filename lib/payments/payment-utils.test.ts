@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseActivePayment, resolvePaymentIntentId } from "./payment-utils";
+import { formatSummaryAmount, parseActivePayment, resolvePaymentIntentId } from "./payment-utils";
 
 const storedPayment = JSON.stringify({
   purpose: "booking_deposit",
@@ -45,5 +45,12 @@ describe("payment utils", () => {
       workOrderId: 10,
       expiresOn: "2026-08-11T20:30:00Z",
     });
+  });
+});
+
+describe("formatSummaryAmount", () => {
+  it("omits zero cents and keeps real ones", () => {
+    expect(formatSummaryAmount(2000000)).toBe("$\u00a020.000");
+    expect(formatSummaryAmount(2000050)).toBe("$\u00a020.000,50");
   });
 });

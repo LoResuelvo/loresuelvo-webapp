@@ -1,6 +1,7 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
 import { CustomWorld, APP_URL } from "../support/world";
+import { showJob } from "../support/jobs-list";
 import { ROUTES } from "../../lib/routes";
 import {
   aProposal,
@@ -119,27 +120,11 @@ async function setupWorkOrderStubs(
   await world.stubPost("/work-orders/42/completion-reports", 201, aCompletionReportSubmission());
 }
 
-async function selectAcceptedTab(world: CustomWorld) {
-  const tabAceptadas = world.page.getByRole("tab", { name: /aceptadas/i });
-  await tabAceptadas.waitFor({ state: "visible", timeout: 10000 });
-
-  for (let i = 0; i < 10; i++) {
-    await tabAceptadas.click();
-    await world.page.waitForTimeout(200);
-    const isSelected = await tabAceptadas.getAttribute("aria-selected");
-    if (isSelected === "true") break;
-    await world.page.waitForTimeout(300);
-  }
-}
-
 async function openProposalDetail(world: CustomWorld) {
   await world.page.goto(APP_URL + ROUTES.provider.jobs, { waitUntil: "domcontentloaded" });
   await world.page.waitForLoadState("networkidle").catch(() => {});
 
-  await selectAcceptedTab(world);
-
-  const card = world.page.getByTestId("proposal-card").first();
-  await card.waitFor({ state: "visible", timeout: 10000 });
+  const card = await showJob(world);
 
   const detailModal = world.page.getByTestId("service-proposal-detail-modal");
   for (let i = 0; i < 5; i++) {

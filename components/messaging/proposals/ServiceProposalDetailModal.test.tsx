@@ -180,7 +180,7 @@ describe("ServiceProposalDetailModal", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("completion-reported-success-banner")).toBeInTheDocument();
-        expect(screen.getByText(t.workOrderCompletion.successMessage)).toBeInTheDocument();
+        expect(screen.getByText(t.serviceProposals.jobs.stageNotes.awaitingPayment)).toBeInTheDocument();
       });
     });
 

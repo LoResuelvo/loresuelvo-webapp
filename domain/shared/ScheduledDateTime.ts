@@ -1,3 +1,6 @@
+// Dates are always shown in the platform time zone, also when formatted on the server (UTC).
+const PLATFORM_TIME_ZONE = "America/Argentina/Buenos_Aires";
+
 export type ScheduledDateTime = {
   readonly isoString: string;
 };
@@ -25,6 +28,7 @@ function toDate(sdt: ScheduledDateTime): Date {
 function formatDateOnly(sdt: ScheduledDateTime): string {
   const date = toDate(sdt);
   return new Intl.DateTimeFormat("es-AR", {
+    timeZone: PLATFORM_TIME_ZONE,
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -36,7 +40,8 @@ function formatRawTime(sdt: ScheduledDateTime): string {
   return new Intl.DateTimeFormat("es-AR", {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
+    timeZone: PLATFORM_TIME_ZONE,
   }).format(date);
 }
 

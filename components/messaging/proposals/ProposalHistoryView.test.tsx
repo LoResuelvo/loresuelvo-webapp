@@ -4,7 +4,8 @@ import { ProposalHistoryView } from "./ProposalHistoryView";
 import { getCurrentUserAction } from "@/app/api/me/actions";
 import { ROUTES } from "@/lib/routes";
 import { startCalendarAuthorizationAction } from "@/app/profile/calendar-actions";
-import { getWorkOrderByProposalAction, getWorkOrderDetailAction } from "@/app/work-orders/actions";
+import { getWorkOrderByProposalAction, getWorkOrderDetailAction, listMyWorkOrdersAction } from "@/app/work-orders/actions";
+import { listClaimsAction } from "@/app/claims/actions";
 import { t } from "@/infrastructure/i18n/translations";
 import userEvent from "@testing-library/user-event";
 
@@ -20,6 +21,10 @@ vi.mock("@/app/prestador/mensajes/actions", () => ({
 vi.mock("@/app/work-orders/actions", () => ({
   getWorkOrderByProposalAction: vi.fn().mockResolvedValue({ ok: true, workOrder: null }),
   getWorkOrderDetailAction: vi.fn().mockResolvedValue({ ok: false, status: 500 }),
+  listMyWorkOrdersAction: vi.fn().mockResolvedValue({ ok: true, workOrders: [] }),
+}));
+vi.mock("@/app/claims/actions", () => ({
+  listClaimsAction: vi.fn().mockResolvedValue({ ok: true, data: { items: [], page: 1, limit: 100, total: 0 } }),
 }));
 
 const mockProposals = [
@@ -54,6 +59,8 @@ describe("ProposalHistoryView", () => {
     vi.mocked(startCalendarAuthorizationAction).mockReset();
     vi.mocked(getWorkOrderByProposalAction).mockResolvedValue({ ok: true, workOrder: null });
     vi.mocked(getWorkOrderDetailAction).mockResolvedValue({ ok: false, status: 500 });
+    vi.mocked(listMyWorkOrdersAction).mockResolvedValue({ ok: true, workOrders: [] });
+    vi.mocked(listClaimsAction).mockResolvedValue({ ok: true, data: { items: [], page: 1, limit: 100, total: 0 } });
   });
 
   it.each([
@@ -73,9 +80,9 @@ describe("ProposalHistoryView", () => {
     }]} isProvider={isProvider} />);
     const user = userEvent.setup();
     await screen.findByText(t.profile.calendar.orderConnectionError);
-    await user.click(screen.getByRole("tab", { name: "Aceptadas" }));
+    await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     if (surface === "detail") {
-      await user.click(screen.getByTestId("proposal-card"));
+      await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
       await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     const target = surface === "detail"
@@ -110,9 +117,9 @@ describe("ProposalHistoryView", () => {
       ...mockProposals[1], counterpart: { ...mockProposals[1].counterpart, role: isProvider ? "consumer" : "provider" },
     }]} isProvider={isProvider} />);
     const user = userEvent.setup();
-    await user.click(screen.getByRole("tab", { name: "Aceptadas" }));
+    await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     if (surface === "detail") {
-      await user.click(screen.getByTestId("proposal-card"));
+      await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
       await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     const target = surface === "detail"
@@ -149,15 +156,15 @@ describe("ProposalHistoryView", () => {
     }]} isProvider={isProvider} />);
     const user = userEvent.setup();
     await screen.findByRole("button", { name: t.profile.calendar.reauthorizeAction });
-    await user.click(screen.getByRole("tab", { name: "Aceptadas" }));
+    await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     if (surface === "detail") {
-      await user.click(screen.getByTestId("proposal-card"));
+      await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
       await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     await user.click(screen.getByRole("button", { name: t.profile.calendar.reauthorizeAction }));
     expect(await screen.findByRole("alert")).toHaveTextContent(t.profile.calendar.authorizationError);
     if (surface === "list") {
-      await user.click(screen.getByTestId("proposal-card"));
+      await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
       await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
     }
     const modal = screen.getByTestId("work-order-detail-modal");
@@ -188,8 +195,8 @@ describe("ProposalHistoryView", () => {
     await user.dblClick(listAction);
     expect(listAction).toBeDisabled();
     expect(listAction).toHaveAccessibleName("Conectando con Google Calendar…");
-    await user.click(screen.getByRole("tab", { name: "Aceptadas" }));
-    await user.click(screen.getByTestId("proposal-card"));
+    await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
+    await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
     await user.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
 
     expect(within(screen.getByTestId("work-order-detail-modal"))
@@ -210,8 +217,8 @@ describe("ProposalHistoryView", () => {
 
     expect(await screen.findByRole("button", { name: "Reautorizar Google Calendar" })).toBeEnabled();
     expect(screen.getByRole("status")).toHaveTextContent("Google Calendar requiere autorización");
-    fireEvent.click(screen.getByRole("tab", { name: "Aceptadas" }));
-    fireEvent.click(screen.getByTestId("proposal-card"));
+    fireEvent.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
     fireEvent.click(screen.getByRole("button", { name: /ver detalle de la orden/i }));
 
     const detail = within(screen.getByTestId("work-order-detail-modal"));
@@ -247,62 +254,58 @@ describe("ProposalHistoryView", () => {
 
     expect(screen.getAllByTestId("proposal-card")).toHaveLength(2);
     expect(await screen.findByText("Google Calendar vinculado")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Aceptadas" }));
+    fireEvent.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     expect(screen.getByText("Ana Pérez")).toBeInTheDocument();
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
   });
 
   it("renders proposals while the account lookup remains pending", () => {
-    render(<ProposalHistoryView proposals={mockProposals} isProvider={true} />);
+    render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
 
     expect(screen.getByText("Juan Gómez")).toBeInTheDocument();
     expect(screen.queryByText("Google Calendar vinculado")).not.toBeInTheDocument();
   });
 
-  it("renders tabs and section title", () => {
+  it("renders the four job tabs and the subtitle", () => {
     render(<ProposalHistoryView proposals={[]} isProvider={true} />);
-    expect(screen.getByText("Propuestas de Servicio")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Pendientes" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Aceptadas" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Rechazadas" })).toBeInTheDocument();
+    expect(screen.getByText(t.serviceProposals.jobs.subtitle(true))).toBeInTheDocument();
+    for (const tab of ["Propuestas", "Agenda", "Por cerrar", "Historial"]) {
+      expect(screen.getByRole("tab", { name: new RegExp(`^${tab}`) })).toBeInTheDocument();
+    }
   });
 
-  it("renders empty state when no proposals match the tab", () => {
+  it("renders the empty state when there are no proposals at all", () => {
     render(<ProposalHistoryView proposals={[]} isProvider={true} />);
     expect(screen.getByText("No tenés propuestas de servicio")).toBeInTheDocument();
   });
 
-  it("renders proposals matching the default pending tab", () => {
+  it("keeps proposals waiting for an answer in Propuestas", () => {
     render(<ProposalHistoryView proposals={mockProposals} isProvider={true} />);
+    fireEvent.click(screen.getByRole("tab", { name: /^Propuestas/ }));
     expect(screen.getByText("Juan Gómez")).toBeInTheDocument();
     expect(screen.queryByText("Ana Pérez")).not.toBeInTheDocument();
   });
 
-  it("filters proposals when clicking tabs", () => {
+  it("moves an accepted job whose date passed to Por cerrar", () => {
     render(<ProposalHistoryView proposals={mockProposals} isProvider={true} />);
-    
-    const acceptedTab = screen.getByRole("tab", { name: "Aceptadas" });
-    fireEvent.click(acceptedTab);
-    
+    fireEvent.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     expect(screen.queryByText("Juan Gómez")).not.toBeInTheDocument();
     expect(screen.getByText("Ana Pérez")).toBeInTheDocument();
   });
 
-  it("opens proposal detail modal when clicking a proposal card", () => {
-    render(<ProposalHistoryView proposals={mockProposals} isProvider={true} />);
-    
-    const card = screen.getByTestId("proposal-card");
-    fireEvent.click(card);
+  it("opens the proposal detail when choosing a row", () => {
+    render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver detalles de propuesta de Juan Gómez" }));
 
-    expect(screen.getByTestId("service-proposal-detail-modal")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /ver conversación/i })).toBeInTheDocument();
+    const modal = screen.getByTestId("service-proposal-detail-modal");
+    expect(within(modal).getByRole("button", { name: /ver conversación/i })).toBeInTheDocument();
   });
 
   it("updates proposals list when realtime notification arrives", async () => {
     let capturedCallback: ResourceListener | undefined;
     vi.spyOn(NotificationContextModule, "useResourceUpdate").mockImplementation(
-      (_type, _id, cb: ResourceListener) => {
-        capturedCallback = cb;
+      (type, _id, cb: ResourceListener) => {
+        if (type === "service_proposal") capturedCallback = cb;
       }
     );
 
@@ -343,8 +346,8 @@ describe("ProposalHistoryView", () => {
   it("updates the open proposal detail when realtime refresh returns a newer proposal", async () => {
     let capturedCallback: ResourceListener | undefined;
     vi.spyOn(NotificationContextModule, "useResourceUpdate").mockImplementation(
-      (_type, _id, cb: ResourceListener) => {
-        capturedCallback = cb;
+      (type, _id, cb: ResourceListener) => {
+        if (type === "service_proposal") capturedCallback = cb;
       }
     );
     const updatedProposals = [
@@ -355,7 +358,7 @@ describe("ProposalHistoryView", () => {
 
     const user = userEvent.setup();
     render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
-    await user.click(screen.getByTestId("proposal-card"));
+    await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
 
     const modal = within(screen.getByTestId("service-proposal-detail-modal"));
     expect(modal.getByText("Reparación")).toBeInTheDocument();
@@ -378,8 +381,8 @@ describe("ProposalHistoryView", () => {
   it("keeps only the newest proposal refresh when responses arrive out of order", async () => {
     let capturedCallback: ResourceListener | undefined;
     vi.spyOn(NotificationContextModule, "useResourceUpdate").mockImplementation(
-      (_type, _id, cb: ResourceListener) => {
-        capturedCallback = cb;
+      (type, _id, cb: ResourceListener) => {
+        if (type === "service_proposal") capturedCallback = cb;
       }
     );
 
@@ -442,8 +445,8 @@ describe("ProposalHistoryView", () => {
   it("preserves visible proposals and offers retry when refresh fails", async () => {
     let capturedCallback: ResourceListener | undefined;
     vi.spyOn(NotificationContextModule, "useResourceUpdate").mockImplementation(
-      (_type, _id, cb: ResourceListener) => {
-        capturedCallback = cb;
+      (type, _id, cb: ResourceListener) => {
+        if (type === "service_proposal") capturedCallback = cb;
       }
     );
 
@@ -489,5 +492,135 @@ describe("ProposalHistoryView", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: t.notifications.refreshError.retry }));
     expect(await screen.findByText("Mario Rossi")).toBeInTheDocument();
     expect(screen.queryByTestId("proposal-refresh-error")).not.toBeInTheDocument();
+  });
+  describe("job tracking", () => {
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+    const job = (id: number, name: string, offsetDays: number, description = "Trabajo", status: "accepted" | "pending" | "rejected" = "accepted") => ({
+      ...mockProposals[1],
+      id,
+      conversationId: id,
+      status,
+      description,
+      scheduledOn: new Date(now + offsetDays * day).toISOString(),
+      createdOn: new Date(now - 30 * day + id * 1000).toISOString(),
+      counterpart: { id: id + 100, role: "consumer" as const, name, surname: "Test" },
+    });
+    const workOrder = (proposalId: number, status: "scheduled" | "awaiting_payment" | "paid", offsetDays: number) => ({
+      id: proposalId + 1000,
+      serviceProposalId: proposalId,
+      status,
+      amountCents: 2000000,
+      scheduledOn: new Date(now + offsetDays * day).toISOString(),
+      description: "Trabajo",
+      acceptedOn: new Date(now - 10 * day).toISOString(),
+    });
+    const jobs = [
+      job(10, "Próximo", 10, "Recarga de gas"),
+      job(11, "Atrasado", -1, "Cambio de enchufe"),
+      job(12, "Cobrar", -5),
+      job(13, "Pagado", -9),
+      job(14, "Esperando", 6, "Instalación de termotanque", "pending"),
+      job(15, "Rechazo", 4, "Pintura", "rejected"),
+    ];
+
+    beforeEach(() => {
+      vi.mocked(listMyWorkOrdersAction).mockResolvedValue({
+        ok: true,
+        workOrders: [
+          workOrder(10, "scheduled", 10),
+          workOrder(11, "scheduled", -1),
+          workOrder(12, "awaiting_payment", -5),
+          workOrder(13, "paid", -9),
+        ],
+      });
+    });
+
+    const openTab = (name: string) => fireEvent.click(screen.getByRole("tab", { name: new RegExp(`^${name}`) }));
+    const rowNames = () => screen.queryAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+    const sectionNames = (title: string) =>
+      within(screen.getByRole("region", { name: new RegExp(`^${title}`) }))
+        .getAllByRole("heading", { level: 3 })
+        .map((heading) => heading.textContent);
+
+    it("opens on Por cerrar and marks it when the provider has a job to report", async () => {
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+
+      expect(await screen.findByTestId("tab-pending-to_close")).toHaveTextContent("1");
+      expect(screen.getByRole("tab", { name: /^Por cerrar/ })).toHaveAttribute("aria-selected", "true");
+      expect(sectionNames("Para informar")).toEqual(["Atrasado Test"]);
+      expect(sectionNames("Esperando el pago del cliente")).toEqual(["Cobrar Test"]);
+    });
+
+    it("lays out each tab by what the job needs", async () => {
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+      await screen.findByTestId("tab-pending-to_close");
+
+      openTab("Agenda");
+      expect(sectionNames("Más adelante")).toEqual(["Próximo Test"]);
+      openTab("Propuestas");
+      expect(rowNames()).toEqual(["Esperando Test"]);
+      openTab("Historial");
+      expect(rowNames()).toEqual(["Rechazo Test", "Pagado Test"]);
+      expect(screen.getByText("Cobrado")).toBeInTheDocument();
+      expect(screen.getByText("Rechazada")).toBeInTheDocument();
+    });
+
+    it("shows how far each job went", async () => {
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+      await screen.findByTestId("tab-pending-to_close");
+
+      expect(screen.getAllByRole("img", { name: /^Paso 4 de 6: Trabajo/ })).toHaveLength(1);
+      expect(screen.getByRole("img", { name: /^Paso 5 de 6: Saldo/ })).toBeInTheDocument();
+    });
+
+    it("searches across every tab", async () => {
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+      await screen.findByTestId("tab-pending-to_close");
+      await userEvent.setup().type(screen.getByRole("searchbox", { name: "Buscar" }), "gas");
+
+      openTab("Agenda");
+      expect(rowNames()).toEqual(["Próximo Test"]);
+      openTab("Por cerrar");
+      expect(screen.getByText(t.serviceProposals.jobs.noResults("gas"))).toBeInTheDocument();
+    });
+
+    it("flags jobs with an open claim", async () => {
+      vi.mocked(listClaimsAction).mockImplementation(async (criteria) => ({
+        ok: true,
+        data: {
+          items:
+            criteria?.status === "open"
+              ? [{ id: 1, operationId: "op", reference: { kind: "work_order", id: 1012 }, status: "open", createdOn: "", reason: "damage", reviewStartedOn: null, closedOn: null }]
+              : [],
+          page: 1,
+          limit: 100,
+          total: 0,
+        },
+      }) as Awaited<ReturnType<typeof listClaimsAction>>);
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+
+      expect(await screen.findByTestId("job-open-claim")).toHaveTextContent(t.serviceProposals.jobs.openClaim);
+    });
+
+    it("lets the provider report a finished job from its row", async () => {
+      render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
+
+      const reportButtons = await screen.findAllByRole("button", { name: t.serviceProposals.jobs.actions.reportCompletion });
+      expect(reportButtons).toHaveLength(1);
+      fireEvent.click(reportButtons[0]);
+      expect(await screen.findByTestId("report-work-completion-modal")).toBeInTheDocument();
+    });
+
+    it("asks the consumer to pay the balance and the pending deposits", async () => {
+      const consumerJobs = jobs.map((entry) => ({ ...entry, counterpart: { ...entry.counterpart, role: "provider" as const } }));
+      render(<ProposalHistoryView proposals={consumerJobs} isProvider={false} />);
+
+      expect(await screen.findByRole("button", { name: t.serviceProposals.jobs.actions.payBalance })).toBeInTheDocument();
+      expect(screen.getByTestId("tab-pending-proposals")).toHaveTextContent("1");
+      openTab("Propuestas");
+      fireEvent.click(screen.getByRole("button", { name: t.serviceProposals.jobs.actions.payDeposit }));
+      expect(screen.getByTestId("service-proposal-detail-modal")).toBeInTheDocument();
+    });
   });
 });

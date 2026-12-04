@@ -26,10 +26,10 @@ export function DiagnosisImageAttachmentItem({
         onClick={() => onPreview(attachment)}
         disabled={disabled}
         className={cn(
-          "w-16 h-16 rounded-lg overflow-hidden border bg-slate-50 relative cursor-pointer block transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40",
+          "w-16 h-16 rounded-lg overflow-hidden border bg-muted/60 relative cursor-pointer block transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40",
           isFailed
-            ? "border-red-500 ring-1 ring-red-500"
-            : "border-slate-200 hover:ring-2 hover:ring-brand-primary/40"
+            ? "border-destructive ring-1 ring-destructive"
+            : "border-border hover:ring-2 hover:ring-brand-primary/40"
         )}
       >
         <Image
@@ -52,7 +52,7 @@ export function DiagnosisImageAttachmentItem({
             className="absolute inset-0 flex items-center justify-center bg-red-950/40"
             aria-label="Error al cargar imagen"
           >
-            <AlertCircle className="w-5 h-5 text-red-500" />
+            <AlertCircle className="w-5 h-5 text-destructive" />
           </div>
         )}
       </button>
@@ -60,7 +60,7 @@ export function DiagnosisImageAttachmentItem({
         type="button"
         onClick={() => onRemove(attachment.id)}
         disabled={disabled}
-        className="absolute -top-2 -right-2 bg-slate-800 text-white rounded-full p-1 hover:bg-slate-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 disabled:opacity-50"
+        className="absolute -top-2 -right-2 bg-brand-primary text-white rounded-full p-1 hover:bg-brand-primary/85 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 disabled:opacity-50"
         aria-label={`Eliminar ${attachment.file.name}`}
       >
         <X className="w-3 h-3" />

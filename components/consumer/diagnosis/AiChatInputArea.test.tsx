@@ -27,7 +27,7 @@ describe("AiChatInputArea", () => {
       />
     );
 
-    expect(screen.getByPlaceholderText(t.messaging.inputPlaceholder)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(t.aiDiagnosis.inputPlaceholder)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t.aiDiagnosis.attachImages })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: t.messaging.sendLabel })).toBeDisabled();
   });
@@ -64,7 +64,7 @@ describe("AiChatInputArea", () => {
       />
     );
 
-    const textarea = screen.getByPlaceholderText(t.messaging.inputPlaceholder);
+    const textarea = screen.getByPlaceholderText(t.aiDiagnosis.inputPlaceholder);
     fireEvent.change(textarea, { target: { value: "Mensaje de prueba" } });
 
     expect(handleChange).toHaveBeenCalledWith("Mensaje de prueba");
@@ -94,7 +94,7 @@ describe("AiChatInputArea", () => {
     fireEvent.click(sendButton);
     expect(handleSend).toHaveBeenCalledTimes(1);
 
-    const textarea = screen.getByPlaceholderText(t.messaging.inputPlaceholder);
+    const textarea = screen.getByPlaceholderText(t.aiDiagnosis.inputPlaceholder);
     fireEvent.keyDown(textarea, { key: "Enter", shiftKey: false });
     expect(handleSend).toHaveBeenCalledTimes(2);
   });
@@ -200,7 +200,7 @@ describe("AiChatInputArea", () => {
     const sendButton = screen.getByRole("button", { name: t.messaging.sendLabel });
     expect(sendButton).toBeDisabled();
     expect(screen.getByLabelText("Cargando imagen")).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByPlaceholderText(t.messaging.inputPlaceholder), {
+    fireEvent.keyDown(screen.getByPlaceholderText(t.aiDiagnosis.inputPlaceholder), {
       key: "Enter",
       shiftKey: false,
     });
@@ -237,7 +237,7 @@ describe("AiChatInputArea", () => {
     const sendButton = screen.getByRole("button", { name: t.messaging.sendLabel });
     expect(sendButton).toBeDisabled();
     expect(screen.getByLabelText("Error al cargar imagen")).toBeInTheDocument();
-    fireEvent.keyDown(screen.getByPlaceholderText(t.messaging.inputPlaceholder), {
+    fireEvent.keyDown(screen.getByPlaceholderText(t.aiDiagnosis.inputPlaceholder), {
       key: "Enter",
       shiftKey: false,
     });
@@ -258,7 +258,7 @@ describe("AiChatInputArea", () => {
       />
     );
 
-    fireEvent.keyDown(screen.getByPlaceholderText(t.messaging.inputPlaceholder), {
+    fireEvent.keyDown(screen.getByPlaceholderText(t.aiDiagnosis.inputPlaceholder), {
       key: "Enter",
       shiftKey: true,
     });

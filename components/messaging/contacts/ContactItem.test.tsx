@@ -25,7 +25,7 @@ describe("ContactItem", () => {
     expect(image).toHaveAttribute("src", "https://example.com/photo.jpg");
   });
 
-  it("displays the default user icon when profilePhotoUrl is missing", () => {
+  it("shows the contact initials when profilePhotoUrl is missing", () => {
     const { container } = render(
       <ContactItem
         id="conv-1"
@@ -41,8 +41,8 @@ describe("ContactItem", () => {
     );
 
     expect(screen.queryByTestId("chat-list-profile-photo")).not.toBeInTheDocument();
-    const svgElement = container.querySelector("svg.lucide-user");
-    expect(svgElement).toBeInTheDocument();
+    expect(container.querySelector("svg.lucide-user")).not.toBeInTheDocument();
+    expect(screen.getByText("JP")).toBeInTheDocument();
   });
 
   it("supports keyboard selection with a focused conversation button", async () => {

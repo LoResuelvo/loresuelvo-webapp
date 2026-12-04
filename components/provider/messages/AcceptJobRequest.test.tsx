@@ -24,7 +24,7 @@ describe("08-VMP: Continuar conversación - ChatHeader con botón aceptar", () =
       />
     );
 
-    expect(screen.queryByRole("button", { name: "Ver Solicitud" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ver solicitud" })).not.toBeInTheDocument();
   });
 
   it("muestra botón aceptar cuando la conversación está pendiente", () => {
@@ -44,7 +44,7 @@ describe("08-VMP: Continuar conversación - ChatHeader con botón aceptar", () =
       />
     );
 
-    const button = screen.getByRole("button", { name: "Ver Solicitud" });
+    const button = screen.getByRole("button", { name: "Ver solicitud" });
     expect(button).toBeInTheDocument();
   });
 
@@ -65,7 +65,7 @@ describe("08-VMP: Continuar conversación - ChatHeader con botón aceptar", () =
       />
     );
 
-    const button = screen.getByRole("button", { name: "Ver Solicitud" });
+    const button = screen.getByRole("button", { name: "Ver solicitud" });
     fireEvent.click(button);
 
     expect(onAccept).toHaveBeenCalledTimes(1);
@@ -107,7 +107,7 @@ describe("MessageBubble styling", () => {
     const bubble = screen.getByText("Mensaje de otro").closest("div");
     expect(bubble).toHaveClass("bg-white");
     expect(bubble).toHaveClass("text-brand-primary");
-    expect(bubble).toHaveClass("border-slate-200");
+    expect(bubble).toHaveClass("border-border");
   });
 });
 

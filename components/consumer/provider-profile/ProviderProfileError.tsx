@@ -23,15 +23,15 @@ export default function ProviderProfileError({ reset }: ProviderProfileErrorProp
           <div className="mx-auto w-full max-w-4xl">
             <section
               aria-labelledby="profile-error-title"
-              className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-sm sm:p-12"
+              className="rounded-2xl border border-destructive/25 bg-white p-8 text-center shadow-sm sm:p-12"
             >
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-badge-danger-bg text-destructive">
                 <AlertCircle className="h-7 w-7" aria-hidden="true" />
               </div>
               <h1 id="profile-error-title" className="text-title font-bold text-brand-primary">
                 {t.consumerSearch.profile.errorTitle}
               </h1>
-              <p className="mt-2 text-body text-slate-500">
+              <p className="mt-2 text-body text-muted-foreground">
                 {t.consumerSearch.profile.errorDescription}
               </p>
               {reset && (

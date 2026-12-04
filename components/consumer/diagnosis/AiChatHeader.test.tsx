@@ -7,7 +7,7 @@ describe("AiChatHeader", () => {
   it("renders assistant name and avatar", () => {
     render(<AiChatHeader />);
     expect(screen.getByText(t.aiDiagnosis.assistantName)).toBeInTheDocument();
-    expect(screen.getByText("IA")).toBeInTheDocument();
+    expect(screen.getByTestId("assistant-mark")).toBeInTheDocument();
   });
 
   it("renders back button and triggers onBack when provided", () => {

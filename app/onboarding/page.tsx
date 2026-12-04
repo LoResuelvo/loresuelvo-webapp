@@ -8,6 +8,7 @@ import type { IdentityVerificationStatus } from "@/domain/identity-verification/
 import type { ProviderCurrentUser } from "@/domain/user/types";
 import type { RegistrationStep } from "@/components/onboarding/useRegistrationForm";
 import { ROUTES } from "@/lib/routes";
+import BrandLogo from "@/components/shared/BrandLogo";
 
 interface OnboardingPageProps {
   searchParams?: Promise<{ stage?: string | string[] }>;
@@ -56,7 +57,8 @@ export default async function OnboardingPage({ searchParams }: OnboardingPagePro
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-brand-neutral p-4 font-sans text-brand-primary">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-brand-neutral p-4 font-sans text-brand-primary">
+      <BrandLogo size="lg" priority />
       <RegistrationForm
         session={session}
         categories={categories}

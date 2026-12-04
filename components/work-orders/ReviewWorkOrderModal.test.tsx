@@ -151,7 +151,7 @@ describe("ReviewWorkOrderModal", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("Hubo un problema al registrar la reseña. Por favor intenta nuevamente.")
+        screen.getByText("Hubo un problema al registrar la reseña. Probá de nuevo.")
       ).toBeInTheDocument();
     });
 

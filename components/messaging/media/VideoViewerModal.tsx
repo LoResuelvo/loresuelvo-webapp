@@ -26,8 +26,8 @@ function VideoPlaybackError({ onRetry, onClose }: VideoPlaybackErrorProps) {
       data-testid="video-playback-error"
       className="flex flex-col items-center justify-center p-6 text-center gap-3 text-white max-w-md"
     >
-      <AlertCircle className="w-12 h-12 text-red-500 shrink-0" aria-hidden="true" />
-      <p className="text-sm font-medium text-slate-200">
+      <AlertCircle className="w-12 h-12 text-destructive shrink-0" aria-hidden="true" />
+      <p className="text-sm font-medium text-white/85">
         {t.messaging.videoViewer.playbackError}
       </p>
       <div className="flex gap-3 mt-3">
@@ -46,7 +46,7 @@ function VideoPlaybackError({ onRetry, onClose }: VideoPlaybackErrorProps) {
           size="sm"
           onClick={onClose}
           data-testid="video-close-button"
-          className="text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+          className="text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"
         >
           {t.messaging.videoViewer.closeLabel}
         </Button>

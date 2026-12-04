@@ -13,8 +13,9 @@ describe("reputation-format", () => {
     expect(reputationRating(null)).toBe(t.providerReputation.unavailable);
   });
 
-  it("formats valid coverage percentage", () => {
-    expect(reputationCoverage(83.33)).toBe("83,33 %");
+  it("rounds coverage to a whole percentage", () => {
+    expect(reputationCoverage(83.33)).toBe("83 %");
+    expect(reputationCoverage(88.89)).toBe("89 %");
     expect(reputationCoverage(100)).toBe("100 %");
     expect(reputationCoverage(0)).toBe("0 %");
   });

@@ -7,7 +7,8 @@ export type WorkOrderBadgeVariant =
   | "destructive"
   | "outline"
   | "success"
-  | "warning";
+  | "warning"
+  | "info";
 
 function isScheduled(order: Pick<WorkOrderDetail, "status">): boolean {
   return order.status === "scheduled";
@@ -58,7 +59,7 @@ function getStatusBadge(status: WorkOrderStatus | string): {
 } {
   switch (status) {
     case "scheduled":
-      return { label: "Programada", variant: "default" };
+      return { label: "Programada", variant: "info" };
     case "awaiting_payment":
       return { label: "Pendiente de pago", variant: "warning" };
     case "paid":

@@ -119,8 +119,8 @@ Then("cada solicitud posee una acción {string}", async function (this: CustomWo
   assert.ok(requestsCount > 0, "No se visualiza ninguna solicitud de trabajo");
 
   const buttonNameMap: Record<string, string> = {
-    Responder: "Ver Solicitud",
-    Detalles: "Ver Solicitud",
+    Responder: "Ver solicitud",
+    Detalles: "Ver solicitud",
   };
 
   const actualButtonName = buttonNameMap[actionName] || actionName;
@@ -253,27 +253,27 @@ Given("que ingreso a la HomePage como prestador con métricas", async function (
 });
 
 Then("visualizo un panel de métricas", async function (this: CustomWorld) {
-  const panel = this.page.getByRole("region", { name: "Métricas del Prestador" });
+  const panel = this.page.getByRole("region", { name: "Métricas del prestador" });
   await panel.waitFor({ state: "visible" });
   assert.ok(await panel.isVisible(), "No se visualiza el panel de métricas");
 });
 
 Then("visualizo los ingresos del período", async function (this: CustomWorld) {
-  const panel = this.page.getByRole("region", { name: "Métricas del Prestador" });
+  const panel = this.page.getByRole("region", { name: "Métricas del prestador" });
   await panel.waitFor({ state: "visible" });
   const incomeMetric = panel.locator('[data-metric="income"]');
   assert.ok(await incomeMetric.isVisible(), "No se visualiza la métrica de ingresos");
 });
 
 Then("visualizo la cantidad de trabajos realizados", async function (this: CustomWorld) {
-  const panel = this.page.getByRole("region", { name: "Métricas del Prestador" });
+  const panel = this.page.getByRole("region", { name: "Métricas del prestador" });
   await panel.waitFor({ state: "visible" });
   const jobsMetric = panel.locator('[data-metric="jobs-completed"]');
   assert.ok(await jobsMetric.isVisible(), "No se visualiza la métrica de trabajos realizados");
 });
 
 Then("visualizo la calificación promedio del prestador", async function (this: CustomWorld) {
-  const panel = this.page.getByRole("region", { name: "Métricas del Prestador" });
+  const panel = this.page.getByRole("region", { name: "Métricas del prestador" });
   await panel.waitFor({ state: "visible" });
   const ratingMetric = panel.locator('[data-metric="rating"]');
   assert.ok(await ratingMetric.isVisible(), "No se visualiza la métrica de calificación");

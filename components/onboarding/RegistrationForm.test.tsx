@@ -56,10 +56,10 @@ describe("RegistrationForm", () => {
   });
 
   describe("step 1", () => {
-    it("renders 'Soy Cliente' and 'Soy Prestador' cards on step 1", () => {
+    it("renders 'Soy cliente' and 'Soy prestador' cards on step 1", () => {
       render(<RegistrationForm session={null} />);
-      expect(screen.getByText("Soy Cliente")).toBeInTheDocument();
-      expect(screen.getByText("Soy Prestador")).toBeInTheDocument();
+      expect(screen.getByText("Soy cliente")).toBeInTheDocument();
+      expect(screen.getByText("Soy prestador")).toBeInTheDocument();
     });
 
     it("keeps the 'Continuar' button disabled by default", () => {
@@ -70,7 +70,7 @@ describe("RegistrationForm", () => {
 
     it("enables the 'Continuar' button after a role is selected", () => {
       render(<RegistrationForm session={null} />);
-      const clientButton = screen.getByText("Soy Cliente").closest("button");
+      const clientButton = screen.getByText("Soy cliente").closest("button");
       fireEvent.click(clientButton!);
 
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
@@ -82,7 +82,7 @@ describe("RegistrationForm", () => {
     it("renders empty 'Nombre' and 'Apellido' inputs after advancing to step 2", () => {
       render(<RegistrationForm session={null} />);
 
-      const clientButton = screen.getByText("Soy Cliente").closest("button");
+      const clientButton = screen.getByText("Soy cliente").closest("button");
       fireEvent.click(clientButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -108,7 +108,7 @@ describe("RegistrationForm", () => {
       });
       render(<RegistrationForm session={null} />);
 
-      const clientButton = screen.getByText("Soy Cliente").closest("button");
+      const clientButton = screen.getByText("Soy cliente").closest("button");
       fireEvent.click(clientButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -127,7 +127,7 @@ describe("RegistrationForm", () => {
       fireEvent.change(floorInput, { target: { value: "4" } });
       fireEvent.change(unitInput, { target: { value: "B" } });
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -154,7 +154,7 @@ describe("RegistrationForm", () => {
       const mockCategories = [{ id: 4, name: "Plomería" }];
       render(<RegistrationForm session={null} categories={mockCategories} />);
 
-      const techButton = screen.getByText("Soy Prestador").closest("button");
+      const techButton = screen.getByText("Soy prestador").closest("button");
       fireEvent.click(techButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -177,7 +177,7 @@ describe("RegistrationForm", () => {
       const zoneCheckbox = await screen.findByRole("checkbox", { name: "Comuna 6" });
       fireEvent.click(zoneCheckbox);
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {
@@ -198,7 +198,7 @@ describe("RegistrationForm", () => {
       const mockCategories = [{ id: 4, name: "Plomería" }];
       render(<RegistrationForm session={null} categories={mockCategories} />);
 
-      const techButton = screen.getByText("Soy Prestador").closest("button");
+      const techButton = screen.getByText("Soy prestador").closest("button");
       fireEvent.click(techButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -216,7 +216,7 @@ describe("RegistrationForm", () => {
         return originalGet.call(this, key);
       });
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       expect(await screen.findByText("Debe seleccionar un rubro")).toBeInTheDocument();
@@ -228,7 +228,7 @@ describe("RegistrationForm", () => {
       const mockCategories = [{ id: 4, name: "Plomería" }];
       render(<RegistrationForm session={null} categories={mockCategories} />);
 
-      const techButton = screen.getByText("Soy Prestador").closest("button");
+      const techButton = screen.getByText("Soy prestador").closest("button");
       fireEvent.click(techButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -241,7 +241,7 @@ describe("RegistrationForm", () => {
       fireEvent.change(lastNameInput, { target: { value: "Colina" } });
       fireEvent.change(categorySelect, { target: { value: "4" } });
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       expect(await screen.findByText("La foto de perfil es obligatoria")).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe("RegistrationForm", () => {
       const mockCategories = [{ id: 4, name: "Plomería" }];
       render(<RegistrationForm session={null} categories={mockCategories} />);
 
-      const techButton = screen.getByText("Soy Prestador").closest("button");
+      const techButton = screen.getByText("Soy prestador").closest("button");
       fireEvent.click(techButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -273,7 +273,7 @@ describe("RegistrationForm", () => {
         return originalGet.call(this, key);
       });
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       expect(await screen.findByText("Formato de imagen no permitido. Los formatos permitidos son: PNG, JPG, JPEG y WEBP")).toBeInTheDocument();
@@ -285,7 +285,7 @@ describe("RegistrationForm", () => {
       const mockCategories = [{ id: 4, name: "Plomería" }];
       render(<RegistrationForm session={null} categories={mockCategories} />);
 
-      const techButton = screen.getByText("Soy Prestador").closest("button");
+      const techButton = screen.getByText("Soy prestador").closest("button");
       fireEvent.click(techButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -308,7 +308,7 @@ describe("RegistrationForm", () => {
         return originalGet.call(this, key);
       });
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       expect(await screen.findByText("La imagen no debe superar los 5MB")).toBeInTheDocument();
@@ -321,7 +321,7 @@ describe("RegistrationForm", () => {
       });
       render(<RegistrationForm session={null} />);
 
-      const clientButton = screen.getByText("Soy Cliente").closest("button");
+      const clientButton = screen.getByText("Soy cliente").closest("button");
       fireEvent.click(clientButton!);
       const continueButton = screen.getByRole("button", { name: /Continuar/i });
       fireEvent.click(continueButton);
@@ -343,7 +343,7 @@ describe("RegistrationForm", () => {
         return originalGet.call(this, key);
       });
 
-      const submitButton = screen.getByRole("button", { name: /Finalizar Registro/i });
+      const submitButton = screen.getByRole("button", { name: /Listo, empezar/i });
       fireEvent.click(submitButton);
 
       await waitFor(() => {

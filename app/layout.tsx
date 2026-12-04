@@ -1,4 +1,4 @@
-import { Manrope } from "next/font/google";
+import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Auth0Provider } from "@auth0/nextjs-auth0/client";
@@ -11,16 +11,24 @@ import { TimeProviderWidget } from "@/components/dev/TimeProviderWidget";
 import { getCurrentUserAction } from "@/app/api/me/actions";
 import { getApiUrl } from "@/infrastructure/config/server-env";
 import { showsDevelopmentTools } from "@/infrastructure/config/runtime-env";
+import { t } from "@/infrastructure/i18n/translations";
 import "./globals.css";
 
 const manrope = Manrope({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-body",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
-  title: "LoResuelvo",
-  description: "Una aplicacion para contactar prestadores de servicios",
+  title: t.header.brandName,
+  description: t.header.metaDescription,
 };
 
 export default async function RootLayout({
@@ -49,8 +57,8 @@ export default async function RootLayout({
   const isDevOrTest = showsDevelopmentTools();
 
   return (
-    <html lang="es-AR">
-      <body className={manrope.className}>
+    <html lang="es-AR" className={`${manrope.variable} ${bricolage.variable}`}>
+      <body className="font-sans antialiased">
         <Auth0Provider>
           <ClockProvider>
             <WebSocketProvider wsUrl={wsUrl} role={role} enabled={!!role}>

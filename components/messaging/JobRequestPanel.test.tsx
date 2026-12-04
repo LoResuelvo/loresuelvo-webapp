@@ -104,7 +104,7 @@ describe("JobRequestPanel", () => {
       />
     );
 
-    expect(screen.getByRole("heading", { name: "Detalle de Solicitud" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Detalle de solicitud" })).toBeInTheDocument();
   });
 
   it("displays attached images when present", () => {
@@ -140,6 +140,22 @@ describe("JobRequestPanel", () => {
     );
 
     expect(screen.queryByText("Imágenes adjuntas")).not.toBeInTheDocument();
+  });
+
+  it("shows assistant headings as small subtitles", () => {
+    render(
+      <JobRequestPanel
+        jobRequest={{
+          ...defaultJobRequest,
+          description: "Situación observada: pierde agua. Posibles causas: cuerito gastado.",
+        }}
+        onClose={() => {}}
+      />
+    );
+
+    expect(screen.getByRole("heading", { name: "Situación observada" })).toBeInTheDocument();
+    expect(screen.getByText("pierde agua.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Posibles causas" })).toBeInTheDocument();
   });
 
   it("limits the description to a scrollable area with a max height", () => {

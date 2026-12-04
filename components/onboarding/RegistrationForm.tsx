@@ -55,7 +55,7 @@ export default function RegistrationForm({
   return (
     <div
       className={cn(
-        "w-full rounded-2xl border border-border bg-white p-8 shadow-sm transition-all duration-300",
+        "w-full rounded-lg border border-brand-line bg-white p-6 sm:p-8 transition-all duration-300",
         isProviderProfile ? "max-w-4xl" : (className || "max-w-[440px]")
       )}
     >

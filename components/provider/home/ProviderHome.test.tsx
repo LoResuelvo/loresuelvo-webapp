@@ -37,14 +37,14 @@ describe("ProviderHome", () => {
   it("shows empty state message when there are no work requests", () => {
     render(<ProviderHome session={mockSession} workRequests={[]} scheduledJobs={[]} />);
 
-    const section = screen.getByRole("region", { name: "Solicitudes de Trabajo" });
+    const section = screen.getByRole("region", { name: "Solicitudes de trabajo" });
     expect(within(section).getByText("Todavía no tienes ninguna solicitud de trabajo :(")).toBeInTheDocument();
   });
 
   it("shows empty state message when there are no scheduled jobs", () => {
     render(<ProviderHome session={mockSession} workRequests={[]} scheduledJobs={[]} />);
 
-    const section = screen.getByRole("region", { name: "Trabajos Agendados" });
-    expect(within(section).getByText("No tienes trabajos agendados")).toBeInTheDocument();
+    const section = screen.getByRole("region", { name: "Trabajos agendados" });
+    expect(within(section).getByText("Todavía no tenés trabajos agendados.")).toBeInTheDocument();
   });
 });

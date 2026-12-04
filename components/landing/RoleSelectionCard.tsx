@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { t } from "@/infrastructure/i18n/translations";
 
 interface RoleColumnProps {
   type: "cliente" | "prestador";
@@ -20,15 +21,13 @@ export function RoleColumn({
   return (
     <div className="flex-1 flex flex-col items-start p-6 md:p-8 text-left group">
       <div
-        className={`inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-body-lg font-bold ${
-          isCliente
-            ? "bg-brand-primary/5 text-brand-primary"
-            : "bg-brand-secondary/10 text-brand-secondary"
+        className={`font-heading text-subtitle font-bold ${
+          isCliente ? "text-brand-primary" : "text-brand-secondary"
         }`}
       >
-        Soy {isCliente ? "Cliente" : "Prestador"}
+        {isCliente ? t.home.roleSelection.clienteTitle : t.home.roleSelection.tecnicoTitle}
       </div>
-      <p className="text-body-lg text-gray-500 leading-relaxed mt-4 mb-5 md:mt-6 md:mb-8 min-h-[3.5rem]">
+      <p className="text-body-lg text-muted-foreground leading-relaxed mt-3 mb-5 md:mb-6 min-h-[3.5rem]">
         {description}
       </p>
       <Link
@@ -70,7 +69,7 @@ export default function RoleSelectionCard({
     <Card
       variant="interactive"
       size="none"
-      className="w-full max-w-4xl rounded-[2.25rem] border border-gray-100 p-2 sm:p-4 md:p-8 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-gray-100 gap-2 md:gap-0 mt-2 relative z-10 transition-transform duration-300 shadow-[0_12px_40px_-12px_rgba(26,43,72,0.06)] hover:shadow-[0_20px_50px_-15px_rgba(26,43,72,0.09)]"
+      className="w-full max-w-4xl rounded-lg border border-brand-line p-2 sm:p-4 md:p-6 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-brand-line gap-2 md:gap-0 mt-2 relative z-10 cursor-default hover:bg-white hover:border-brand-line"
     >
       <RoleColumn
         type="cliente"

@@ -1,5 +1,4 @@
 import { Fragment, RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { format } from "date-fns";
 import MessageBubble from "./MessageBubble";
 import { ProposalTimelineCard } from "@/components/messaging/proposals/ProposalTimelineCard";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import { buildChatTimeline } from "@/lib/messaging/timeline-utils";
 import InfoBanner from "@/components/messaging/InfoBanner";
 import { useSmartScroll } from "@/hooks/useSmartScroll";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/date/date-utils";
 import { getChatDaySeparatorInfo, type ChatDaySeparatorInfo } from "@/lib/messaging/chat-day-separator-utils";
 import { useClock } from "@/infrastructure/clock/ClockContext";
 import type { Message, ServiceProposalSummary } from "@/domain/messaging/types";
@@ -21,7 +21,7 @@ function getChatDayLabel(day: ChatDaySeparatorInfo): string {
   if (day.kind === "weekday") {
     return t.messaging.chatDaySeparator.weekdays[day.weekdayIndex] ?? "";
   }
-  return format(day.date, "dd/MM/yyyy");
+  return formatDate(day.date);
 }
 
 export interface MessagesListPendingBanner {
@@ -184,7 +184,7 @@ export default function MessagesList({
             {showDaySeparator && day && (
               <div
                 data-testid="chat-day-separator"
-                className="self-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-500"
+                className="self-center rounded-full border border-border bg-muted/60 px-3 py-1 text-xs font-medium text-muted-foreground"
               >
                 {getChatDayLabel(day)}
               </div>

@@ -16,9 +16,9 @@ describe("Header", () => {
             expect(screen.getByRole("heading", { name: "LoResuelvo", level: 1 })).toBeInTheDocument();
         });
 
-        it("renders the 'Iniciar Sesión' link", () => {
+        it("renders the 'Iniciar sesión' link", () => {
             render(<Header />);
-            expect(screen.getByRole("link", { name: "Iniciar Sesión" })).toBeInTheDocument();
+            expect(screen.getByRole("link", { name: "Iniciar sesión" })).toBeInTheDocument();
         });
 
         it("renders the 'Registrarse' link", () => {
@@ -38,9 +38,9 @@ describe("Header", () => {
             expect(screen.getByRole("link", { name: "Cerrar sesión" })).toBeInTheDocument();
         });
 
-        it("does not render 'Iniciar Sesión' link", () => {
+        it("does not render 'Iniciar sesión' link", () => {
             render(<Header user={mockUser} />);
-            expect(screen.queryByRole("link", { name: "Iniciar Sesión" })).not.toBeInTheDocument();
+            expect(screen.queryByRole("link", { name: "Iniciar sesión" })).not.toBeInTheDocument();
         });
 
         it("does not render 'Registrarse' link", () => {

@@ -13,7 +13,7 @@ export default function WorkOrderCalendarReauthorization({ onReauthorize, isAuth
     <div className="space-y-3">
       <InfoBanner tone="warning">{t.profile.calendar.authorizationRequired}</InfoBanner>
       {error && (
-        <div role="alert" aria-live="assertive" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-body text-rose-700">
+        <div role="alert" aria-live="assertive" className="rounded-xl border border-destructive/25 bg-badge-danger-bg p-4 text-body text-badge-danger-fg">
           {error}
         </div>
       )}

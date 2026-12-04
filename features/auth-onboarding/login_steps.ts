@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { Given, Then, When } from "@cucumber/cucumber";
 import { CustomWorld, APP_URL, visibleTimeout, attachedTimeout, waitTimeout, attachedState } from "../support/world";
 import { aCurrentUser, aConfirmedFile, aCategory } from "../support/factories";
@@ -112,6 +113,12 @@ Then("veo mi foto de perfil cargada en el encabezado", async function (this: Cus
 });
 
 Then("el sistema cargó la información de mi rubro", async function (this: CustomWorld) {
+  // The provider's category is shown in the account menu, under their name.
+  const accountMenu = this.page.getByRole("button", { name: t.header.accountMenu });
+  await accountMenu.first().waitFor(visibleTimeout);
+  if ((await accountMenu.first().getAttribute("aria-expanded")) !== "true") {
+    await accountMenu.first().click();
+  }
   const categoryEl = this.page
     .locator("aside, header")
     .getByText("Plomería")

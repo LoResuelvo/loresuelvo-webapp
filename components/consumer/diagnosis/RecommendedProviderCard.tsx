@@ -4,6 +4,8 @@ import { t } from "@/infrastructure/i18n/translations";
 import { Card } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ROUTES } from "@/lib/routes";
 
 export type ContactProviderStatus = "idle" | "contacting" | "contacted" | "duplicate" | "error";
 
@@ -52,10 +54,10 @@ export function RecommendedProviderCard({
   return (
     <Card
       variant="interactive"
-      className="flex flex-row items-center justify-between p-4"
+      className="relative flex flex-row items-center justify-between gap-4 p-4 focus-within:ring-2 focus-within:ring-brand-primary/40"
       data-testid="recommended-provider"
     >
-      <div className="flex flex-row items-center">
+      <div className="flex min-w-0 flex-row items-center">
         <Avatar
           size="md"
           src={provider.profilePhotoUrl}
@@ -64,51 +66,47 @@ export function RecommendedProviderCard({
           imgTestId={`avatar-img-${provider.id}`}
           fallbackTestId={`avatar-fallback-${provider.id}`}
         />
-        <div className="flex flex-col ml-4">
-          <span className="font-semibold text-base">
+        <div className="ml-4 flex min-w-0 flex-col">
+          <Link
+            href={ROUTES.consumer.providerProfile(provider.id)}
+            aria-label={t.aiDiagnosis.viewProviderProfile(`${provider.name} ${provider.surname}`)}
+            className="truncate text-base font-semibold text-brand-primary after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
             {provider.name} {provider.surname}
-          </span>
-          <span className="text-sm text-slate-500">{provider.categoryName}</span>
+          </Link>
+          <span className="text-sm text-muted-foreground">{provider.categoryName}</span>
         </div>
       </div>
 
       {showButton && (
-        <div className="flex flex-col items-end gap-1 ml-4 min-w-[120px]">
+        <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
           {currentStatus === "idle" && (
-            <Button
-              variant="brand"
-              size="action"
-              onClick={handleContact}
-            >
+            <Button variant="outline" size="lg" onClick={handleContact} className="border-brand-primary/30 px-4 text-brand-primary">
               {t.aiDiagnosis.contactProvider}
             </Button>
           )}
           {currentStatus === "contacting" && (
-            <Button variant="brand" size="action" disabled>
+            <Button variant="outline" size="lg" disabled className="px-4">
               {t.aiDiagnosis.jobRequestSending}
             </Button>
           )}
           {currentStatus === "contacted" && (
-            <span className="text-xs font-semibold text-green-600 bg-green-50 border border-green-200 px-3 py-1.5 rounded-full">
+            <span className="text-xs font-semibold text-brand-secondary bg-badge-success-bg border border-brand-secondary/25 px-3 py-1.5 rounded-md">
               {t.aiDiagnosis.jobRequestSent}
             </span>
           )}
           {currentStatus === "error" && (
             <div className="flex flex-col items-end gap-1.5">
-              <span className="text-caption text-red-500 text-right leading-tight max-w-[150px]">
+              <span className="text-caption text-destructive text-right leading-tight max-w-[150px]">
                 {t.aiDiagnosis.jobRequestError}
               </span>
-              <Button
-                variant="brand"
-                size="action"
-                onClick={handleContact}
-              >
+              <Button variant="outline" size="lg" onClick={handleContact} className="border-brand-primary/30 px-4 text-brand-primary">
                 {t.aiDiagnosis.retry}
               </Button>
             </div>
           )}
           {currentStatus === "duplicate" && (
-            <span className="text-caption text-amber-600 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-right leading-tight max-w-[180px]">
+            <span className="text-caption text-brand-accent-fg bg-brand-accent-soft border border-brand-accent/40 px-3 py-1.5 rounded-md text-right leading-tight max-w-[180px]">
               {t.aiDiagnosis.jobRequestDuplicate}
             </span>
           )}

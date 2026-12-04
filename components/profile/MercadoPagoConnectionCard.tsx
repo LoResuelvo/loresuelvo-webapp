@@ -52,12 +52,7 @@ export default function MercadoPagoConnectionCard({
     >
       <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
-          <span
-            className="shrink-0 rounded-xl bg-brand-secondary/10 p-2 text-brand-secondary"
-            aria-hidden="true"
-          >
-            <Wallet className="h-5 w-5" />
-          </span>
+          <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-brand-secondary" strokeWidth={1.75} aria-hidden="true" />
           <div className="min-w-0">
             <h3 id="mercado-pago-card-title" className="font-heading text-lg font-semibold">
               {copy.title}
@@ -67,21 +62,21 @@ export default function MercadoPagoConnectionCard({
         </div>
         <Badge
           data-state={status}
-          className="shrink-0 self-start px-3 py-1 ring-1 ring-inset ring-slate-200/70 data-[state=pending]:bg-slate-100 data-[state=pending]:text-slate-600"
-          variant={status === "connected" ? "success" : status ? "outline" : "warning"}
+          className="shrink-0 self-start pt-1"
+          variant={status === "connected" ? "success" : status ? "neutral" : "pending"}
         >
           {statusLabel}
         </Badge>
       </CardHeader>
-      <CardContent className="space-y-4 sm:pl-18">
+      <CardContent className="space-y-4 sm:pl-14">
         <MercadoPagoConnectionFeedback result={callbackResult} status={status} />
         {!connection && (
-          <div role="alert" aria-live="polite" className="mb-4 text-body text-rose-700">
+          <div role="alert" aria-live="polite" className="mb-4 text-body text-badge-danger-fg">
             {copy.connectionError}
           </div>
         )}
         {authorization.error && (
-          <div role="alert" aria-live="assertive" className="mb-4 text-body text-rose-700">
+          <div role="alert" aria-live="assertive" className="mb-4 text-body text-badge-danger-fg">
             {authorization.error}
           </div>
         )}

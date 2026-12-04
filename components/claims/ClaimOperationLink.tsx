@@ -10,7 +10,7 @@ export function ClaimOperationLink({ reference, isConsumer }: {
   const route = isConsumer ? ROUTES.consumer.claims : ROUTES.provider.claims;
   const query = new URLSearchParams({ operation: `${reference.kind}:${reference.id}` });
   return (
-    <Link href={`${route}?${query}`} className="inline-flex rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-brand-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
+    <Link href={`${route}?${query}`} className="inline-flex rounded-sm text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
       {t.claims.startClaim}
     </Link>
   );

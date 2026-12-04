@@ -1,16 +1,20 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "node:assert/strict";
-import type { Locator } from "playwright";
+import type { Locator, Page } from "playwright";
 
 async function assertText(locator: Locator, text: string) {
   await locator.waitFor({ state: "visible" });
   assert.ok((await locator.innerText()).includes(text));
+}
+async function assertTooltip(page: Page, text: string) {
+  assert.equal(await page.locator('[role="tooltip"]').filter({ hasText: text }).count(), 1);
 }
 import { CustomWorld } from "../support/world";
 import { ROUTES } from "../../lib/routes";
 import { anActivityResponse, anEmptyActivityResponse, aWeeklyActivityResponse, aComparedActivityResponse } from "../support/activity-factory";
 import { mkdir } from "node:fs/promises";
 import { createE2EStubCookies } from "../../infrastructure/api/e2e-stubs-utils";
+import { t } from "../../infrastructure/i18n/translations";
 
 Given("el período consultado no tiene eventos", async function (this: CustomWorld) {
   await this.stubGet("/providers/me/statistics/activity", anEmptyActivityResponse());
@@ -68,7 +72,7 @@ When("abro mi actividad para ese período", async function (this: CustomWorld) {
 Then("veo resultados en cero y promedio no disponible", async function (this: CustomWorld) {
   const results = this.page.getByRole("region", { name: "Resultados del período" });
   await results.waitFor({ state: "visible" });
-  assert.deepEqual(await results.locator("dd").allTextContents(), ["0", "0", "0", "0", "0", "0", "$ 0,00", "No disponible"]);
+  assert.deepEqual(await results.locator("dd").allTextContents(), ["0", "0", "$ 0", "0", "0", "0", "0", "No disponible"]);
 });
 
 Then("veo los pendientes actuales informados por la API", async function (this: CustomWorld) {
@@ -76,7 +80,8 @@ Then("veo los pendientes actuales informados por la API", async function (this: 
 });
 
 Then("la pantalla explica que los pendientes no están filtrados por el período", async function (this: CustomWorld) {
-  await assertText(this.page.getByRole("region", { name: "Pendientes actuales" }), "No están filtrados por el período.");
+  await this.page.getByRole("region", { name: "Pendientes actuales" }).waitFor({ state: "visible" });
+  await assertTooltip(this.page, "No están filtrados por el período.");
 });
 
 Given("tengo contrataciones, finalizaciones informadas y pagos completos en los últimos 30 días", async function (this: CustomWorld) {
@@ -92,21 +97,21 @@ Then("veo el período efectivo y los resultados informados por la API", async fu
   const results = this.page.getByRole("region", { name: "Resultados del período" });
   await assertText(results.locator("dd").nth(0), "4");
   await assertText(results.locator("dd").nth(1), "3");
-  await assertText(results.locator("dd").nth(2), "2");
+  await assertText(results.locator("dd").nth(4), "2");
 });
 
 Then("veo clientes atendidos desglosados en nuevos y recurrentes", async function (this: CustomWorld) {
   const results = this.page.getByRole("region", { name: "Resultados del período" });
   await assertText(results.locator("dd").nth(3), "3");
-  await assertText(results.locator("dd").nth(4), "2");
-  await assertText(results.locator("dd").nth(5), "1");
+  await assertText(results.locator("dd").nth(5), "2");
+  await assertText(results.locator("dd").nth(6), "1");
 });
 
 Then("veo valor pactado e importe promedio de los trabajos finalizados en pesos argentinos", async function (this: CustomWorld) {
   const results = this.page.getByRole("region", { name: "Resultados del período" });
-  await assertText(results.locator("dd").nth(6), "120.000,00");
-  await assertText(results.locator("dd").nth(7), "40.000,00");
-  await this.page.getByText("Valor contractual en pesos argentinos. No representa dinero cobrado.").waitFor({ state: "visible" });
+  await assertText(results.locator("dd").nth(2), "120.000");
+  await assertText(results.locator("dd").nth(7), "40.000");
+  await assertTooltip(this.page, t.providerActivity.valueHelp);
 });
 
 Then("veo la evolución cronológica con intervalos sin eventos en cero", async function (this: CustomWorld) {
@@ -169,7 +174,7 @@ Then("puedo reconocer los límites efectivos de los intervalos", async function 
 Then("los pendientes actuales permanecen separados de esos resultados", async function (this: CustomWorld) {
   const pending = this.page.getByRole("region", { name: "Pendientes actuales" });
   assert.deepEqual(await pending.locator("dd").allTextContents(), ["7", "8", "9"]);
-  await assertText(pending, "No están filtrados por el período.");
+  await assertTooltip(this.page, "No están filtrados por el período.");
 });
 
 Given("estoy viendo mi actividad en un período válido", async function (this: CustomWorld) {

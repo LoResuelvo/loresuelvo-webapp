@@ -115,8 +115,8 @@ function CoverageZoneList({
             className={cn(
               "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium cursor-pointer transition-colors border",
               isSelected
-                ? "border-brand-primary bg-brand-primary/10 text-brand-primary"
-                : "border-transparent bg-white hover:bg-brand-neutral/30 text-brand-primary"
+                ? "border-brand-secondary bg-badge-success-bg text-brand-primary"
+                : "border-transparent bg-white hover:bg-brand-neutral/40 text-brand-primary"
             )}
           >
             <input
@@ -126,7 +126,7 @@ function CoverageZoneList({
               value={zone.id}
               checked={isSelected}
               onChange={() => onToggleZone?.(zone.id)}
-              className="h-4 w-4 rounded border-gray-300 text-brand-primary focus:ring-brand-primary shrink-0 mt-0.5"
+              className="h-4 w-4 rounded border-border accent-brand-secondary focus:ring-brand-secondary shrink-0 mt-0.5"
             />
             <div className="flex-1 min-w-0">
               <span className="block font-medium">{zone.name}</span>

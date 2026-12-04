@@ -149,7 +149,7 @@ export default function ProviderMessagesClient({ session, contacts = [], myUserI
                       role="alert"
                       aria-live="assertive"
                       data-testid="related-data-refresh-error"
-                      className="flex items-center justify-between gap-3 p-3 bg-amber-50 border-b border-amber-200 text-amber-800 text-caption"
+                      className="flex items-center justify-between gap-3 p-3 bg-brand-accent-soft border-b border-brand-accent/40 text-brand-accent-fg text-caption"
                     >
                       <span>{t.notifications.refreshError.message}</span>
                       <Button size="sm" variant="brand" onClick={retryRelatedData}>

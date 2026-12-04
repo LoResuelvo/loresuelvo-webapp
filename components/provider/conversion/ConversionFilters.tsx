@@ -11,6 +11,7 @@ import {
 import { t } from "@/infrastructure/i18n/translations";
 import { Button } from "@/components/ui/button";
 import { StatisticsDateFields } from "../statistics/StatisticsDateFields";
+import { StatisticsInfoTip } from "../statistics/StatisticsInfoTip";
 import { statisticsDay } from "../statistics/statistics-format";
 
 interface ConversionFiltersProps {
@@ -48,12 +49,15 @@ function FilterInputs({
 }) {
   const labels = t.providerConversion;
   return (
-    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 items-end">
+    <>
       <StatisticsDateFields from={from} through={through} onFromChange={onFromChange} onThroughChange={onThroughChange} helpId="conversion-filter-help" />
-      <Button type="submit" variant="brand">
-        {labels.applyFilters}
-      </Button>
-    </div>
+      <div className="flex h-8 items-center gap-1">
+        <Button type="submit" variant="brand" aria-label={labels.applyFilters} className="px-4">
+          {labels.apply}
+        </Button>
+        <StatisticsInfoTip id="conversion-filter-help" text={labels.filterHelp} align="end" />
+      </div>
+    </>
   );
 }
 
@@ -89,9 +93,9 @@ export function ConversionFilters({
       onSubmit={handleSubmit}
       aria-busy={!ready || pending}
       aria-label={title}
-      className="rounded-xl border border-slate-200 bg-white p-3 space-y-2"
+      className="space-y-2"
     >
-      <fieldset disabled={!ready || pending} className="space-y-2">
+      <fieldset disabled={!ready || pending} className="flex flex-wrap items-end gap-x-3 gap-y-2">
         <legend className="sr-only">{title}</legend>
         <FilterInputs
           from={from}
@@ -100,11 +104,8 @@ export function ConversionFilters({
           onThroughChange={setThrough}
         />
       </fieldset>
-      <p id="conversion-filter-help" className="text-xs text-slate-600">
-        {labels.filterHelp}
-      </p>
       {error && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" className="text-sm text-badge-danger-fg">
           {error}
         </p>
       )}

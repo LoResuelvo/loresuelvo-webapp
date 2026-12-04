@@ -1,14 +1,14 @@
 "use client";
 
 import { Category } from "@/domain/shared/types";
-import { Bath, Flame, Zap, Snowflake, PaintRoller, Hammer, HelpCircle } from "lucide-react";
+import { Bath, Flame, Zap, Snowflake, PaintRoller, Hammer, HelpCircle, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
 import { t } from "@/infrastructure/i18n/translations";
 
 import { cn } from "@/lib/utils";
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   "Plomería": Bath,
   "Gas": Flame,
   "Electricidad": Zap,
@@ -31,15 +31,15 @@ export default function CategoryGrid({ categories, className }: CategoryGridProp
           <h2 id="explore-categories-title" className="text-title font-bold tracking-tight text-brand-primary mb-1">
             {t.consumerHome.exploreCategories}
           </h2>
-          <p className="text-body text-slate-500 font-medium">
+          <p className="text-body text-muted-foreground font-medium">
             {t.consumerHome.exploreCategoriesSubtitle}
           </p>
         </div>
       </div>
 
       {categories.length === 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <p className="text-body text-slate-600">{t.consumerShell.categoriesEmpty}</p>
+        <div className="rounded-md border border-border bg-white p-6">
+          <p className="text-body text-muted-foreground">{t.consumerShell.categoriesEmpty}</p>
           <Link href={ROUTES.consumer.aiMessages} className="mt-4 inline-flex min-h-11 items-center font-semibold text-brand-secondary underline underline-offset-4">
             {t.consumerShell.startDiagnosis}
           </Link>
@@ -52,12 +52,10 @@ export default function CategoryGrid({ categories, className }: CategoryGridProp
             <Link 
               href={`${ROUTES.consumer.buscar}?category_id=${category.id}`} 
               key={category.id}
-              className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary rounded-2xl"
+              className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary rounded-md"
             >
-              <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs hover:shadow-md hover:border-brand-secondary/40 transition-all cursor-pointer flex flex-col h-[130px] md:h-[135px] justify-between">
-                <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-brand-primary group-hover:bg-brand-secondary/15 group-hover:text-brand-secondary transition-colors">
-                  <Icon className="w-5 h-5" />
-                </div>
+              <div className="bg-white rounded-md p-4 sm:p-5 border border-border hover:border-brand-secondary/50 hover:bg-brand-neutral/40 transition-colors cursor-pointer flex flex-col h-[130px] md:h-[135px] justify-between">
+                <Icon className="w-6 h-6 text-brand-primary group-hover:text-brand-secondary transition-colors" aria-hidden="true" />
                 <span className="break-words text-base sm:text-subtitle font-bold text-brand-primary group-hover:text-brand-secondary transition-colors">
                   {category.name}
                 </span>

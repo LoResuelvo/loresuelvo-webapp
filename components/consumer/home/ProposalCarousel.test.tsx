@@ -30,7 +30,7 @@ const mockProposals: ServiceProposalSummary[] = [
 ];
 
 const mockConfig: CarouselConfig = {
-  title: "Propuestas Pendientes",
+  title: "Propuestas pendientes",
   titleId: "pending-title",
   icon: Clock,
   emptyMessage: "No tenés propuestas pendientes",
@@ -48,7 +48,7 @@ describe("ProposalCarousel", () => {
       />
     );
 
-    expect(screen.getByText("Propuestas Pendientes")).toBeInTheDocument();
+    expect(screen.getByText("Propuestas pendientes")).toBeInTheDocument();
     expect(screen.getByText("No tenés propuestas pendientes")).toBeInTheDocument();
     expect(screen.queryByLabelText("Propuesta anterior")).not.toBeInTheDocument();
   });

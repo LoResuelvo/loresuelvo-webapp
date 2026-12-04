@@ -45,12 +45,21 @@ export function useConversationFeed<TContact extends BaseConversationContact>({
   const [localMessages, setLocalMessages] = useState<Message[]>([]);
   const [loadedMessages, setLoadedMessages] = useState<Message[]>([]);
   const [localContacts, setLocalContacts] = useState<TContact[]>(contacts);
+  const [feedCounterpartId, setFeedCounterpartId] = useState(selectedCounterpartId);
   const conversationWasJustCreatedRef = useRef(false);
   const effectiveConversationIdRef = useRef(effectiveConversationId);
   const counterpartIdRef = useRef<string | null>(null);
   const onConversationLoadedRef = useRef(onConversationLoaded);
   const onNewIncomingMessageRef = useRef(onNewIncomingMessage);
   const { subscribe, resetUnread } = useWebSocket();
+
+  // Switching chats starts an empty feed so no message from the previous conversation leaks in.
+  if (feedCounterpartId !== selectedCounterpartId) {
+    setFeedCounterpartId(selectedCounterpartId);
+    setLoadedMessages([]);
+    setLocalMessages([]);
+    counterpartIdRef.current = null;
+  }
 
   effectiveConversationIdRef.current = effectiveConversationId;
   onConversationLoadedRef.current = onConversationLoaded;
@@ -99,6 +108,9 @@ export function useConversationFeed<TContact extends BaseConversationContact>({
 
     getConversationDetail(effectiveConversationId)
       .then((data) => {
+        // The user may have opened another chat while this one was loading.
+        if (effectiveConversationIdRef.current !== effectiveConversationId) return;
+
         const remoteMessages = data.messages.map((message) => ({
           ...message,
           id: String(message.id),

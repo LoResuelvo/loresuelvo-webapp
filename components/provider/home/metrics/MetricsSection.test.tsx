@@ -13,7 +13,7 @@ describe("MetricsSection", () => {
   it("renders the metrics section with all values", () => {
     render(<MetricsSection metrics={mockMetrics} />);
 
-    const section = screen.getByRole("region", { name: "Métricas del Prestador" });
+    const section = screen.getByRole("region", { name: "Métricas del prestador" });
 
     const incomeMetric = within(section).getByText("$125.000");
     expect(incomeMetric).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("MetricsSection", () => {
   it("renders the metric labels correctly", () => {
     render(<MetricsSection metrics={mockMetrics} />);
 
-    const section = screen.getByRole("region", { name: "Métricas del Prestador" });
+    const section = screen.getByRole("region", { name: "Métricas del prestador" });
 
     expect(within(section).getByText("Ingresos del período")).toBeInTheDocument();
     expect(within(section).getByText("Trabajos realizados")).toBeInTheDocument();

@@ -41,5 +41,5 @@ Feature: US-37 Ver mensajes como prestador
 
   Scenario: 08-VMP RST-06 - Continuar conversación abre el chat con el consumidor
     Given que me encuentro visualizando el detalle de una solicitud pendiente
-    When hago clic en "Continuar conversación"
+    When hago clic en "Responder a"
     Then se abre el chat con el consumidor para iniciar la comunicación

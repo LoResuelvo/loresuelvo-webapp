@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
+    --font-heading: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,13 +53,26 @@
     --color-badge-warning-fg: var(--badge-warning-fg);
     --color-badge-destructive-bg: var(--badge-destructive-bg);
     --color-badge-destructive-fg: var(--badge-destructive-fg);
+    --color-badge-neutral-bg: var(--badge-neutral-bg);
+    --color-badge-neutral-fg: var(--badge-neutral-fg);
+    --color-badge-info-bg: var(--badge-info-bg);
+    --color-badge-info-fg: var(--badge-info-fg);
+    --color-badge-pending-bg: var(--badge-pending-bg);
+    --color-badge-pending-fg: var(--badge-pending-fg);
+    --color-badge-danger-bg: var(--badge-danger-bg);
+    --color-badge-danger-fg: var(--badge-danger-fg);
 
     /* Brand Colors (from design system) */
     --color-brand-primary: #1A2B48;
     --color-brand-secondary: #147560;
     --color-brand-accept: #1e293b;
     --color-brand-tertiary: #E9C46A;
+    --color-brand-accent: #E9C46A;
+    --color-brand-accent-soft: #FBF3DC;
+    --color-brand-accent-fg: #7A5A12;
     --color-brand-neutral: #F4F1EE;
+    --color-brand-neutral-strong: #E4DDD3;
+    --color-brand-line: #E4DED6;
     --color-brand-danger: #DC2626;
 
     /* Typography Scale */
@@ -74,47 +87,58 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
+    /* shadcn tokens mapped to the LoResuelvo palette:
+       navy #1A2B48 · verde #147560 · mostaza #E9C46A · beige #F4F1EE */
+    --background: #FFFFFF;
+    --foreground: #1A2B48;
+    --card: #FFFFFF;
+    --card-foreground: #1A2B48;
+    --popover: #FFFFFF;
+    --popover-foreground: #1A2B48;
+    --primary: #1A2B48;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F4F1EE;
+    --secondary-foreground: #1A2B48;
+    --muted: #F4F1EE;
+    --muted-foreground: #536176;
+    --accent: #EFEAE3;
+    --accent-foreground: #1A2B48;
+    --destructive: #C8322B;
     --color-brand-danger: #DC2626;
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --border: #E4DED6;
+    --input: #DCD5CB;
+    --ring: #147560;
+    --chart-1: #1A2B48;
+    --chart-2: #147560;
+    --chart-3: #E9C46A;
+    --chart-4: #8C7B6B;
+    --chart-5: #9DBFB3;
+    --radius: 0.4rem;
+    --sidebar: #F4F1EE;
+    --sidebar-foreground: #1A2B48;
+    --sidebar-primary: #1A2B48;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #FBF3DC;
+    --sidebar-accent-foreground: #1A2B48;
+    --sidebar-border: #E4DED6;
+    --sidebar-ring: #147560;
 
-    /* Badges */
-    --badge-success-bg: #d1fae5; /* emerald-100 */
-    --badge-success-fg: #047857; /* emerald-700 */
-    --badge-warning-bg: #fef3c7; /* amber-100 */
-    --badge-warning-fg: #b45309; /* amber-700 */
-    --badge-destructive-bg: #fee2e2; /* red-100 */
-    --badge-destructive-fg: #b91c1c; /* red-700 */
+    /* Badges: escala de estados (neutral · info · pending · success · danger) */
+    --badge-neutral-bg: #EFEAE3;
+    --badge-neutral-fg: #45505F;
+    --badge-info-bg: #F4F1EE;
+    --badge-info-fg: #1A2B48;
+    --badge-pending-bg: #FBF3DC;
+    --badge-pending-fg: #7A5A12;
+    --badge-success-bg: #E2F0EB;
+    --badge-success-fg: #0F5C4B;
+    --badge-danger-bg: #FCE8E6;
+    --badge-danger-fg: #A8261F;
+    /* Alias históricos */
+    --badge-warning-bg: var(--badge-pending-bg);
+    --badge-warning-fg: var(--badge-pending-fg);
+    --badge-destructive-bg: var(--badge-danger-bg);
+    --badge-destructive-fg: var(--badge-danger-fg);
 }
 
 .dark {
@@ -143,20 +167,28 @@
     --chart-5: oklch(0.269 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary: #2A9A80;
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
 
-    /* Badges (adjusting for dark mode if needed, for now same soft pastel colors but maybe darkened slightly, actually for dark mode they usually invert or use a darker base. We will keep them matching the light pastel theme for consistency with brand unless dark mode needs specific tuning, but standard pastel on dark is okay or we can use dark bg with light text. Let's use darker background with light text for dark mode) */
-    --badge-success-bg: #064e3b; /* emerald-900 */
-    --badge-success-fg: #a7f3d0; /* emerald-200 */
-    --badge-warning-bg: #78350f; /* amber-900 */
-    --badge-warning-fg: #fde68a; /* amber-200 */
-    --badge-destructive-bg: #7f1d1d; /* red-900 */
-    --badge-destructive-fg: #fecaca; /* red-200 */
+    /* Badges: fondo oscuro con texto claro */
+    --badge-neutral-bg: #2E3645;
+    --badge-neutral-fg: #D6DAE1;
+    --badge-info-bg: #26344D;
+    --badge-info-fg: #E4E8EF;
+    --badge-pending-bg: #4A3A12;
+    --badge-pending-fg: #F4DFA6;
+    --badge-success-bg: #0E3F34;
+    --badge-success-fg: #A9DCCB;
+    --badge-danger-bg: #5A1A16;
+    --badge-danger-fg: #F7C5C0;
+    --badge-warning-bg: var(--badge-pending-bg);
+    --badge-warning-fg: var(--badge-pending-fg);
+    --badge-destructive-bg: var(--badge-danger-bg);
+    --badge-destructive-fg: var(--badge-danger-fg);
 }
 
 @layer base {
@@ -169,6 +201,42 @@
   html {
     @apply font-sans;
     }
+  h1,
+  h2 {
+    @apply font-heading;
+    letter-spacing: -0.01em;
+    }
+
+  /* Tailwind 4 resets buttons to the default cursor; restore the hand on
+     everything interactive so hover feedback matches what is clickable. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Montos y cifras protagonistas: display + números tabulares */
+@utility font-amount {
+  font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 @layer utilities {

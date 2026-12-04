@@ -1,6 +1,19 @@
 export const consumerHome = {
-  exploreCategories: "Explorar por Categoría",
-  exploreCategoriesSubtitle: "Encuentra profesionales especializados para cada necesidad del hogar.",
+  exploreCategories: "Explorar por categoría",
+  exploreCategoriesSubtitle: "Encontrá profesionales para cada arreglo de tu casa.",
+  pendingProposalsTitle: "Propuestas pendientes",
+  upcomingServicesTitle: "Servicios próximos",
+  activityPanelLabel: "Panel de actividad y servicios",
+};
+
+const PROFESSIONALS_BY_CATEGORY: Record<string, string> = {
+  "Electricidad": "Electricistas",
+  "Plomería": "Plomeros",
+  "Gas": "Gasistas",
+  "Pintura": "Pintores",
+  "Carpintería": "Carpinteros",
+  "Construcción": "Albañiles",
+  "Climatización": "Técnicos de climatización",
 };
 
 export const consumerSearch = {
@@ -14,14 +27,14 @@ export const consumerSearch = {
     categoryLabel: "Rubro",
     photoAlt: "Foto de perfil de",
     ratingLabel: "Reputación",
-    reviewsLabel: "reseñas",
+    reviewsCount: (count: number) => (count === 1 ? "1 reseña" : `${count} reseñas`),
     reviewsEmpty: "Este prestador todavía no tiene reseñas.",
     historyTitle: "Historial de trabajos",
     historyEmpty: "Este prestador todavía no tiene historial público.",
     completionReportLabel: "Reporte de finalización",
     reportedOnLabel: "Reportado el",
-    reviewLabel: "Reseña del consumidor",
-    reviewRatingLabel: "Calificación",
+    reviewLabel: "Reseña del cliente",
+    reviewRatingLabel: (rating: string) => `Calificación: ${rating} de 5`,
     reviewEmpty: "Este trabajo todavía no tiene reseña.",
     loading: "Cargando perfil del prestador...",
     notFoundTitle: "Perfil no encontrado",
@@ -34,42 +47,47 @@ export const consumerSearch = {
   providerCard: {
     review: "reseña",
     reviews: "reseñas",
-    noReviews: "Sin reseñas aún",
+    newProvider: "Nuevo en LoResuelvo",
     jobs: "trabajos",
     photoAlt: "Foto de",
+    categoryLabel: "Rubro",
   },
   header: {
-    backTitle: "Volver al inicio",
-    categoryPrefix: "CATEGORÍA:",
+    breadcrumbLabel: "Ruta de navegación",
+    categoriesLink: "Categorías",
     title: "Prestadores",
+    titleForCategory: (categoryName: string) =>
+      PROFESSIONALS_BY_CATEGORY[categoryName]
+        ? `${PROFESSIONALS_BY_CATEGORY[categoryName]} cerca tuyo`
+        : `Prestadores de ${categoryName.toLowerCase()}`,
   },
   emptyState: {
     title: "Sin profesionales disponibles",
     subtitle: "No se encontraron profesionales especializados en esta categoría actualmente.",
   },
   form: {
-    title: "Solicitud de Trabajo",
-    description: "Describí el problema para que el profesional pueda evaluar tu solicitud. Se compartirá la dirección registrada en tu perfil; los horarios y detalles de la visita se coordinan por chat.",
+    title: "Solicitud de trabajo",
+    description: "Compartimos tu dirección; el horario lo arreglan por chat.",
     titleLabel: "Título del problema",
     titlePlaceholder: "Ej: Pérdida de agua en termotanque",
     descLabel: "Descripción del problema",
     descPlaceholder: "Ej: El termotanque pierde agua por la base. El agua se acumula y el piloto se apaga. Es de la marca X, modelo Y...",
-    submit: "Enviar solicitud",
-    submitLoading: "Enviando solicitud...",
+    submit: "Enviar pedido",
+    submitLoading: "Enviando pedido…",
     validationError: "Todos los campos son obligatorios",
-    errorGeneric: "Hubo un problema al enviar la solicitud. Por favor intenta de nuevo.",
-    errorDuplicate: "Ya tienes una solicitud de trabajo o conversación pendiente con este profesional.",
+    errorGeneric: "No pudimos enviar el pedido. Intentá de nuevo.",
+    errorDuplicate: "Ya tenés un pedido o una conversación pendiente con este profesional.",
     errorRole: "Solo los clientes pueden crear solicitudes de trabajo.",
     errorUnavailable: "El profesional seleccionado ya no está disponible.",
     errorMissing: "Faltan datos obligatorios para enviar la solicitud.",
-    errorUnexpected: "Ocurrió un error inesperado. Por favor revisa tu conexión.",
+    errorUnexpected: "Ocurrió un error inesperado. Revisá tu conexión.",
     attachImages: "Adjuntar imágenes",
     imageLimit: "Máximo 3 imágenes permitidas",
     imageLimitReached: "Ya alcanzaste el límite de 3 imágenes",
     uploadingImages: "Subiendo imágenes...",
   },
   modal: {
-    title: "Crear Solicitud de Trabajo",
+    title: (providerName: string) => `Pedile un presupuesto a ${providerName}`,
     closeLabel: "Cerrar",
   },
 };

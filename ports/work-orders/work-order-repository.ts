@@ -10,6 +10,7 @@ import {
 } from "@/domain/work-order/types";
 
 export interface WorkOrderRepository {
+  listMine(): Promise<WorkOrder[]>;
   getByServiceProposalId(serviceProposalId: number): Promise<WorkOrder | null>;
   getById(workOrderId: number): Promise<WorkOrder | null>;
   getDetail(workOrderId: number): Promise<WorkOrderDetail>;

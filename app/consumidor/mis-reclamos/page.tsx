@@ -35,7 +35,7 @@ export default async function ConsumerClaimsPage({
           <div className="mx-auto max-w-4xl space-y-6">
             <header className="space-y-2">
               <h1 className="text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">{t.claims.title}</h1>
-              <p className="max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">{t.claims.intro}</p>
+              <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">{t.claims.intro}</p>
             </header>
             <ParticipantClaimsWorkspace
               references={referencesResult.ok ? referencesResult.data : []}

@@ -40,7 +40,7 @@ describe("CompletionEvidenceSection", () => {
 
     render(<CompletionEvidenceSection report={mockReport} />);
 
-    const thumbnailBtn = screen.getByRole("button", { name: "evidencia_1.jpg" });
+    const thumbnailBtn = screen.getByRole("button", { name: "Ampliar imagen evidencia_1.jpg" });
     await user.click(thumbnailBtn);
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();

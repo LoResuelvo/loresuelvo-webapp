@@ -15,11 +15,11 @@ describe("CollectionView", () => {
     render(<CollectionView collections={collections} />);
     const results = screen.getByRole("region", { name: "Cobros verificados del período" });
     const period = screen.getByRole("region", { name: "Período consultado" });
-    expect(results.compareDocumentPosition(period) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(period.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(results).getByText(/12\.000,01/)).toBeVisible();
     expect(within(results).getByText(/40\.000,03/)).toBeVisible();
-    expect(screen.getByText(/No representan el saldo de tu cuenta bancaria/)).toBeVisible();
-    expect(within(screen.getByRole("region", { name: "Saldos pendientes actuales" })).getByText(/15\.000,00/)).toBeVisible();
+    expect(screen.getByText(/No representan el saldo de tu cuenta bancaria/)).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Saldos pendientes actuales" })).getAllByRole("definition").map(value => value.textContent)).toEqual(["3", "$\u00a030.000", "2", "$\u00a015.000"]);
     expect(within(screen.getByRole("table")).getAllByRole("cell")).toHaveLength(3);
   });
 });

@@ -28,12 +28,12 @@ export function DetailPanel({
 }: DetailPanelProps) {
   return (
     <div className="p-6 space-y-5">
-      <div className="flex items-start gap-4 pb-5 border-b border-slate-100">
+      <div className="flex items-start gap-4 pb-5 border-b border-border">
         <div className="flex items-center justify-center w-16 h-16 rounded-full bg-brand-neutral text-brand-secondary shrink-0">
           <span className="text-lg font-semibold">{initials}</span>
         </div>
         <div className="flex-1 min-w-0 pt-1">
-          <p className="text-subtitle font-semibold text-slate-800">{name}</p>
+          <p className="text-subtitle font-semibold text-foreground">{name}</p>
           {nameExtra}
         </div>
       </div>
@@ -46,11 +46,11 @@ export function DetailPanel({
         {description && (
           <div className="pt-2 space-y-1">
             {descriptionLabel && (
-              <span className="text-caption font-medium text-slate-500 uppercase tracking-wide">
+              <span className="text-caption font-medium text-muted-foreground">
                 {descriptionLabel}
               </span>
             )}
-            <p className="text-body-lg leading-relaxed text-slate-600 whitespace-pre-wrap max-h-60 overflow-y-auto pr-2">
+            <p className="text-body-lg leading-relaxed text-muted-foreground whitespace-pre-wrap max-h-60 overflow-y-auto pr-2">
               {description}
             </p>
           </div>

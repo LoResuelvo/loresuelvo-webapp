@@ -212,13 +212,13 @@ Given("que inicié un chat con un prestador y no fue aceptado", async function (
 });
 
 When("escribo un nuevo mensaje", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor({ state: "visible" });
   await input.fill("Hola, me gustaría contratarte para el trabajo");
 });
 
 Then("puedo enviar mensajes adicionales al prestador sin restricciones", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor({ state: "visible" });
 
   const inputValue = await input.inputValue();
@@ -307,7 +307,7 @@ Given("que inicié un chat con un prestador y envié un mensaje", async function
   await this.page.goto(APP_URL + ROUTES.consumer.messages + "?provider_id=20&name=Carlos&surname=Méndez");
   await this.page.waitForLoadState("networkidle");
 
-  const input = this.page.getByPlaceholder("Escribe un mensaje...");
+  const input = this.page.getByPlaceholder("Escribí un mensaje…");
   await input.waitFor({ state: "visible" });
   await input.fill("Hola, me gustaría contratarte para el trabajo");
 

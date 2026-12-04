@@ -63,7 +63,7 @@ export function ImageAttachmentSelector({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-caption font-bold text-slate-400 uppercase tracking-wider">
+      <span className="text-small font-medium text-foregroundr">
         {t.consumerSearch.form.attachImages}
       </span>
 
@@ -80,7 +80,7 @@ export function ImageAttachmentSelector({
         maxFilesReached={files.length >= maxFiles}
       />
 
-      <span className="text-caption text-slate-400">
+      <span className="text-caption text-muted-foreground/70">
         {t.consumerSearch.form.imageLimit}
       </span>
 

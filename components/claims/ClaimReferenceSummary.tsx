@@ -2,11 +2,8 @@ import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
 import type { ClaimReference, ClaimReferenceOption, ClaimReferenceStatus } from "@/domain/claim/types";
 import { t } from "@/infrastructure/i18n/translations";
+import { formatDateTime } from "@/lib/date/date-utils";
 
-const REFERENCE_DATE_FORMATTER = new Intl.DateTimeFormat("es-AR", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 function getReferenceKindLabel(reference: ClaimReference): string {
   switch (reference.kind) {
@@ -21,6 +18,11 @@ function getReferenceKindLabel(reference: ClaimReference): string {
   }
 }
 
+/** Readable name of the operation a claim is about, e.g. "Solicitud #47". */
+export function formatClaimOperation(reference: ClaimReference): string {
+  return `${getReferenceKindLabel(reference)} #${reference.id}`;
+}
+
 function getStatusLabel(status: ClaimReferenceStatus): string {
   return t.claims.referenceStatuses[status];
 }
@@ -32,8 +34,7 @@ function getPersonLabel(option: ClaimReferenceOption): string {
 }
 
 function formatScheduledOn(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : REFERENCE_DATE_FORMATTER.format(date);
+  return formatDateTime(value) || value;
 }
 
 function truncate(text: string, maxLength: number): string {
@@ -83,12 +84,12 @@ export function ClaimReferenceSummary({
   return (
     <section
       aria-labelledby="claim-reference-context-heading"
-      className="space-y-3 rounded-xl border border-brand-primary/15 bg-brand-neutral/20 p-4"
+      className="space-y-3 rounded-md border border-brand-line bg-brand-neutral/30 p-4"
       data-testid="claim-reference-context"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="claim-reference-context-heading" className="text-sm font-semibold text-brand-primary">
+          <h2 id="claim-reference-context-heading" className="text-caption font-medium text-muted-foreground">
             {t.claims.referenceContextTitle}
           </h2>
         </div>
@@ -106,42 +107,42 @@ export function ClaimReferenceSummary({
       </div>
 
       <div className="space-y-1">
-        <p className="break-words font-semibold text-slate-900">{context.title}</p>
+        <p className="line-clamp-2 break-words font-semibold text-foreground" title={context.title}>{context.title}</p>
         {context.description && context.description !== context.title && (
-          <p className="break-words text-sm text-slate-700">{context.description}</p>
+          <p className="line-clamp-2 break-words text-sm text-foreground" title={context.description}>{context.description}</p>
         )}
       </div>
 
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-muted-foreground">
         {getReferenceKindLabel(reference)} · {t.claims.referenceNumber(reference.id)}
       </p>
 
       {(context.person || context.scheduledOn || context.status) && (
-        <dl className="grid gap-3 border-t border-slate-200 pt-3 sm:grid-cols-3">
+        <dl className="grid gap-3 border-t border-border pt-3 sm:grid-cols-3">
           {context.person && (
             <div className="min-w-0">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium text-muted-foreground">
                 {getPersonLabel(option)}
               </dt>
-              <dd className="mt-1 break-words text-sm text-slate-800">{context.person}</dd>
+              <dd className="mt-1 break-words text-sm text-foreground">{context.person}</dd>
             </div>
           )}
           {context.scheduledOn && (
             <div className="min-w-0">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium text-muted-foreground">
                 {t.claims.referenceDate}
               </dt>
-              <dd className="mt-1 break-words text-sm text-slate-800">
+              <dd className="mt-1 break-words text-sm text-foreground">
                 {formatScheduledOn(context.scheduledOn)}
               </dd>
             </div>
           )}
           {context.status && (
             <div className="min-w-0">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <dt className="text-xs font-medium text-muted-foreground">
                 {t.claims.referenceStatus}
               </dt>
-              <dd className="mt-1 break-words text-sm text-slate-800">
+              <dd className="mt-1 break-words text-sm text-foreground">
                 {getStatusLabel(context.status)}
               </dd>
             </div>

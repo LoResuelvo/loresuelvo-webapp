@@ -165,7 +165,7 @@ describe("ConsumerMessagesClient", () => {
       <ConsumerMessagesClient myUserId="user-id" session={mockSession} contacts={mockContacts} />
     );
 
-    const input = screen.getByPlaceholderText("Escribe un mensaje...");
+    const input = screen.getByPlaceholderText("Escribí un mensaje…");
     fireEvent.change(input, { target: { value: "Nuevo mensaje de prueba" } });
 
     const sendButton = screen.getByRole("button", { name: /enviar mensaje/i });

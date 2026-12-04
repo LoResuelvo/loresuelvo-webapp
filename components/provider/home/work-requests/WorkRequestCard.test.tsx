@@ -51,7 +51,7 @@ describe("WorkRequestCard", () => {
 
     const badge = screen.getByTestId("images-indicator");
     expect(badge).toBeInTheDocument();
-    expect(badge).toHaveTextContent("1 Imagen");
+    expect(badge).toHaveTextContent("1 imagen adjunta");
   });
 
   it("calls onViewDetails when clicking view details button", () => {
@@ -62,7 +62,7 @@ describe("WorkRequestCard", () => {
       />
     );
 
-    const viewButton = screen.getByRole("button", { name: "Ver Solicitud" });
+    const viewButton = screen.getByRole("button", { name: "Ver solicitud" });
     fireEvent.click(viewButton);
 
     expect(mockOnViewDetails).toHaveBeenCalledTimes(1);

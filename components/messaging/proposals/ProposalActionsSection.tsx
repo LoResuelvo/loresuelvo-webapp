@@ -27,8 +27,13 @@ export function ProposalActionsSection({
   onOpenWorkOrderDetail,
 }: ProposalActionsSectionProps) {
   const counterpart = proposal.counterpart;
-  const isAwaitingPayment =
-    isReportedSuccess || workOrder?.status === "awaiting_payment" || workOrder?.status === "paid";
+  const completionNote = isReportedSuccess
+    ? t.workOrderCompletion.successMessage
+    : workOrder?.status === "paid"
+      ? t.serviceProposals.jobs.stageNotes.paid
+      : workOrder?.status === "awaiting_payment"
+        ? t.serviceProposals.jobs.stageNotes.awaitingPayment
+        : null;
 
   return (
     <div className="space-y-2">
@@ -65,18 +70,18 @@ export function ProposalActionsSection({
       {/* Provider work order completion actions */}
       {isAccepted && isProvider && (
         <div className="pt-2">
-          {isAwaitingPayment ? (
+          {completionNote ? (
             <div
               role="status"
               data-testid="completion-reported-success-banner"
-              className="flex items-center gap-3 p-3.5 bg-emerald-50/90 border border-emerald-200/80 rounded-xl text-emerald-800 text-sm animate-in fade-in zoom-in-95 duration-300 shadow-xs"
+              className="flex items-center gap-3 p-3.5 bg-badge-success-bg/90 border border-brand-secondary/80 rounded-xl text-badge-success-fg text-sm animate-in fade-in zoom-in-95 duration-300 shadow-xs"
             >
-              <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 animate-in zoom-in duration-200" />
+              <div className="w-8 h-8 rounded-full bg-badge-success-bg flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-brand-secondary animate-in zoom-in duration-200" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-emerald-900 leading-tight">
-                  {t.workOrderCompletion.successMessage}
+                <p className="font-semibold text-badge-success-fg leading-tight">
+                  {completionNote}
                 </p>
               </div>
             </div>
@@ -92,9 +97,9 @@ export function ProposalActionsSection({
           ) : (
             <div
               role="note"
-              className="flex items-start gap-3 p-3.5 bg-amber-50/80 border border-amber-200/70 rounded-xl text-amber-800 text-sm"
+              className="flex items-start gap-3 p-3.5 bg-brand-accent-soft/80 border border-brand-accent/70 rounded-xl text-brand-accent-fg text-sm"
             >
-              <Clock className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+              <Clock className="w-4 h-4 shrink-0 mt-0.5 text-brand-accent-fg" />
               <span className="leading-relaxed font-medium">
                 {t.workOrderCompletion.servicePendingBanner}
               </span>

@@ -62,7 +62,7 @@ export default function ResizableContactsSidebar({
       <div
         data-testid="resizable-contacts-sidebar"
         style={{ width: `${width}px` }}
-        className={`${className ?? ""} border-r border-slate-200 bg-white flex flex-col h-full flex-shrink-0`}
+        className={`${className ?? ""} border-r border-border bg-white flex flex-col h-full flex-shrink-0`}
       >
         <ContactList
           contacts={contacts}
@@ -79,7 +79,7 @@ export default function ResizableContactsSidebar({
         aria-valuemax={maxWidth}
         onMouseDown={handleSeparatorMouseDown}
         data-testid="contacts-separator"
-        className="w-1 hover:bg-slate-300 cursor-col-resize flex-shrink-0 hidden md:block"
+        className="w-1 hover:bg-brand-neutral-strong cursor-col-resize flex-shrink-0 hidden md:block"
       />
     </>
   );

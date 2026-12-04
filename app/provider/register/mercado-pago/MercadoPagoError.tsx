@@ -10,8 +10,8 @@ export interface MercadoPagoErrorProps {
 export function MercadoPagoError({ onRetry, onContinue }: MercadoPagoErrorProps) {
   return (
     <>
-      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 shadow-inner">
-        <AlertTriangle className="h-10 w-10 animate-pulse" />
+      <div className="mb-6 flex size-14 items-center justify-center rounded-full bg-brand-accent-soft text-brand-accent-fg">
+        <AlertTriangle className="size-7" aria-hidden="true" />
       </div>
       <h1 className="mb-3 text-2xl font-bold tracking-tight text-foreground">
         {t.onboarding.mercadoPago.connectionCancelled}

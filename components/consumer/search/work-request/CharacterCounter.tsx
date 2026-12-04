@@ -15,10 +15,10 @@ export function CharacterCounter({ current, max, className }: CharacterCounterPr
       className={cn(
         "text-caption font-medium transition-colors",
         isAtLimit
-          ? "text-red-500 font-semibold"
+          ? "text-destructive font-semibold"
           : isNearLimit
-          ? "text-amber-500"
-          : "text-slate-400",
+          ? "text-brand-accent-fg"
+          : "text-muted-foreground/70",
         className
       )}
       aria-live="polite"

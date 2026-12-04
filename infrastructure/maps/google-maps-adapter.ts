@@ -23,7 +23,15 @@ interface MapsWindow {
     maps?: {
       Map: new (
         container: HTMLElement,
-        options: { mapId?: string; center?: { lat: number; lng: number }; zoom?: number }
+        options: {
+          mapId?: string;
+          center?: { lat: number; lng: number };
+          zoom?: number;
+          mapTypeControl?: boolean;
+          streetViewControl?: boolean;
+          fullscreenControl?: boolean;
+          clickableIcons?: boolean;
+        }
       ) => GoogleMap;
     };
   };
@@ -43,6 +51,8 @@ export class GoogleMapsAdapter implements MapService {
         apiKey: config.apiKey,
         version: "weekly",
         libraries: ["maps"],
+        language: "es",
+        region: "AR",
       });
       await loader.load();
       MapConstructor = (window as unknown as MapsWindow)?.google?.maps?.Map;
@@ -56,6 +66,10 @@ export class GoogleMapsAdapter implements MapService {
       mapId: config.mapId,
       center: { lat: -34.6037, lng: -58.3816 },
       zoom: 12,
+      mapTypeControl: false,
+      streetViewControl: false,
+      fullscreenControl: false,
+      clickableIcons: false,
     });
 
     return new GoogleMapInstanceWrapper(map);
@@ -76,9 +90,9 @@ class GoogleMapInstanceWrapper implements MapInstance {
           (z) => z.boundary?.placeId === placeId && selectedZoneIds.includes(z.id)
         );
         return {
-          fillColor: isSelected ? "#0D9488" : "#E2E8F0",
-          fillOpacity: isSelected ? 0.6 : 0.2,
-          strokeColor: isSelected ? "#0F766E" : "#94A3B8",
+          fillColor: isSelected ? "#147560" : "#F4F1EE",
+          fillOpacity: isSelected ? 0.45 : 0.25,
+          strokeColor: isSelected ? "#147560" : "#8C7B6B",
           strokeWeight: isSelected ? 2 : 1,
         };
       };

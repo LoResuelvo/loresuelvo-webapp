@@ -31,12 +31,12 @@ describe('ConsumerHome', () => {
 
     it("renders the 'LoResuelvo' brand title in sidebar", () => {
         render(<ConsumerHome session={mockSession} categories={[]} />);
-        expect(screen.getByText("LoResuelvo")).toBeInTheDocument();
+        expect(screen.getAllByText("LoResuelvo").length).toBeGreaterThan(0);
     });
 
     it("renders the user's initials on the avatar button", () => {
         render(<ConsumerHome session={mockSession} categories={[]} />);
-        expect(screen.getByText("A")).toBeInTheDocument();
+        expect(screen.getByText("AC")).toBeInTheDocument();
     });
 
     it("opens the dropdown menu and displays user details and logout option on click", () => {
@@ -44,7 +44,7 @@ describe('ConsumerHome', () => {
         
         expect(screen.queryByText("Andres Colina")).not.toBeInTheDocument();
 
-        const avatarButton = screen.getByRole("button", { name: "A" });
+        const avatarButton = screen.getByRole("button", { name: t.header.accountMenu });
         fireEvent.click(avatarButton);
 
         expect(screen.getByText("Andres Colina")).toBeInTheDocument();
@@ -105,7 +105,7 @@ describe('ConsumerHome', () => {
             }
         ];
         render(<ConsumerHome session={mockSession} pendingProposals={mockPending} />);
-        expect(screen.getByText("Propuestas Pendientes")).toBeInTheDocument();
+        expect(screen.getByText("Propuestas pendientes")).toBeInTheDocument();
         expect(screen.getByText("Juan Gómez")).toBeInTheDocument();
     });
 
@@ -124,7 +124,7 @@ describe('ConsumerHome', () => {
             }
         ];
         render(<ClockProvider initialDate="2026-08-01T12:00:00-03:00"><ConsumerHome session={mockSession} acceptedProposals={mockAccepted} /></ClockProvider>);
-        expect(screen.getByText("Servicios Próximos")).toBeInTheDocument();
+        expect(screen.getByText("Servicios próximos")).toBeInTheDocument();
         expect(screen.getByText("Ana Pérez")).toBeInTheDocument();
     });
 

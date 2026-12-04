@@ -213,7 +213,7 @@ describe("AiDiagnosisChat", () => {
       />
     );
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     await waitFor(() => {
       expect(mockRepo.getById).toHaveBeenCalledWith("10");
       expect(input).toBeDisabled();
@@ -241,7 +241,7 @@ describe("AiDiagnosisChat", () => {
   it("guarda el mensaje del usuario al enviar", async () => {
     render(<AiDiagnosisChat client={instantClient()} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
     fireEvent.click(screen.getByRole("button", { name: /enviar mensaje/i }));
 
@@ -253,7 +253,7 @@ describe("AiDiagnosisChat", () => {
   it("muestra respuesta del asistente tras procesar", async () => {
     render(<AiDiagnosisChat client={instantClient()} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
     fireEvent.click(screen.getByRole("button", { name: /enviar mensaje/i }));
 
@@ -266,7 +266,7 @@ describe("AiDiagnosisChat", () => {
     const { client } = manualClient();
     render(<AiDiagnosisChat client={client} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
 
     await act(async () => {
@@ -279,7 +279,7 @@ describe("AiDiagnosisChat", () => {
   it("deshabilita input durante procesamiento", async () => {
     render(<AiDiagnosisChat client={delayedClient(2000)} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
     fireEvent.click(screen.getByRole("button", { name: /enviar mensaje/i }));
 
@@ -287,14 +287,14 @@ describe("AiDiagnosisChat", () => {
       await new Promise((resolve) => setTimeout(resolve, 100));
     });
 
-    expect(screen.getByPlaceholderText(/escribe un mensaje/i)).toBeDisabled();
+    expect(screen.getByPlaceholderText(/contanos qué pasa…/i)).toBeDisabled();
   });
 
   it("rehabilita input cuando llega respuesta", async () => {
     const { client, handle } = manualClient();
     render(<AiDiagnosisChat client={client} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
     fireEvent.click(screen.getByRole("button", { name: /enviar mensaje/i }));
 
@@ -303,14 +303,14 @@ describe("AiDiagnosisChat", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByPlaceholderText(/escribe un mensaje/i)).not.toBeDisabled();
+      expect(screen.getByPlaceholderText(/contanos qué pasa…/i)).not.toBeDisabled();
     });
   });
 
   it("muestra mensaje de error cuando servicio falla", async () => {
     render(<AiDiagnosisChat client={failingClient()} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
     fireEvent.click(screen.getByRole("button", { name: /enviar mensaje/i }));
 
@@ -322,7 +322,7 @@ describe("AiDiagnosisChat", () => {
   it("muestra botón reintentar tras error", async () => {
     render(<AiDiagnosisChat client={failingClient()} />);
 
-    const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+    const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
     fireEvent.change(input, { target: { value: USER_MESSAGE } });
     fireEvent.click(screen.getByRole("button", { name: /enviar mensaje/i }));
 
@@ -446,7 +446,7 @@ describe("AiDiagnosisChat", () => {
       });
 
       expect(screen.getByLabelText("Cargando imagen")).toBeInTheDocument();
-      expect(screen.getByPlaceholderText(/escribe un mensaje/i)).not.toBeDisabled();
+      expect(screen.getByPlaceholderText(/contanos qué pasa…/i)).not.toBeDisabled();
       expect(screen.getByRole("button", { name: /enviar mensaje/i })).toBeDisabled();
 
       await act(async () => {
@@ -469,7 +469,7 @@ describe("AiDiagnosisChat", () => {
         new Error("Upload failed")
       );
       render(<AiDiagnosisChat client={instantClient()} />);
-      const input = screen.getByPlaceholderText(/escribe un mensaje/i);
+      const input = screen.getByPlaceholderText(/contanos qué pasa…/i);
       fireEvent.change(input, { target: { value: "Texto listo" } });
       const file = new File(["failed"], "fallida.jpg", { type: "image/jpeg" });
       const fileInput = screen.getByLabelText(/adjuntar imágenes/i).previousSibling as HTMLInputElement;

@@ -12,7 +12,7 @@ interface ContactListProps {
 export default function ContactList({ contacts, selectedProviderId, onContactClick }: ContactListProps) {
   return (
     <div className="flex flex-col h-full" role="region" aria-label={t.messaging.title}>
-      <div className="p-4 border-b border-slate-100 flex-shrink-0">
+      <div className="p-4 border-b border-border flex-shrink-0">
         <h2 className="text-subtitle font-bold text-brand-primary">{t.messaging.title}</h2>
       </div>
       <div
@@ -22,7 +22,7 @@ export default function ContactList({ contacts, selectedProviderId, onContactCli
       >
         {contacts.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-slate-500">{t.messaging.emptyConversations}</p>
+            <p className="text-muted-foreground">{t.messaging.emptyConversations}</p>
           </div>
         ) : (
           <>

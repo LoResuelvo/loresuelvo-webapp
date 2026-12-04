@@ -11,15 +11,15 @@ describe("InfoBanner", () => {
   it("aplica el estilo info por defecto", () => {
     const { container } = render(<InfoBanner>Aviso</InfoBanner>);
     const banner = container.firstChild as HTMLElement;
-    expect(banner.className).toContain("bg-blue-50");
-    expect(banner.className).toContain("border-blue-200");
+    expect(banner.className).toContain("bg-brand-neutral");
+    expect(banner.className).toContain("border-brand-line");
   });
 
   it("aplica el estilo warning cuando tone es warning", () => {
     const { container } = render(<InfoBanner tone="warning">Aviso</InfoBanner>);
     const banner = container.firstChild as HTMLElement;
-    expect(banner.className).toContain("bg-amber-50");
-    expect(banner.className).toContain("border-amber-200");
+    expect(banner.className).toContain("bg-brand-accent-soft");
+    expect(banner.className).toContain("border-brand-accent");
   });
 
   it("expone el mensaje con role=status para lectores de pantalla", () => {

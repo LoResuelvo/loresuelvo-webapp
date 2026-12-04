@@ -336,14 +336,14 @@ Then("la lista de contactos mantiene el ancho mínimo", async function (this: Cu
 });
 
 When("escribo el mensaje {string} en la caja de texto", async function (this: CustomWorld, texto: string) {
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.waitFor({ state: "visible", timeout: 10000 });
   await input.fill(texto);
   await this.page.waitForTimeout(200);
 });
 
 When("que escribí el mensaje {string} en la caja de texto", async function (this: CustomWorld, texto: string) {
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.waitFor({ state: "visible", timeout: 10000 });
   await input.fill(texto);
   await this.page.waitForTimeout(200);
@@ -366,7 +366,7 @@ When("vuelvo a la conversación con el prestador", async function (this: CustomW
 });
 
 Then("veo el mensaje {string} en la caja de texto", async function (this: CustomWorld, texto: string) {
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.waitFor({ state: "visible", timeout: 10000 });
   await this.page.waitForTimeout(300);
   const value = await input.inputValue();
@@ -379,7 +379,7 @@ Then("la imagen {string} continúa adjunta al mensaje", async function (this: Cu
 });
 
 When("envío el mensaje de borrador {string}", async function (this: CustomWorld, texto: string) {
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.waitFor({ state: "visible", timeout: 10000 });
 
   await this.stubPost(
@@ -400,7 +400,7 @@ When("envío el mensaje de borrador {string}", async function (this: CustomWorld
 });
 
 Then("la caja de texto queda vacía", async function (this: CustomWorld) {
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.waitFor({ state: "visible", timeout: 10000 });
   await this.page.waitForTimeout(300);
   const value = await input.inputValue();
@@ -418,7 +418,7 @@ Then("si navego a la página de inicio y vuelvo, la caja de texto sigue vacía",
     { waitUntil: "networkidle" }
   );
 
-  const input = this.page.getByRole("textbox", { name: /escribe un mensaje/i });
+  const input = this.page.getByRole("textbox", { name: /escrib[eí] un mensaje/i });
   await input.waitFor({ state: "visible", timeout: 10000 });
   await this.page.waitForTimeout(300);
   const value = await input.inputValue();

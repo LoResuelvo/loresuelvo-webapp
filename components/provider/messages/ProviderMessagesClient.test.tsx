@@ -104,10 +104,10 @@ describe("ProviderMessagesClient handleAccept redirect", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Ver Solicitud" })).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Ver solicitud" })).not.toBeDisabled();
     });
 
-    const verSolicitudButton = screen.getByRole("button", { name: "Ver Solicitud" });
+    const verSolicitudButton = screen.getByRole("button", { name: "Ver solicitud" });
     await act(async () => {
       fireEvent.click(verSolicitudButton);
     });
@@ -115,7 +115,7 @@ describe("ProviderMessagesClient handleAccept redirect", () => {
     expect(screen.getByText("Rivadavia 100, Piso 2, Depto. C")).toBeInTheDocument();
     expect(screen.getByText("24/10/2026")).toBeInTheDocument();
 
-    const acceptButton = await screen.findByRole("button", { name: "Continuar conversación" });
+    const acceptButton = await screen.findByRole("button", { name: "Responder a María" });
     await act(async () => {
       fireEvent.click(acceptButton);
     });

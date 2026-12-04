@@ -27,16 +27,16 @@ function NotificationToast({ notice, onDismiss }: NotificationToastProps) {
       role="status"
       aria-live="polite"
       data-testid={`notification-toast-${notice.id}`}
-      className="pointer-events-auto bg-white border border-slate-200 rounded-2xl shadow-xl p-4 flex gap-3 items-start animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="pointer-events-auto bg-white border border-border rounded-2xl shadow-xl p-4 flex gap-3 items-start animate-in fade-in slide-in-from-bottom-2 duration-200"
     >
       <div className="w-9 h-9 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center shrink-0 mt-0.5">
         <Icon className="w-5 h-5" aria-hidden="true" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-body font-semibold text-slate-800">{notice.title}</p>
-        <p className="text-caption text-slate-600 mt-0.5">{notice.description}</p>
+        <p className="text-body font-semibold text-foreground">{notice.title}</p>
+        <p className="text-caption text-muted-foreground mt-0.5">{notice.description}</p>
         {notice.actionError && (
-          <p role="alert" aria-live="assertive" className="text-caption text-red-700 mt-2">
+          <p role="alert" aria-live="assertive" className="text-caption text-badge-danger-fg mt-2">
             {notice.actionError}
           </p>
         )}
@@ -60,7 +60,7 @@ function NotificationToast({ notice, onDismiss }: NotificationToastProps) {
         size="icon"
         onClick={() => onDismiss(notice.id)}
         aria-label={t.notifications.toast.closeAriaLabel}
-        className="h-7 w-7 text-slate-400 hover:text-slate-600 shrink-0 -mr-1 -mt-1"
+        className="h-7 w-7 text-muted-foreground/70 hover:text-muted-foreground shrink-0 -mr-1 -mt-1"
       >
         <X className="w-4 h-4" />
       </Button>

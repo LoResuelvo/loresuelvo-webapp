@@ -27,7 +27,7 @@ describe("ProfileView", () => {
     expect(screen.getByRole("heading", { name: "Google Calendar" })).toBeInTheDocument();
     expect(screen.getByText("No vinculada", { exact: true })).toBeInTheDocument();
     expect(
-      screen.getByText("No hay una dirección registrada para esta cuenta."),
+      screen.getByText("Todavía no cargaste una dirección."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Mercado Pago" })).not.toBeInTheDocument();
   });
@@ -44,7 +44,7 @@ describe("ProfileView", () => {
     };
     render(<ProfileView user={consumerWithAddress} paymentAccountConnection={null} />);
 
-    const address = screen.getByRole("region", { name: "Dirección registrada" });
+    const address = screen.getByRole("region", { name: "Tu dirección" });
     expect(within(address).getByText("Av. Rivadavia")).toBeInTheDocument();
     expect(within(address).getByText("5100")).toBeInTheDocument();
     expect(within(address).getByText("4")).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe("ProfileView", () => {
     expect(screen.getByRole("region", { name: "Mercado Pago" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Vincular Mercado Pago" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("region", { name: "Dirección registrada" }),
+      screen.queryByRole("region", { name: "Tu dirección" }),
     ).not.toBeInTheDocument();
   });
 });

@@ -64,6 +64,8 @@ async function loadPlacesLibrary(apiKey: string): Promise<GooglePlacesLibrary | 
     const loader = new Loader({
       apiKey,
       libraries: ["places"],
+      language: "es",
+      region: "AR",
     });
     const placesLibrary = await loader.importLibrary("places");
     return placesLibrary as unknown as GooglePlacesLibrary;

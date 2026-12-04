@@ -14,13 +14,13 @@ Feature: Enviar solicitud de contacto a un prestador
 
     Scenario: 01-SRP Abrir modal de contacto para un nuevo prestador
         When hago clic en el botón "Contactar" del prestador "Juan Pérez"
-        Then se abre el modal "Crear Solicitud de Trabajo"
+        Then se abre el modal "Pedile un presupuesto a Juan"
         And veo el nombre del prestador "Juan Pérez"
         And veo los campos obligatorios "TÍTULO DEL PROBLEMA" y "DESCRIPCIÓN DEL PROBLEMA"
 
     Scenario: 02-SRP Enviar la solicitud de trabajo exitosamente
-        Given que tengo abierta la ventana modal "Crear Solicitud de Trabajo" para "Juan Pérez"
-        When ingreso un titulo, una descripcion y toco el boton "Enviar solicitud"
+        Given que tengo abierta la ventana modal "Pedile un presupuesto a Juan" para "Juan Pérez"
+        When ingreso un titulo, una descripcion y toco el boton "Enviar pedido"
         Then soy redirigido a la pantalla de mensajes con "Juan Pérez"
 
     @wip

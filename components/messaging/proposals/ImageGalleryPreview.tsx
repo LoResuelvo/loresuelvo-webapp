@@ -17,18 +17,19 @@ export function ImageGalleryPreview({ images, label }: ImageGalleryPreviewProps)
   if (!images || images.length === 0) return null;
 
   return (
-    <div className="pt-4 border-t border-slate-100 space-y-2">
-      <span className="text-base font-semibold text-slate-700 uppercase tracking-wide">
+    <div className="space-y-2">
+      <h4 className="text-caption font-medium text-muted-foreground">
         {label}
-      </span>
-      <div className="mt-2 flex gap-3 flex-wrap">
+      </h4>
+      <div className="flex gap-3 flex-wrap">
         {images.map((img) => (
-<button
-              key={img.id}
-              type="button"
-              onClick={() => setPreviewImage({ url: img.url, name: img.originalName })}
-              className="w-24 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 relative cursor-pointer hover:ring-2 hover:ring-brand-primary/50 transition-all"
-            >
+          <button
+            key={img.id}
+            type="button"
+            aria-label={`${t.messaging.enlargeImage} ${img.originalName}`}
+            onClick={() => setPreviewImage({ url: img.url, name: img.originalName })}
+            className="relative h-32 w-32 sm:h-36 sm:w-36 cursor-zoom-in overflow-hidden rounded-md border border-brand-line bg-muted/60 transition-shadow hover:ring-2 hover:ring-brand-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
+          >
             <Image
               src={img.url}
               alt={img.originalName}

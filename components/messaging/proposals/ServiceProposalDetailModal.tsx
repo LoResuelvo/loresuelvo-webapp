@@ -39,6 +39,9 @@ export default function ServiceProposalDetailModal({
   const [isReportedSuccess, setIsReportedSuccess] = useState(false);
 
   const isProvider = proposal.counterpart.role === "consumer";
+  const modalTitle = isProvider
+    ? t.serviceProposals.chatPanel.proposalFor(proposal.counterpart.name)
+    : t.serviceProposals.chatPanel.proposalFrom(proposal.counterpart.name);
   const isAccepted = proposal.status === "accepted";
   const scheduledOnVo = ScheduledDateTime.create(proposal.scheduledOn);
   const isScheduledDateReached = !ScheduledDateTime.isFuture(scheduledOnVo, now());
@@ -60,13 +63,14 @@ export default function ServiceProposalDetailModal({
       <Modal
         open={!isWorkOrderDetailOpen && !isCompletionModalOpen}
         onClose={onClose}
-        title={t.serviceProposals.chatPanel.title}
+        title={modalTitle}
         closeLabel={t.serviceProposals.chatPanel.closeLabel}
       >
-        <div className="p-6 space-y-5" data-testid="service-proposal-detail-modal">
+        <div className="p-6 space-y-4" data-testid="service-proposal-detail-modal">
           <ProposalStatusSection
             proposal={proposal}
             onViewConversation={onViewConversation}
+            workOrderStatus={workOrder?.status}
           />
 
           <ProposalActionsSection
@@ -79,7 +83,9 @@ export default function ServiceProposalDetailModal({
             onOpenCompletionModal={() => setIsCompletionModalOpen(true)}
             onOpenWorkOrderDetail={() => setIsWorkOrderDetailOpen(true)}
           />
-          <ClaimOperationLink reference={{ kind: "service_proposal", id: proposal.id }} isConsumer={!isProvider} />
+          <div className="flex justify-end border-t border-brand-line pt-3">
+            <ClaimOperationLink reference={{ kind: "service_proposal", id: proposal.id }} isConsumer={!isProvider} />
+          </div>
         </div>
       </Modal>
 
@@ -103,6 +109,7 @@ export default function ServiceProposalDetailModal({
           initialScheduledOn={proposal.scheduledOn}
           initialDescription={proposal.description}
           isConsumer={!isProvider}
+          counterpartName={proposal.counterpart.name}
           calendarConnection={calendarConnection}
           calendarAuthorization={calendarAuthorization}
         />

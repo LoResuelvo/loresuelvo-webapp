@@ -6,6 +6,7 @@ import RoleSelectionCard from "@/components/landing/RoleSelectionCard";
 import { FeatureCard } from "@/components/landing/FeatureCard";
 import Footer from "@/components/shared/Footer";
 import { ROUTES } from "@/lib/routes";
+import { t } from "@/infrastructure/i18n/translations";
 
 describe("HomePage", () => {
     it("renders the main title from Header", () => {
@@ -15,9 +16,9 @@ describe("HomePage", () => {
 
     it("renders the main heading and subtitle", () => {
         render(<HeroContent />);
-        expect(screen.getByText("Profesionales verificados")).toBeInTheDocument();
-        expect(screen.getByRole("heading", { name: /Soluciones profesionales.*para tu hogar/i, level: 2 })).toBeInTheDocument();
-        expect(screen.getByText(/Conecta al instante con expertos certificados/i)).toBeInTheDocument();
+        expect(screen.getByText(t.home.hero.badge)).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: t.home.hero.title, level: 2 })).toBeInTheDocument();
+        expect(screen.getByText(t.home.hero.subtitle)).toBeInTheDocument();
     });
 
     it("renders the footer text", () => {
@@ -38,8 +39,8 @@ describe("HomePage - RoleSelectionCard", () => {
                 tecnicoHref={ROUTES.auth.signup}
             />
         );
-        expect(screen.getByText("Soy Cliente")).toBeInTheDocument();
-        expect(screen.getByText("Soy Prestador")).toBeInTheDocument();
+        expect(screen.getByText("Soy cliente")).toBeInTheDocument();
+        expect(screen.getByText("Soy prestador")).toBeInTheDocument();
         expect(screen.getByText("Busco ayuda profesional en mi hogar.")).toBeInTheDocument();
         expect(screen.getByText("Quiero ofrecer mis servicios especializados.")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: /Encontrar un profesional/i })).toBeInTheDocument();

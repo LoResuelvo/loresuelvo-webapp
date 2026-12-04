@@ -116,9 +116,14 @@ function OptionalAddressFields() {
 
 export function ProfileAddressFields(props: ProfileAddressFieldsProps) {
   return (
-    <>
-      <StreetFields {...props} />
-      <OptionalAddressFields />
-    </>
+    <div className="border-t border-brand-line pt-5">
+      <fieldset className="space-y-4">
+        <legend className="mb-1 font-heading text-subtitle font-semibold text-brand-primary">
+          {t.onboarding.profileForm.addressSection}
+        </legend>
+        <StreetFields {...props} />
+        <OptionalAddressFields />
+      </fieldset>
+    </div>
   );
 }

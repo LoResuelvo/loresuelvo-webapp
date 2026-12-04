@@ -1,4 +1,9 @@
-import { differenceInCalendarDays, format } from "date-fns";
+import {
+  differenceInPlatformCalendarDays,
+  getPlatformDateParts,
+  getPlatformDayKey,
+  toValidDate,
+} from "@/lib/date/date-utils";
 
 export type ChatDaySeparatorInfo =
   | { key: string; kind: "today" | "yesterday"; date: Date }
@@ -9,18 +14,16 @@ export function getChatDaySeparatorInfo(
   timestamp?: string | null,
   referenceDate: Date = new Date(),
 ): ChatDaySeparatorInfo | null {
-  if (!timestamp) return null;
+  const date = toValidDate(timestamp);
+  if (!date) return null;
 
-  const date = new Date(timestamp);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const daysAgo = differenceInCalendarDays(referenceDate, date);
-  const key = format(date, "yyyy-MM-dd");
+  const daysAgo = differenceInPlatformCalendarDays(referenceDate, date);
+  const key = getPlatformDayKey(date);
 
   if (daysAgo === 0) return { key, kind: "today", date };
   if (daysAgo === 1) return { key, kind: "yesterday", date };
   if (daysAgo >= 2 && daysAgo < 7) {
-    return { key, kind: "weekday", weekdayIndex: date.getDay(), date };
+    return { key, kind: "weekday", weekdayIndex: getPlatformDateParts(date).weekdayIndex, date };
   }
 
   return { key, kind: "date", date };

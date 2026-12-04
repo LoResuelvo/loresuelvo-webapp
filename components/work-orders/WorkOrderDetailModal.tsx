@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import { useResourceUpdate } from "@/infrastructure/notifications/NotificationContext";
 import { ROUTES } from "@/lib/routes";
 import { ClaimOperationLink } from "@/components/claims/ClaimOperationLink";
+import { HiringProgressSteps } from "./HiringProgressSteps";
+import { getHiringPositionForWorkOrder } from "@/lib/proposals/hiring-progress";
 
 export interface WorkOrderDetailModalProps {
   open: boolean;
@@ -32,6 +34,8 @@ export interface WorkOrderDetailModalProps {
   initialDescription?: string;
   initialEstimatedDurationMinutes?: number;
   isConsumer?: boolean;
+  /** First name of the other party, used in the header and the review title. */
+  counterpartName?: string;
   calendarConnection?: WorkOrderCalendarConnectionState;
   calendarAuthorization?: WorkOrderCalendarAuthorization;
 }
@@ -45,6 +49,7 @@ export function WorkOrderDetailModal({
   initialDescription = "Reparación de cañería en cocina",
   initialEstimatedDurationMinutes,
   isConsumer = true,
+  counterpartName,
   calendarConnection,
   calendarAuthorization,
 }: WorkOrderDetailModalProps) {
@@ -134,6 +139,10 @@ export function WorkOrderDetailModal({
   const estimatedDurationMinutes = detail?.estimatedDurationMinutes ?? initialEstimatedDurationMinutes;
 
   const { label: statusLabel, variant: statusVariant } = WorkOrder.getStatusBadge(currentStatus);
+  const hiringPosition = getHiringPositionForWorkOrder({ status: currentStatus, review: detail?.review });
+  const headerTitle = counterpartName
+    ? t.workOrderDetail.workWith(counterpartName)
+    : t.workOrderDetail.orderLabel;
   const canRate = WorkOrder.canReview({ status: currentStatus, review: detail?.review }, isConsumer);
   const resolvedWorkOrderId = workOrderId ?? detail?.id ?? 0;
   const {
@@ -162,7 +171,7 @@ export function WorkOrderDetailModal({
   return (
     <>
       <Modal
-        open={open}
+        open={open && !isReviewModalOpen}
         onClose={onClose}
         title={t.workOrderDetail.modalTitle}
         closeLabel={t.workOrderDetail.closeButton}
@@ -174,17 +183,12 @@ export function WorkOrderDetailModal({
           ref={detailContentRef}
           tabIndex={-1}
         >
-          <WorkOrderCalendarConnection
-            connection={calendarConnection}
-            profileHref={isConsumer ? ROUTES.consumer.profile : ROUTES.provider.profile}
-            authorization={calendarAuthorization}
-          />
           {refreshError && (
             <div
               role="alert"
               aria-live="assertive"
               data-testid="work-order-refresh-error"
-              className="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-caption"
+              className="flex items-center justify-between p-3 rounded-md bg-brand-accent-soft border border-brand-accent text-brand-accent-fg text-caption"
             >
               <span>{t.notifications.refreshError.message}</span>
               <Button
@@ -202,10 +206,10 @@ export function WorkOrderDetailModal({
               data-testid="work-order-detail-error"
               className="flex flex-col items-center justify-center py-10 px-4 text-center space-y-3"
             >
-              <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-badge-danger-bg text-destructive flex items-center justify-center">
                 <AlertCircle className="w-6 h-6" />
               </div>
-              <p className="text-body font-semibold text-slate-800">
+              <p className="text-body font-semibold text-foreground">
                 {t.workOrderDetail.errorMessage}
               </p>
               <Button
@@ -223,25 +227,28 @@ export function WorkOrderDetailModal({
               className="flex flex-col items-center justify-center py-12 space-y-3"
             >
               <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
-              <p className="text-small text-slate-500 font-medium">
+              <p className="text-small text-muted-foreground font-medium">
                 {t.workOrderDetail.loadingText}
               </p>
             </div>
           ) : (
             <>
-              {/* Status Header */}
-              <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
-                <div>
-                  <span className="text-caption font-semibold text-slate-400 uppercase tracking-wider">
-                    {t.workOrderDetail.orderLabel}
-                  </span>
-                  {workOrderId && (
-                    <p className="text-body font-semibold text-slate-700 mt-0.5">#{workOrderId}</p>
-                  )}
+              {/* Header: who and where the job stands */}
+              <div className="space-y-4 pb-4 border-b border-brand-line">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-subtitle font-semibold text-brand-primary leading-tight">{headerTitle}</h3>
+                    {workOrderId && (
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {t.workOrderDetail.orderNumberLabel} <span>#{workOrderId}</span>
+                      </p>
+                    )}
+                  </div>
+                  <Badge variant={statusVariant} className="shrink-0">
+                    {statusLabel}
+                  </Badge>
                 </div>
-                <Badge variant={statusVariant} className="px-2.5 py-0.5 font-medium">
-                  {statusLabel}
-                </Badge>
+                <HiringProgressSteps position={hiringPosition} />
               </div>
 
               <WorkOrderSummarySection
@@ -266,9 +273,17 @@ export function WorkOrderDetailModal({
                 onReportReview={() => setIsReportModalOpen(true)}
                 reportButtonRef={reportButtonRef}
               />
-              {detail && <ClaimOperationLink reference={{ kind: "work_order", id: detail.id }} isConsumer={isConsumer} />}
             </>
           )}
+          <footer className="empty:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-brand-line pt-4">
+            <WorkOrderCalendarConnection
+              connection={calendarConnection}
+              profileHref={isConsumer ? ROUTES.consumer.profile : ROUTES.provider.profile}
+              authorization={calendarAuthorization}
+              appearance="inline"
+            />
+            {detail && !hasError && <ClaimOperationLink reference={{ kind: "work_order", id: detail.id }} isConsumer={isConsumer} />}
+          </footer>
         </div>
       </Modal>
 
@@ -286,6 +301,7 @@ export function WorkOrderDetailModal({
           open={true}
           onClose={() => setIsReviewModalOpen(false)}
           workOrderId={resolvedWorkOrderId}
+          counterpartName={counterpartName}
           onSubmitReview={async (input) => {
             const res = await createWorkOrderReviewAction(resolvedWorkOrderId, input);
             if (res.ok) {

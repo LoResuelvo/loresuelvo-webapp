@@ -17,15 +17,15 @@ export default function EmptyState({ variant, className }: EmptyStateProps) {
   return (
     <section
       aria-labelledby="search-empty-title"
-      className={cn("bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center", className)}
+      className={cn("bg-white rounded-2xl p-8 border border-border shadow-sm flex flex-col items-center justify-center text-center", className)}
     >
-      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-4 text-slate-400">
+      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4 text-muted-foreground/70">
         <Info className="w-6 h-6" aria-hidden="true" />
       </div>
       <h3 id="search-empty-title" className="text-subtitle font-bold text-brand-primary mb-2">
         {copy.title}
       </h3>
-      <p className="text-slate-500 font-medium max-w-md">
+      <p className="text-muted-foreground font-medium max-w-md">
         {copy.description}
       </p>
       <nav aria-label={t.consumerUx.searchEmpty.navigationLabel} className="mt-6 flex flex-wrap justify-center gap-3">
@@ -37,7 +37,7 @@ export default function EmptyState({ variant, className }: EmptyStateProps) {
         </Link>
         <Link
           href={ROUTES.consumer.diagnostico}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-small font-semibold text-brand-secondary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+          className="rounded-lg border border-border bg-white px-4 py-2 text-small font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
         >
           {t.consumerUx.searchEmpty.goToDiagnosis}
         </Link>

@@ -38,7 +38,7 @@ Given("me encuentro en la pantalla Home", async function (this: CustomWorld) {
 });
 
 When("ingreso un mensaje en el campo de diagnóstico", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/describe el problema/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa en tu casa/i);
   await input.waitFor();
   await input.fill("Se está filtrando agua debajo de la bacha");
 });
@@ -121,7 +121,7 @@ When("envío un nuevo mensaje y la respuesta tarda en llegar", async function (t
     await route.fallback();
   });
 
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill("Sigue perdiendo agua");
   const sendButton = this.page.getByRole("button", { name: /enviar mensaje/i });
   await sendButton.click();
@@ -130,7 +130,7 @@ When("envío un nuevo mensaje y la respuesta tarda en llegar", async function (t
 When("envío un nuevo mensaje y el servicio falla", async function (this: CustomWorld) {
   await this.stubPost("/chatbot/conversations/1/messages", 500, anApiError("Internal Server Error"));
 
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill("Sigue perdiendo agua");
   const sendButton = this.page.getByRole("button", { name: /enviar mensaje/i });
   await sendButton.click();
@@ -143,7 +143,7 @@ Then("veo un indicador de carga", async function (this: CustomWorld) {
 });
 
 Then("no puedo enviar un nuevo mensaje hasta recibir una respuesta", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   const sendButton = this.page.getByRole("button", { name: /enviar mensaje/i });
   await input.waitFor();
   assert.ok(await input.isDisabled(), "El input debería estar deshabilitado durante el procesamiento");
@@ -209,23 +209,23 @@ Given("me encuentro escribiendo un mensaje para el asistente", async function (t
   await this.page.goto(APP_URL + ROUTES.consumer.aiMessages);
   await this.page.waitForLoadState("networkidle");
 
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.waitFor();
 });
 
 When("el contenido supera una línea", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill(["La bacha pierde agua", "También hay humedad debajo del mueble"].join("\n"));
 });
 
 Then("el campo de texto aumenta su altura automáticamente", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   const rows = await input.evaluate((element) => (element instanceof HTMLTextAreaElement ? element.rows : 0));
   assert.ok(rows > 1, `Se esperaba que el campo tenga más de una línea visible, pero tiene ${rows}`);
 });
 
 Then("permite visualizar hasta 6 líneas de contenido sin scroll", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill(["Linea 1", "Linea 2", "Linea 3", "Linea 4", "Linea 5", "Linea 6"].join("\n"));
 
   const state = await input.evaluate((element) => {
@@ -238,14 +238,14 @@ Then("permite visualizar hasta 6 líneas de contenido sin scroll", async functio
 });
 
 When("el contenido supera las 6 líneas visibles", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.fill(
     ["Linea 1", "Linea 2", "Linea 3", "Linea 4", "Linea 5", "Linea 6", "Linea 7 que supera el límite"].join("\n")
   );
 });
 
 Then("el campo de texto mantiene una altura máxima de 6 líneas", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   const state = await input.evaluate((element) => {
     if (!(element instanceof HTMLTextAreaElement)) return { rows: 0, clientHeight: 0, scrollHeight: 0 };
     return { rows: element.rows, clientHeight: element.clientHeight, scrollHeight: element.scrollHeight };
@@ -260,7 +260,7 @@ Then("el campo de texto mantiene una altura máxima de 6 líneas", async functio
 });
 
 Then("puedo desplazarme mediante scroll dentro del campo", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   const overflowY = await input.evaluate((element) =>
     element instanceof HTMLTextAreaElement ? window.getComputedStyle(element).overflowY : ""
   );
@@ -268,7 +268,7 @@ Then("puedo desplazarme mediante scroll dentro del campo", async function (this:
 });
 
 Then("el contenido completo permanece accesible", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   const scrollHeight = await input.evaluate((element) =>
     element instanceof HTMLTextAreaElement ? element.scrollHeight : 0
   );
@@ -400,7 +400,7 @@ Then("no veo la sección de prestadores recomendados", async function (this: Cus
 });
 
 Then("la conversación continúa normalmente", async function (this: CustomWorld) {
-  const input = this.page.getByPlaceholder(/escribe un mensaje/i);
+  const input = this.page.getByPlaceholder(/contanos qué pasa…/i);
   await input.waitFor();
   assert.ok(await input.isEnabled(), "El input debería estar habilitado");
 });

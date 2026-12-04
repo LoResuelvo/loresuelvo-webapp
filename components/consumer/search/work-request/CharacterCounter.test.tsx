@@ -11,18 +11,18 @@ describe("CharacterCounter", () => {
   it("applies normal style when count is low", () => {
     const { container } = render(<CharacterCounter current={10} max={100} />);
     const span = container.querySelector("span");
-    expect(span).toHaveClass("text-slate-400");
+    expect(span).toHaveClass("text-muted-foreground/70");
   });
 
   it("applies warning style when near limit (>=90%)", () => {
     const { container } = render(<CharacterCounter current={90} max={100} />);
     const span = container.querySelector("span");
-    expect(span).toHaveClass("text-amber-500");
+    expect(span).toHaveClass("text-brand-accent-fg");
   });
 
   it("applies error style when at or exceeding limit", () => {
     const { container } = render(<CharacterCounter current={100} max={100} />);
     const span = container.querySelector("span");
-    expect(span).toHaveClass("text-red-500");
+    expect(span).toHaveClass("text-destructive");
   });
 });

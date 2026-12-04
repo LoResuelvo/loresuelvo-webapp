@@ -40,7 +40,7 @@ describe("ParticipantClaimDetailDialog", () => {
 
     expect(await screen.findByText("El trabajo causó daños en la cocina.")).toBeInTheDocument();
     expect(screen.getByText("Daño")).toBeInTheDocument();
-    expect(screen.getByText("jr-47")).toBeInTheDocument();
+    expect(screen.getByText("Solicitud #47")).toBeInTheDocument();
     expect(screen.getByText("Estado: En revisión")).toBeInTheDocument();
     expect(screen.getByText("No hay una resolución registrada para este reclamo todavía.")).toBeInTheDocument();
     expect(screen.getByText("Presentado").parentElement?.querySelector("time")).toHaveAttribute("dateTime", claimDetail.createdOn);

@@ -14,8 +14,10 @@ export const payments = {
   balanceCheckout: {
     title: "Pago del saldo del servicio",
     description: "Revisá el importe informado antes de continuar a Mercado Pago.",
+    serviceTotalLabel: "Total del servicio",
+    depositPaidLabel: "Seña pagada",
     serviceBalanceLabel: "Saldo del servicio",
-    platformFeeLabel: "Comisión de LoResuelvo pendiente",
+    platformFeeLabel: "Comisión de LoResuelvo",
     totalLabel: "Total a pagar ahora",
     securePaymentNote: "Pago seguro procesado por Mercado Pago",
     submitButton: "Pagar saldo del servicio",

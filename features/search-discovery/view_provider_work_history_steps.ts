@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { Given, Then } from "@cucumber/cucumber";
 import assert from "assert";
 import { CustomWorld } from "../support/world";
@@ -31,7 +32,7 @@ Then(
 Then(
   "visualizo la cantidad de reseñas {string}",
   async function (this: CustomWorld, reviews: string) {
-    const reviewCount = this.page.getByText(`(${reviews})`, { exact: true });
+    const reviewCount = this.page.getByText(reviews, { exact: true }).or(this.page.getByText(`(${reviews})`, { exact: true })).first();
     await reviewCount.waitFor({ state: "visible" });
     assert.ok(await reviewCount.isVisible());
   },
@@ -41,7 +42,8 @@ Then(
   "visualizo las estrellas de la calificación de forma decorativa",
   async function (this: CustomWorld) {
     const stars = this.page
-      .locator("section[aria-labelledby='provider-rating-title'] [aria-hidden='true']")
+      .getByRole("group", { name: t.consumerSearch.profile.ratingLabel })
+      .locator("[aria-hidden='true']")
       .first();
     await stars.waitFor({ state: "visible" });
     assert.strictEqual(await stars.getAttribute("aria-hidden"), "true");
@@ -99,7 +101,7 @@ Then(
 Then(
   "visualizo su reseña y calificación",
   async function (this: CustomWorld) {
-    const review = this.page.getByRole("heading", { name: /reseña del consumidor/i });
+    const review = this.page.getByRole("heading", { name: /reseña del (consumidor|cliente)/i });
     await review.waitFor({ state: "visible" });
     assert.ok(await review.isVisible());
     const rating = this.page.getByText(/calificación: 5\.0/i);

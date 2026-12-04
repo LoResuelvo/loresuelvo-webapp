@@ -21,11 +21,13 @@ describe("ServiceBalancePayment", () => {
       "$ 80.000,00"
     );
     expect(
-      screen.getByText("Comisión de LoResuelvo pendiente").nextSibling
+      screen.getByText("Comisión de LoResuelvo").nextSibling
     ).toHaveTextContent("$ 4.000,00");
     expect(
       screen.getByText("Total a pagar ahora").nextSibling
     ).toHaveTextContent("$ 84.000,00");
+    expect(screen.getByText("Total del servicio").nextSibling).toHaveTextContent("$ 100.000,00");
+    expect(screen.getByTestId("balance-deposit-paid")).toHaveTextContent("Seña pagada− $ 20.000,00");
 
     expect(
       screen.getByRole("button", { name: "Pagar saldo del servicio" })

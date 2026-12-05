@@ -21,92 +21,30 @@ const mockProposal: ServiceProposalSummary = {
 };
 
 describe("ProposalTimelineCard", () => {
-  it("renders proposal header, amount and formatted date", () => {
-    render(
-      <ProposalTimelineCard
-        proposal={mockProposal}
-        isProvider={false}
-        onClick={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByRole("heading", { name: "Propuesta de Juan" })).toBeInTheDocument();
-    expect(screen.getByText("Pendiente")).toBeInTheDocument();
-    expect(screen.getByTestId("proposal-panel-amount")).toHaveTextContent("$ 30.000");
-    expect(screen.getByTestId("proposal-panel-schedule")).toHaveTextContent("mar 01/09 · 12:00 · 1 h");
-    expect(screen.getByText(/Reparación completa/i)).toBeInTheDocument();
-    expect(screen.getByText("11:22")).toBeInTheDocument();
-  });
-
-  it("highlights the deposit step while the proposal is pending", () => {
+  it("shows who sent it, its status, amount, date and description", () => {
     render(<ProposalTimelineCard proposal={mockProposal} isProvider={false} onClick={vi.fn()} />);
 
-    const steps = screen.getByRole("list", { name: "Avance de la contratación" });
-    expect(steps.querySelector('[aria-current="step"]')).toHaveTextContent("Seña");
+    expect(screen.getByRole("article", { name: "Propuesta de Juan" })).toBeInTheDocument();
+    expect(screen.getByText("Pendiente")).toBeInTheDocument();
+    expect(screen.getByTestId("proposal-panel-amount")).toHaveTextContent("$ 30.000");
+    expect(screen.getByTestId("proposal-panel-schedule")).toHaveTextContent("Martes 1 de septiembre");
+    expect(screen.getByTestId("proposal-panel-schedule")).toHaveTextContent("De 12:00 a 13:00 hs");
+    expect(screen.getByTestId("proposal-panel-description")).toHaveTextContent(/Reparación completa/);
+    expect(screen.getByText("11:22")).toBeInTheDocument();
   });
 
   it("titles the provider's own proposal", () => {
     render(<ProposalTimelineCard proposal={mockProposal} isProvider onClick={vi.fn()} />);
 
-    expect(screen.getByRole("heading", { name: "Tu propuesta" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Tu propuesta" })).toBeInTheDocument();
   });
 
-  it("renders 'Revisar y pagar seña' button for consumer when pending", () => {
-    render(
-      <ProposalTimelineCard
-        proposal={mockProposal}
-        isProvider={false}
-        onClick={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByRole("button", { name: /revisar y pagar seña/i }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders 'Ver propuesta enviada' button for provider when pending", () => {
-    render(
-      <ProposalTimelineCard
-        proposal={mockProposal}
-        isProvider={true}
-        onClick={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByRole("button", { name: /ver propuesta enviada/i }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders 'Ver propuesta aceptada' when status is accepted", () => {
-    render(
-      <ProposalTimelineCard
-        proposal={{ ...mockProposal, status: "accepted" }}
-        isProvider={false}
-        onClick={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText("Aceptada")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /ver propuesta aceptada/i }),
-    ).toBeInTheDocument();
-  });
-
-  it("renders 'Ver propuesta rechazada' when status is rejected", () => {
-    render(
-      <ProposalTimelineCard
-        proposal={{ ...mockProposal, status: "rejected" }}
-        isProvider={false}
-        onClick={vi.fn()}
-      />,
-    );
+  it("shrinks a rejected proposal so it does not compete with the current one", () => {
+    render(<ProposalTimelineCard proposal={{ ...mockProposal, status: "rejected" }} isProvider onClick={vi.fn()} />);
 
     expect(screen.getByText("Rechazada")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /ver propuesta rechazada/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("proposal-panel-amount")).toHaveClass("line-through");
+    expect(screen.queryByTestId("proposal-panel-description")).not.toBeInTheDocument();
   });
 
   it("calls onClick when clicking the action button", () => {

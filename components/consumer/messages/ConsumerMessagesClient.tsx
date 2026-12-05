@@ -77,7 +77,6 @@ export default function ConsumerMessagesClient({ session, contacts = [], myUserI
                     }}
                     conversationState={{
                       pending: isConversationPending,
-                      isLoadingJobRequest: activeJobRequest === undefined,
                     }}
                     jobRequest={activeJobRequest}
                     serviceProposal={activeServiceProposal || undefined}

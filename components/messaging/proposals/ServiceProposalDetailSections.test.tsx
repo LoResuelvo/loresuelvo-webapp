@@ -44,7 +44,7 @@ describe("ServiceProposalDetail Sections", () => {
       expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
       expect(screen.getByText("Plomería")).toBeInTheDocument();
       expect(screen.getByText("Reparación de cañería")).toBeInTheDocument();
-      expect(screen.getByText("1 h 30 min")).toBeInTheDocument();
+      expect(screen.getByText("Dura aproximadamente 1 h 30 min")).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: /ver conversación/i }));
       expect(onViewConversation).toHaveBeenCalledWith(100);

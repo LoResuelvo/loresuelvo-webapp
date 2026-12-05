@@ -3,13 +3,11 @@
 import { FilePlus2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/infrastructure/i18n/translations";
-import { formatSummaryAmount } from "@/lib/payments/payment-utils";
 import type { JobRequestInfo, ServiceProposalSummary } from "@/domain/messaging/types";
 
 export interface ChatHeaderActionsState {
   pending?: boolean;
   isProvider?: boolean;
-  isLoadingJobRequest?: boolean;
 }
 
 export interface ChatHeaderActionHandlers {
@@ -34,12 +32,17 @@ export function ChatHeaderActions({
 }: ChatHeaderActionsProps) {
   const pending = conversationState?.pending ?? false;
   const isProvider = conversationState?.isProvider ?? false;
-  const isLoadingJobRequest = conversationState?.isLoadingJobRequest ?? false;
   const onAccept = actions?.onAccept;
   const onViewJobRequest = actions?.onViewJobRequest;
   const onOpenProposal = actions?.onOpenProposal;
   const onCreateProposal = actions?.onCreateProposal;
   const awaitsProposal = serviceProposal === null || serviceProposal?.status === "rejected";
+  const asksToReview = serviceProposal?.status === "pending" && !isProvider;
+  const openProposalLabel = asksToReview
+    ? t.messaging.hiringStatus.reviewProposal
+    : serviceProposal?.status === "accepted"
+      ? t.messaging.hiringStatus.viewJob
+      : t.messaging.hiringStatus.viewProposal;
   return (
     <>
       {onCreateProposal && awaitsProposal && (
@@ -55,53 +58,33 @@ export function ChatHeaderActions({
         </Button>
       )}
 
-      {serviceProposal && serviceProposal.status === "pending" && onOpenProposal && (
+      {serviceProposal && serviceProposal.status !== "rejected" && onOpenProposal && (
         <Button
-          variant="outline"
+          variant={asksToReview ? "brand" : "outline"}
           size="sm"
           onClick={onOpenProposal}
-          className="h-8 px-2.5 sm:px-3 text-xs font-semibold border-brand-accent bg-brand-accent-soft text-brand-accent-fg hover:bg-brand-accent/30 cursor-pointer gap-1.5 shrink-0 tabular-nums"
-          aria-label={t.messaging.serviceProposal.headerPendingChipLabel}
+          className="h-9 shrink-0"
         >
-          <span className="w-2 h-2 rounded-full bg-brand-accent shrink-0" aria-hidden="true" />
-          <span className="hidden sm:inline">
-            {isProvider
-              ? t.messaging.serviceProposal.headerPendingProviderChip
-              : t.messaging.serviceProposal.headerPendingChip}
-          </span>
-          <span className="font-bold">{formatSummaryAmount(serviceProposal.amountCents)}</span>
+          {openProposalLabel}
         </Button>
       )}
 
-      {isLoadingJobRequest ? (
+      {jobRequest && (!pending || !isProvider || !onAccept) && (
         <Button
-          variant="brandSecondary"
-          disabled
-          className="animate-pulse opacity-70"
+          variant="outline"
+          size="sm"
+          onClick={onViewJobRequest}
+          aria-label={t.messaging.viewJobRequestLabel}
+          className="h-9 shrink-0"
         >
           {t.messaging.viewJobRequest}
         </Button>
-      ) : (
-        <>
-          {jobRequest && (!pending || !isProvider || !onAccept) && (
-            <Button
-              variant="brandSecondary"
-              onClick={onViewJobRequest}
-              aria-label={t.messaging.viewJobRequestLabel}
-            >
-              {t.messaging.viewJobRequest}
-            </Button>
-          )}
+      )}
 
-          {pending && onAccept && (
-            <Button
-              variant="brandSecondary"
-              onClick={onAccept}
-            >
-              {t.messaging.viewJobRequest}
-            </Button>
-          )}
-        </>
+      {pending && onAccept && (
+        <Button variant="brandSecondary" onClick={onAccept}>
+          {t.messaging.viewJobRequest}
+        </Button>
       )}
     </>
   );

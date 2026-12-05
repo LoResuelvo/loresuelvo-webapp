@@ -108,72 +108,59 @@ describe("ChatHeader", () => {
     expect(screen.getByTestId("job-request-created-date")).toHaveTextContent("24/10/2026");
   });
 
-  it("shows pending proposal chip when serviceProposal is pending and calls onOpenProposal", () => {
-    const handleOpenProposal = vi.fn();
+  const proposal = {
+    id: 42,
+    conversationId: 10,
+    amountCents: 3000000,
+    scheduledOn: "2026-09-01T15:00:00Z",
+    description: "Reparación",
+    estimatedDurationMinutes: 60,
+    createdOn: "2026-08-18T14:00:00Z",
+    counterpart: { id: 1, role: "provider" as const, name: "Juan", surname: "Perez" },
+  };
+
+  it.each([
+    { status: "pending" as const, isProvider: true, line: /^Le enviaste una propuesta de \$\s30\.000$/, action: "Ver propuesta" },
+    { status: "pending" as const, isProvider: false, line: /^Te enviaron una propuesta de \$\s30\.000$/, action: "Revisar propuesta" },
+    { status: "accepted" as const, isProvider: true, line: "Trabajo acordado: Martes 1 de septiembre, 12:00 hs", action: "Ver trabajo" },
+  ])("tells where the hiring stands and opens it ($status, provider=$isProvider)", ({ status, isProvider, line, action }) => {
+    const onOpenProposal = vi.fn();
     render(
       <ChatHeader
-        contact={{
-          name: "Juan",
-          surname: "Perez",
-        }}
-        conversationState={{
-          pending: false,
-          isProvider: false,
-        }}
-        serviceProposal={{
-          id: 42,
-          conversationId: 10,
-          amountCents: 3000000,
-          scheduledOn: "2026-09-01T15:00:00Z",
-          description: "Reparación",
-          estimatedDurationMinutes: 60,
-          status: "pending",
-          createdOn: "2026-08-18T14:00:00Z",
-          counterpart: { id: 1, role: "provider", name: "Juan", surname: "Perez" },
-        }}
-        actions={{
-          onOpenProposal: handleOpenProposal,
-        }}
+        contact={{ name: "Juan", surname: "Perez" }}
+        conversationState={{ pending: false, isProvider }}
+        serviceProposal={{ ...proposal, status }}
+        actions={{ onOpenProposal }}
       />,
     );
 
-    const chip = screen.getByRole("button", { name: /ver propuesta de servicio pendiente/i });
-    expect(chip).toBeInTheDocument();
-    expect(screen.getByText("$ 30.000")).toBeInTheDocument();
-
-    fireEvent.click(chip);
-    expect(handleOpenProposal).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(line)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: action }));
+    expect(onOpenProposal).toHaveBeenCalledTimes(1);
   });
 
-  it("does not show pending proposal chip when serviceProposal is accepted", () => {
+  it("says when the last proposal was rejected", () => {
     render(
       <ChatHeader
-        contact={{
-          name: "Juan",
-          surname: "Perez",
-        }}
-        conversationState={{
-          pending: false,
-        }}
-        serviceProposal={{
-          id: 42,
-          conversationId: 10,
-          amountCents: 3000000,
-          scheduledOn: "2026-09-01T15:00:00Z",
-          description: "Reparación",
-          estimatedDurationMinutes: 60,
-          status: "accepted",
-          createdOn: "2026-08-18T14:00:00Z",
-          counterpart: { id: 1, role: "provider", name: "Juan", surname: "Perez" },
-        }}
-        actions={{
-          onOpenProposal: vi.fn(),
-        }}
+        contact={{ name: "Juan", surname: "Perez" }}
+        conversationState={{ pending: false, isProvider: true }}
+        serviceProposal={{ ...proposal, status: "rejected" }}
+        actions={{ onOpenProposal: vi.fn() }}
       />,
     );
 
-    expect(
-      screen.queryByRole("button", { name: /ver propuesta de servicio pendiente/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByText("La propuesta fue rechazada")).toBeInTheDocument();
+  });
+
+  it("keeps asking to accept the request while the conversation is pending", () => {
+    render(
+      <ChatHeader
+        contact={{ name: "Juan", surname: "Perez" }}
+        conversationState={{ pending: true, isProvider: true }}
+        serviceProposal={{ ...proposal, status: "pending" }}
+      />,
+    );
+
+    expect(screen.queryByText(/^Le enviaste una propuesta/)).not.toBeInTheDocument();
   });
 });

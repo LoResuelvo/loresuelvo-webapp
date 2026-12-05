@@ -79,7 +79,7 @@ describe("WorkOrderDetailModal", () => {
       expect(screen.getByText("Programada")).toBeInTheDocument();
       expect(screen.getByText("Reparación de cañería en cocina")).toBeInTheDocument();
       expect(screen.getByText("$ 15.000,00")).toBeInTheDocument();
-      expect(screen.getByText("2 h")).toBeInTheDocument();
+      expect(screen.getByTestId("work-order-duration-info")).toHaveTextContent("Dura aproximadamente 2 h");
     });
   });
 

@@ -1,63 +1,45 @@
 "use client";
 
-import React from "react";
 import type { ServiceProposalSummary } from "@/domain/messaging/types";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
 import { t } from "@/infrastructure/i18n/translations";
-import { cn } from "@/lib/utils";
 
 export interface ProposalTimelineActionsProps {
   proposal: ServiceProposalSummary;
   isProvider: boolean;
   onClick: () => void;
-  className?: string;
 }
 
-export function ProposalTimelineActions({
-  proposal,
-  isProvider,
-  onClick,
-  className,
-}: ProposalTimelineActionsProps) {
-  const getButtonContent = () => {
-    if (proposal.status === "pending") {
-      return isProvider
-        ? t.messaging.serviceProposal.viewSentCTA
-        : t.messaging.serviceProposal.reviewAndPayCTA;
-    }
-    if (proposal.status === "accepted") {
-      return t.messaging.serviceProposal.viewAcceptedCTA;
-    }
-    return t.messaging.serviceProposal.viewRejectedCTA;
+function actionLabel(proposal: ServiceProposalSummary, isProvider: boolean): string {
+  const copy = t.messaging.serviceProposal;
+  if (proposal.status === "accepted") return copy.viewAcceptedCTA;
+  if (proposal.status === "rejected") return copy.viewRejectedCTA;
+  return isProvider ? copy.viewSentCTA : copy.reviewAndPayCTA;
+}
+
+export function ProposalTimelineActions({ proposal, isProvider, onClick }: ProposalTimelineActionsProps) {
+  const label = actionLabel(proposal, isProvider);
+  const open = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    onClick();
   };
 
-  const getButtonVariant = () => {
-    if (proposal.status === "pending" && !isProvider) {
-      return "brand" as const;
-    }
-    return "outline" as const;
-  };
+  if (proposal.status === "rejected") {
+    return (
+      <button
+        type="button"
+        onClick={open}
+        className="rounded-sm text-small font-semibold text-brand-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      >
+        {label}
+      </button>
+    );
+  }
 
+  const asksToPay = proposal.status === "pending" && !isProvider;
   return (
-    <Button
-      type="button"
-      variant={getButtonVariant()}
-      size="action"
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick();
-      }}
-      className={cn(
-        "w-full h-10 py-2 text-body font-semibold rounded-md cursor-pointer gap-1.5",
-        proposal.status === "pending" && !isProvider
-          ? "bg-brand-primary text-white hover:bg-brand-primary/90"
-          : "hover:bg-muted/60",
-        className,
-      )}
-    >
-      <span>{getButtonContent()}</span>
-      <ArrowRight className="w-4 h-4 shrink-0" />
+    <Button type="button" variant={asksToPay ? "brand" : "outline"} onClick={open} className="h-10 px-4 text-body font-semibold">
+      {label}
     </Button>
   );
 }

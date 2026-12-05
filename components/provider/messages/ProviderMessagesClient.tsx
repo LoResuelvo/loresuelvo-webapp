@@ -100,7 +100,6 @@ export default function ProviderMessagesClient({ session, contacts = [], myUserI
                     conversationState={{
                       pending: isContactPending,
                       isProvider: true,
-                      isLoadingJobRequest: activeJobRequest === undefined,
                     }}
                     jobRequest={activeJobRequest ? {
                       title: activeJobRequest.title,

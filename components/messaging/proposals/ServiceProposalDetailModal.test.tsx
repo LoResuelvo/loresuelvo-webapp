@@ -76,7 +76,7 @@ describe("ServiceProposalDetailModal", () => {
     expect(screen.getByText("Plomería")).toBeInTheDocument();
     expect(screen.getByText("Pendiente")).toBeInTheDocument();
     expect(screen.getByText("Reparación de cañería de agua en cocina")).toBeInTheDocument();
-    expect(screen.getByText("1 h 30 min")).toBeInTheDocument();
+    expect(screen.getByText("Dura aproximadamente 1 h 30 min")).toBeInTheDocument();
   });
 
   it("calls onViewConversation when clicking 'Ver conversación'", async () => {

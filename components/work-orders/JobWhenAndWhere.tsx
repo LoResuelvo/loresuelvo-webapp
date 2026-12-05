@@ -1,8 +1,7 @@
 import { CalendarDays, MapPin, Navigation } from "lucide-react";
-import { Duration } from "@/domain/shared/Duration";
 import type { ServiceAddress } from "@/domain/messaging/types";
 import { t } from "@/infrastructure/i18n/translations";
-import { formatCompactDateTime } from "@/lib/date/date-utils";
+import { describeJobSchedule } from "@/lib/date/job-schedule";
 import { formatJobRequestAddress, jobRequestMapsUrl } from "@/components/messaging/job-request-formatters";
 
 interface JobWhenAndWhereProps {
@@ -13,6 +12,15 @@ interface JobWhenAndWhereProps {
   hasAddressError: boolean;
 }
 
+function SectionLabel({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
+  return (
+    <h4 className="flex items-center gap-2 text-small font-medium text-muted-foreground">
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {children}
+    </h4>
+  );
+}
+
 export function JobWhenAndWhere({
   scheduledOn,
   estimatedDurationMinutes,
@@ -20,53 +28,47 @@ export function JobWhenAndWhere({
   isAddressLoading,
   hasAddressError,
 }: JobWhenAndWhereProps) {
-  const duration = Duration.format(estimatedDurationMinutes);
+  const schedule = describeJobSchedule(scheduledOn, estimatedDurationMinutes);
   const formattedAddress = formatJobRequestAddress(address);
   const mapsUrl = jobRequestMapsUrl(address);
 
   return (
-    <dl className="grid gap-3 rounded-lg bg-brand-neutral px-4 py-3 sm:grid-cols-[auto_1fr] sm:gap-x-4">
-      <dt className="flex items-center gap-2 text-caption font-medium text-muted-foreground">
-        <CalendarDays className="h-4 w-4" aria-hidden="true" />
-        {t.workOrderDetail.whenLabel}
-      </dt>
-      <dd className="text-body font-medium text-foreground tabular-nums">
-        <span>{formatCompactDateTime(scheduledOn)}</span>
-        {duration && (
-          <>
-            <span aria-hidden="true"> · </span>
-            <span data-testid="work-order-duration-info">{duration}</span>
-          </>
+    <div className="grid gap-5 border-y border-brand-line py-4 sm:grid-cols-2">
+      <section className="space-y-1">
+        <SectionLabel icon={CalendarDays}>{t.workOrderDetail.whenLabel}</SectionLabel>
+        <p className="text-body-lg font-semibold text-foreground">{schedule.day}</p>
+        <p className="text-body text-foreground tabular-nums">{schedule.hours}</p>
+        {schedule.duration && (
+          <p data-testid="work-order-duration-info" className="text-small text-muted-foreground">
+            {schedule.duration}
+          </p>
         )}
-      </dd>
+      </section>
 
-      <dt className="flex items-center gap-2 text-caption font-medium text-muted-foreground">
-        <MapPin className="h-4 w-4" aria-hidden="true" />
-        {t.workOrderDetail.whereLabel}
-      </dt>
-      <dd data-testid="job-address" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-body text-foreground">
+      <section data-testid="job-address" className="space-y-1">
+        <SectionLabel icon={MapPin}>{t.workOrderDetail.whereLabel}</SectionLabel>
         {isAddressLoading ? (
-          <span className="text-muted-foreground">{t.workOrderDetail.addressLoading}</span>
+          <p className="text-body text-muted-foreground">{t.workOrderDetail.addressLoading}</p>
         ) : hasAddressError ? (
-          <span className="text-muted-foreground">{t.workOrderDetail.addressUnavailable}</span>
+          <p className="text-body text-muted-foreground">{t.workOrderDetail.addressUnavailable}</p>
         ) : (
           <>
-            <span className="font-medium">{formattedAddress}</span>
+            <p className="text-body-lg font-semibold text-foreground">{formattedAddress}</p>
             {mapsUrl && (
               <a
                 href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t.workOrderDetail.directionsLabel(formattedAddress)}
-                className="inline-flex items-center gap-1 text-small font-medium text-brand-secondary underline-offset-2 hover:underline"
+                className="mt-1 inline-flex h-9 items-center gap-2 rounded-md border border-brand-line px-3 text-small font-semibold text-brand-primary hover:bg-brand-neutral focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
-                <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                <Navigation className="h-4 w-4" aria-hidden="true" />
                 {t.workOrderDetail.directions}
               </a>
             )}
           </>
         )}
-      </dd>
-    </dl>
+      </section>
+    </div>
   );
 }

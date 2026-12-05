@@ -27,7 +27,7 @@ describe("WorkOrderSummarySection", () => {
 
     expect(screen.getByText("$ 15.000,00")).toBeInTheDocument();
     expect(screen.getByText("Reparación de cocina")).toBeInTheDocument();
-    expect(screen.getByText("2 h")).toBeInTheDocument();
+    expect(screen.getByTestId("work-order-duration-info")).toHaveTextContent("Dura aproximadamente 2 h");
     expect(screen.getByTestId("work-order-paid-info")).toBeInTheDocument();
     expect(screen.getByTestId("completion-evidence-section")).toBeInTheDocument();
     expect(screen.getByTestId("work-order-review-section")).toBeInTheDocument();

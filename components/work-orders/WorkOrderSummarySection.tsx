@@ -52,11 +52,11 @@ export function WorkOrderSummarySection({
 
       <section aria-labelledby="work-order-agreement-title" className="space-y-1.5">
         <div className="flex items-baseline justify-between gap-4">
-          <h4 id="work-order-agreement-title" className="text-caption font-medium text-muted-foreground">
+          <h4 id="work-order-agreement-title" className="text-small font-medium text-muted-foreground">
             {t.workOrderDetail.agreementTitle}
           </h4>
-          <p className="flex items-baseline gap-1.5">
-            <span className="sr-only">{t.workOrderDetail.totalLabel}</span>
+          <p className="flex items-baseline gap-2">
+            <span className="text-small text-muted-foreground">{t.workOrderDetail.totalLabel}</span>
             <span className="font-amount text-body-lg font-semibold text-foreground">
               {Money.format(Money.create(amountCents))}
             </span>

@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { t } from "@/infrastructure/i18n/translations";
 import type { JobRequestInfo, ServiceProposalSummary } from "@/domain/messaging/types";
 import ChatHeaderActions from "./ChatHeaderActions";
+import { HiringStatusLine } from "./HiringStatusLine";
 
 export interface ChatHeaderContact {
   name: string;
@@ -19,7 +20,6 @@ export interface ChatHeaderContact {
 export interface ChatHeaderConversationState {
   pending?: boolean;
   isProvider?: boolean;
-  isLoadingJobRequest?: boolean;
 }
 
 export interface ChatHeaderActionsHandlers {
@@ -73,12 +73,14 @@ export default function ChatHeader({
             fallbackTestId="chat-header-profile-photo-fallback"
           />
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-brand-primary truncate">
+            <p className="truncate text-body-lg font-semibold text-brand-primary">
               {fullName}
             </p>
-            {pending && (
-              <p className="text-caption text-brand-accent-fg">{t.messaging.waitingAcceptance}</p>
-            )}
+            {pending ? (
+              <p className="text-small text-brand-accent-fg">{t.messaging.waitingAcceptance}</p>
+            ) : serviceProposal ? (
+              <HiringStatusLine proposal={serviceProposal} isProvider={conversationState?.isProvider ?? false} />
+            ) : null}
           </div>
 
           <ChatHeaderActions

@@ -22,6 +22,21 @@ const DAYS_OF_WEEK = [
 
 const SHORT_DAYS_OF_WEEK = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 
+const MONTHS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export type DateInput = string | Date | null | undefined;
@@ -120,6 +135,19 @@ export function formatCompactDateTime(input: DateInput): string {
   const date = toValidDate(input);
   if (!date) return "";
   return `${formatCompactDate(date)} · ${formatTime(date)}`;
+}
+
+export function formatLongDate(input: DateInput): string {
+  const date = toValidDate(input);
+  if (!date) return "";
+  const { month, day, weekdayIndex } = getPlatformDateParts(date);
+  return `${DAYS_OF_WEEK[weekdayIndex]} ${day} de ${MONTHS[month - 1]}`;
+}
+
+export function formatEndTime(input: DateInput, durationMinutes: number): string {
+  const date = toValidDate(input);
+  if (!date) return "";
+  return formatTime(new Date(date.getTime() + durationMinutes * 60_000));
 }
 
 /**

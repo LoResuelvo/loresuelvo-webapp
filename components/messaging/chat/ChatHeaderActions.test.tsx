@@ -3,50 +3,73 @@ import { describe, expect, it, vi } from "vitest";
 import ChatHeaderActions from "./ChatHeaderActions";
 
 describe("ChatHeaderActions", () => {
-  it("renders pending proposal chip and calls onOpenProposal when clicked", () => {
-    const handleOpenProposal = vi.fn();
+  it("asks the consumer to review a pending proposal", () => {
+    const onOpenProposal = vi.fn();
+    const pendingProposal = {
+      id: 42,
+      conversationId: 10,
+      amountCents: 3000000,
+      scheduledOn: "2026-09-01T15:00:00Z",
+      description: "Reparación",
+      estimatedDurationMinutes: 60,
+      status: "pending" as const,
+      createdOn: "2026-08-18T14:00:00Z",
+      counterpart: { id: 1, role: "provider" as const, name: "Juan", surname: "Perez" },
+    };
+    const { rerender } = render(
+      <ChatHeaderActions
+        conversationState={{ pending: false, isProvider: false }}
+        serviceProposal={pendingProposal}
+        actions={{ onOpenProposal }}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Revisar propuesta" }));
+    expect(onOpenProposal).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <ChatHeaderActions
+        conversationState={{ pending: false, isProvider: true }}
+        serviceProposal={pendingProposal}
+        actions={{ onOpenProposal }}
+      />
+    );
+    expect(screen.queryByRole("button", { name: "Revisar propuesta" })).not.toBeInTheDocument();
+  });
+
+  it("shows no action while the request and proposals are still loading", () => {
+    const { container } = render(
+      <ChatHeaderActions
+        conversationState={{ pending: false, isProvider: true }}
+        jobRequest={undefined}
+        serviceProposal={undefined}
+        actions={{ onCreateProposal: vi.fn(), onViewJobRequest: vi.fn() }}
+      />
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("only offers to see the job once the proposal was accepted", () => {
     render(
       <ChatHeaderActions
-        conversationState={{
-          pending: false,
-          isProvider: false,
-        }}
+        conversationState={{ pending: false, isProvider: true }}
         serviceProposal={{
           id: 42,
           conversationId: 10,
           amountCents: 3000000,
-          scheduledOn: "2026-09-01T15:00:00Z",
+          scheduledOn: "2026-12-09T15:30:00Z",
           description: "Reparación",
           estimatedDurationMinutes: 60,
-          status: "pending",
-          createdOn: "2026-08-18T14:00:00Z",
-          counterpart: { id: 1, role: "provider", name: "Juan", surname: "Perez" },
+          status: "accepted",
+          createdOn: "2026-12-01T14:00:00Z",
+          counterpart: { id: 1, role: "consumer", name: "Lucía", surname: "Torres" },
         }}
-        actions={{
-          onOpenProposal: handleOpenProposal,
-        }}
+        actions={{ onOpenProposal: vi.fn(), onCreateProposal: vi.fn() }}
       />
     );
 
-    const chip = screen.getByRole("button", { name: /ver propuesta de servicio pendiente/i });
-    expect(chip).toBeInTheDocument();
-    expect(screen.getByText("$ 30.000")).toBeInTheDocument();
-
-    fireEvent.click(chip);
-    expect(handleOpenProposal).toHaveBeenCalledTimes(1);
-  });
-
-  it("renders loading state when isLoadingJobRequest is true", () => {
-    render(
-      <ChatHeaderActions
-        conversationState={{
-          pending: false,
-          isLoadingJobRequest: true,
-        }}
-      />
-    );
-
-    expect(screen.getByRole("button", { name: /ver solicitud/i })).toBeDisabled();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Ver trabajo"]);
   });
 
   it("renders view job request button and calls onViewJobRequest", () => {

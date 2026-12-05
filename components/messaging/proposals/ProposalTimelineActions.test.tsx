@@ -12,74 +12,21 @@ const mockProposal: ServiceProposalSummary = {
   estimatedDurationMinutes: 60,
   status: "pending",
   createdOn: "2026-08-18T14:22:00Z",
-  counterpart: {
-    id: 5,
-    role: "provider",
-    name: "Juan",
-    surname: "Pérez",
-  },
+  counterpart: { id: 5, role: "provider", name: "Juan", surname: "Pérez" },
 };
 
 describe("ProposalTimelineActions", () => {
-  it("renders 'Revisar y pagar seña' for consumer when pending", () => {
-    render(
-      <ProposalTimelineActions
-        proposal={mockProposal}
-        isProvider={false}
-        onClick={vi.fn()}
-      />
-    );
+  it.each([
+    { status: "pending" as const, isProvider: false, label: "Revisar y pagar seña" },
+    { status: "pending" as const, isProvider: true, label: "Ver propuesta" },
+    { status: "accepted" as const, isProvider: false, label: "Ver trabajo" },
+    { status: "rejected" as const, isProvider: true, label: "Ver propuesta" },
+  ])("offers '$label' for a $status proposal (provider=$isProvider)", ({ status, isProvider, label }) => {
+    const onClick = vi.fn();
+    render(<ProposalTimelineActions proposal={{ ...mockProposal, status }} isProvider={isProvider} onClick={onClick} />);
 
-    expect(screen.getByRole("button", { name: /revisar y pagar seña/i })).toBeInTheDocument();
-  });
+    fireEvent.click(screen.getByRole("button", { name: label }));
 
-  it("renders 'Ver propuesta enviada' for provider when pending", () => {
-    render(
-      <ProposalTimelineActions
-        proposal={mockProposal}
-        isProvider={true}
-        onClick={vi.fn()}
-      />
-    );
-
-    expect(screen.getByRole("button", { name: /ver propuesta enviada/i })).toBeInTheDocument();
-  });
-
-  it("renders 'Ver propuesta aceptada' when accepted", () => {
-    render(
-      <ProposalTimelineActions
-        proposal={{ ...mockProposal, status: "accepted" }}
-        isProvider={false}
-        onClick={vi.fn()}
-      />
-    );
-
-    expect(screen.getByRole("button", { name: /ver propuesta aceptada/i })).toBeInTheDocument();
-  });
-
-  it("renders 'Ver propuesta rechazada' when rejected", () => {
-    render(
-      <ProposalTimelineActions
-        proposal={{ ...mockProposal, status: "rejected" }}
-        isProvider={false}
-        onClick={vi.fn()}
-      />
-    );
-
-    expect(screen.getByRole("button", { name: /ver propuesta rechazada/i })).toBeInTheDocument();
-  });
-
-  it("calls onClick when clicked", () => {
-    const handleClick = vi.fn();
-    render(
-      <ProposalTimelineActions
-        proposal={mockProposal}
-        isProvider={false}
-        onClick={handleClick}
-      />
-    );
-
-    fireEvent.click(screen.getByRole("button"));
-    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

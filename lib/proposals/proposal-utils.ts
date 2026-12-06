@@ -1,5 +1,5 @@
 import { Money } from "@/domain/shared/Money";
-import { formatCompactDateTime, formatTime } from "@/lib/date/date-utils";
+import { differenceInPlatformCalendarDays, formatCompactDateTime, formatTime } from "@/lib/date/date-utils";
 
 export function formatAmountCents(amountCents: number): string {
   return Money.format(Money.create(amountCents));
@@ -13,15 +13,11 @@ export function formatProposalTime(isoDate: string): string {
   return formatTime(isoDate);
 }
 
-/**
- * Next jobs first (soonest at the top), then the ones whose date already
- * passed, most recent first.
- */
-export function orderUpcomingFirst<T extends { scheduledOn: string }>(items: readonly T[], now: Date = new Date()): T[] {
+export function jobsFromToday<T extends { scheduledOn: string }>(items: readonly T[], now: Date = new Date()): T[] {
   const time = (item: T) => new Date(item.scheduledOn).getTime();
-  const upcoming = items.filter((item) => time(item) >= now.getTime()).sort((a, b) => time(a) - time(b));
-  const past = items.filter((item) => time(item) < now.getTime()).sort((a, b) => time(b) - time(a));
-  return [...upcoming, ...past];
+  return items
+    .filter((item) => differenceInPlatformCalendarDays(now, new Date(item.scheduledOn)) <= 0)
+    .sort((a, b) => time(a) - time(b));
 }
 
 const normalizeForSearch = (text: string) =>

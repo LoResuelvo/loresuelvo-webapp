@@ -4,7 +4,7 @@ import {
   formatScheduledOn,
   getStatusBadge,
   matchesProposalSearch,
-  orderUpcomingFirst,
+  jobsFromToday,
 } from "./proposal-utils";
 
 test("formatAmountCents correctly formats cents to currency", () => {
@@ -23,17 +23,17 @@ test("getStatusBadge returns correct label and variant", () => {
   expect(getStatusBadge("unknown")).toEqual({ label: "unknown", variant: "default" });
 });
 
-describe("orderUpcomingFirst", () => {
-  it("lists the next jobs first and the past ones after, most recent first", () => {
-    const now = new Date("2026-12-04T12:00:00Z");
+describe("jobsFromToday", () => {
+  it("keeps today's and later jobs, soonest first", () => {
+    const now = new Date("2026-12-04T18:00:00Z");
     const jobs = [
-      { id: "past-old", scheduledOn: "2026-10-02T14:30:00Z" },
-      { id: "next-later", scheduledOn: "2026-12-09T12:30:00Z" },
-      { id: "past-recent", scheduledOn: "2026-12-02T22:00:00Z" },
-      { id: "next-soon", scheduledOn: "2026-12-05T09:00:00Z" },
+      { id: "past", scheduledOn: "2026-12-02T22:00:00Z" },
+      { id: "later", scheduledOn: "2026-12-09T12:30:00Z" },
+      { id: "earlier-today", scheduledOn: "2026-12-04T12:00:00Z" },
+      { id: "tomorrow", scheduledOn: "2026-12-05T09:00:00Z" },
     ];
 
-    expect(orderUpcomingFirst(jobs, now).map((job) => job.id)).toEqual(["next-soon", "next-later", "past-recent", "past-old"]);
+    expect(jobsFromToday(jobs, now).map((job) => job.id)).toEqual(["earlier-today", "tomorrow", "later"]);
   });
 });
 

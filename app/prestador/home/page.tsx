@@ -6,6 +6,12 @@ import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
 import { getCurrentUserAction } from "@/app/api/me/actions";
 import { ProviderCurrentUser } from "@/domain/user/types";
+import { getProviderPerformanceSummary } from "@/application/provider/get-provider-performance-summary";
+import { ApiProviderActivityRepository } from "@/infrastructure/repositories/provider/api-provider-activity-repository";
+import { ApiProviderCollectionRepository } from "@/infrastructure/repositories/provider/api-provider-collection-repository";
+import { ApiProviderReputationRepository } from "@/infrastructure/repositories/provider/api-provider-reputation-repository";
+import { listMyWorkOrdersAction } from "@/app/work-orders/actions";
+import { jobsAwaitingPayment } from "@/domain/work-order/awaiting-payment";
 
 import { logger } from "@/infrastructure/logging/logger";
 
@@ -31,7 +37,15 @@ export default async function PrestadorHomePage() {
   }
 
   const providerHomeRepo = new ApiProviderHomeRepository();
-  const dashboard = await getProviderDashboard(session?.user.id ?? "", providerHomeRepo);
+  const [dashboard, performance, workOrders] = await Promise.all([
+    getProviderDashboard(session?.user.id ?? "", providerHomeRepo),
+    getProviderPerformanceSummary({
+      activity: new ApiProviderActivityRepository(),
+      collections: new ApiProviderCollectionRepository(),
+      reputation: new ApiProviderReputationRepository(),
+    }),
+    listMyWorkOrdersAction(),
+  ]);
 
   let acceptedProposals: ServiceProposalSummary[] = [];
   try {
@@ -51,6 +65,8 @@ export default async function PrestadorHomePage() {
       categoryName={categoryName}
       workRequests={dashboard.workRequests}
       scheduledJobs={acceptedProposals}
+      awaitingPayment={workOrders.ok ? jobsAwaitingPayment(acceptedProposals, workOrders.workOrders) : []}
+      performance={performance}
     />
   );
 }

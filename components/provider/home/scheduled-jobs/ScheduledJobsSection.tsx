@@ -5,13 +5,15 @@ import { ROUTES } from "@/lib/routes";
 import { useState } from "react";
 import { t } from "@/infrastructure/i18n/translations";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
-import { ProposalCard } from "@/components/messaging/proposals/ProposalCard";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { useRouter } from "next/navigation";
 import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
 import { Button } from "@/components/ui/button";
-import { orderUpcomingFirst } from "@/lib/proposals/proposal-utils";
+import { jobsFromToday } from "@/lib/proposals/proposal-utils";
 import { useRealtimeProposalList } from "@/components/messaging/proposals/useRealtimeProposalList";
+import { UpcomingJobCard } from "./UpcomingJobCard";
+
+const VISIBLE_JOBS = 4;
 
 interface ScheduledJobsSectionProps {
   jobs: ServiceProposalSummary[];
@@ -31,6 +33,10 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
   const router = useRouter();
 
   const selectedJob = scheduledJobs.find((job) => job.id === selectedJobId) ?? null;
+  const upcomingJobs = jobsFromToday(scheduledJobs);
+  const visibleJobs = upcomingJobs.slice(0, VISIBLE_JOBS);
+  const hiddenJobsExist = upcomingJobs.length > VISIBLE_JOBS;
+  const copy = t.providerHome.scheduledJobsSection;
 
   return (
     <>
@@ -40,15 +46,19 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
         aria-label={t.providerHome.scheduledJobsSection.ariaLabel}
         className="min-w-0 rounded-lg border border-brand-line bg-white p-4 sm:p-6"
       >
-        <div className="mb-5 border-b border-border pb-5">
-          <h2
-            id="scheduled-jobs-title"
-            className="font-heading text-xl font-semibold text-brand-primary"
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <h2 id="scheduled-jobs-title" className="font-heading text-xl font-semibold text-brand-primary">
+              {copy.title}
+            </h2>
+            <p className="mt-1 text-body leading-relaxed text-muted-foreground">{copy.description}</p>
+          </div>
+          <Link
+            href={ROUTES.provider.jobs}
+            className="inline-flex min-h-10 items-center text-body font-semibold text-brand-secondary underline-offset-4 hover:underline"
           >
-            {t.providerHome.scheduledJobsSection.title}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.providerHome.overview.jobsDescription}</p>
-          <Link href={ROUTES.provider.jobs} className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-brand-secondary underline-offset-4 hover:underline">{t.providerHome.overview.viewJobs}</Link>
+            {hiddenJobsExist ? copy.viewAll(upcomingJobs.length) : t.providerHome.overview.viewJobs}
+          </Link>
         </div>
 
         {refreshError && (
@@ -65,21 +75,15 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
           </div>
         )}
 
-        {scheduledJobs.length === 0 ? (
-          <p className="rounded-md border border-dashed border-brand-line bg-brand-neutral/40 px-4 py-8 text-center text-sm leading-relaxed text-muted-foreground">{t.providerHome.scheduledJobsSection.emptyState}</p>
+        {visibleJobs.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-brand-line px-4 py-8 text-center text-body leading-relaxed text-muted-foreground">
+            {copy.emptyState}
+          </p>
         ) : (
-          <ul
-            aria-label={t.providerHome.scheduledJobsSection.listLabel}
-            className="flex flex-col gap-4"
-          >
-            {orderUpcomingFirst(scheduledJobs).map((job) => (
+          <ul aria-label={copy.listLabel} className="grid gap-4 sm:grid-cols-2">
+            {visibleJobs.map((job) => (
               <li key={job.id}>
-                <ProposalCard 
-                  proposal={job} 
-                  isProvider={true} 
-                  showStatus={false}
-                  onClick={() => setSelectedJobId(job.id)}
-                />
+                <UpcomingJobCard job={job} onOpen={() => setSelectedJobId(job.id)} />
               </li>
             ))}
           </ul>

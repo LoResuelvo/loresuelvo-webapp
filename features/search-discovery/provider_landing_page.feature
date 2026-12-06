@@ -17,7 +17,7 @@ Feature: Dashboard del Prestador
     Given que ingreso a la HomePage como prestador
     When se carga la pantalla principal
     Then visualizo la sección "Solicitudes de Trabajo"
-    And visualizo el mensaje "Todavía no tienes ninguna solicitud de trabajo :("
+    And visualizo el mensaje "Cuando un cliente te pida un trabajo, lo vas a ver acá."
 
   Scenario: 02.2-HPP Verificar solicitudes de trabajo
     Given que ingreso a la HomePage como prestador con solicitudes
@@ -36,8 +36,8 @@ Feature: Dashboard del Prestador
   Scenario: 03-HPP Verificar trabajos agendados
     Given que ingreso a la HomePage como prestador con trabajos agendados
     When se carga la pantalla principal
-    Then visualizo la sección "Trabajos Agendados"
-    And visualizo una lista de trabajos agendados
+    Then visualizo la sección "Próximos trabajos"
+    And visualizo una lista de próximos trabajos
     And cada trabajo muestra el título del trabajo
     And cada trabajo muestra el cliente asociado
     And cada trabajo muestra la fecha y hora programada
@@ -53,6 +53,6 @@ Feature: Dashboard del Prestador
     Given que la API aún no se encuentra disponible
     When ingreso a la HomePage como prestador con datos simulados
     Then visualizo la sección "Solicitudes de Trabajo" con datos simulados
-    And visualizo la sección "Trabajos Agendados" con datos simulados
+    And visualizo la sección "Próximos trabajos" con datos simulados
     And visualizo el panel de ingresos con datos simulados
     And todas las secciones renderizan correctamente utilizando datos mockeados

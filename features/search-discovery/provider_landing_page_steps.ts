@@ -185,8 +185,8 @@ Given("que ingreso a la HomePage como prestador con trabajos agendados", async f
   await this.page.goto(APP_URL + ROUTES.provider.home, { waitUntil: "networkidle" });
 });
 
-Then("visualizo una lista de trabajos agendados", async function (this: CustomWorld) {
-  const list = this.page.getByRole("list", { name: "Lista de trabajos agendados" });
+Then("visualizo una lista de próximos trabajos", async function (this: CustomWorld) {
+  const list = this.page.getByRole("list", { name: "Lista de próximos trabajos" });
   await list.waitFor({ state: "visible" });
   const jobsCount = await list.getByRole("listitem").count();
   assert.ok(jobsCount > 0, "No se visualiza ningún trabajo agendado");
@@ -194,7 +194,7 @@ Then("visualizo una lista de trabajos agendados", async function (this: CustomWo
 
 async function assertEveryScheduledJobHasField(world: CustomWorld, field: string, fieldLabel: string) {
   const jobs = world.page
-    .getByRole("list", { name: "Lista de trabajos agendados" })
+    .getByRole("list", { name: "Lista de próximos trabajos" })
     .getByRole("listitem");
   const jobsCount = await jobs.count();
 
@@ -350,8 +350,8 @@ Then("visualizo la sección {string} con datos simulados", async function (this:
     assert.ok(itemsCount > 0, "La lista de solicitudes está vacía");
   }
 
-  if (sectionName === "Trabajos Agendados") {
-    const list = section.getByRole("list", { name: "Lista de trabajos agendados" });
+  if (sectionName === "Próximos trabajos") {
+    const list = section.getByRole("list", { name: "Lista de próximos trabajos" });
     await list.waitFor({ state: "visible" });
     const itemsCount = await list.getByRole("listitem").count();
     assert.ok(itemsCount > 0, "La lista de trabajos agendados está vacía");
@@ -383,6 +383,6 @@ Then("todas las secciones renderizan correctamente utilizando datos mockeados", 
   const workRequestsSection = this.page.getByRole("region", { name: "Solicitudes de Trabajo" });
   assert.ok(await workRequestsSection.isVisible(), "La sección de solicitudes no es visible");
 
-  const scheduledJobsSection = this.page.getByRole("region", { name: "Trabajos Agendados" });
+  const scheduledJobsSection = this.page.getByRole("region", { name: "Próximos trabajos" });
   assert.ok(await scheduledJobsSection.isVisible(), "La sección de trabajos agendados no es visible");
 });

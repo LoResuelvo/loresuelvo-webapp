@@ -139,6 +139,7 @@ Then("el nombre se centra verticalmente respecto al avatar", async function (thi
 });
 
 Given("que ingreso a la HomePage como prestador con propuestas aceptadas", async function (this: CustomWorld) {
+  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
   await setSession(this, "provider");
   await this.stubGet("/job-requests", []);
   await this.stubGet("/service-proposals", [
@@ -146,7 +147,7 @@ Given("que ingreso a la HomePage como prestador con propuestas aceptadas", async
       id: 1,
       conversation_id: 1,
       amount_cents: 1000,
-      scheduled_on: "2026-07-05T09:30:00Z",
+      scheduled_on: nextWeek,
       description: "1",
       status: "accepted",
       created_on: "2026-07-01T00:00:00Z",
@@ -157,7 +158,7 @@ Given("que ingreso a la HomePage como prestador con propuestas aceptadas", async
       id: 2,
       conversation_id: 2,
       amount_cents: 1000,
-      scheduled_on: "2026-07-05T09:30:00Z",
+      scheduled_on: nextWeek,
       description: "2",
       status: "pending",
       created_on: "2026-07-02T00:00:00Z",
@@ -169,8 +170,8 @@ Given("que ingreso a la HomePage como prestador con propuestas aceptadas", async
 });
 
 Then("no se muestran propuestas pendientes ni rechazadas en esa sección", async function (this: CustomWorld) {
-  const pendingCount = await this.page.getByRole("region", { name: "Trabajos Agendados" }).getByText("Pendiente").count();
-  const rejectedCount = await this.page.getByRole("region", { name: "Trabajos Agendados" }).getByText("Rechazada").count();
+  const pendingCount = await this.page.getByRole("region", { name: "Próximos trabajos" }).getByText("Pendiente").count();
+  const rejectedCount = await this.page.getByRole("region", { name: "Próximos trabajos" }).getByText("Rechazada").count();
   assert.strictEqual(pendingCount, 0, "Hay propuestas pendientes en la sección");
   assert.strictEqual(rejectedCount, 0, "Hay propuestas rechazadas en la sección");
 });

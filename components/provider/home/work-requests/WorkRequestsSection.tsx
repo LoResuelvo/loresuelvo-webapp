@@ -70,18 +70,17 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
         aria-label={t.providerHome.workRequestsSection.ariaLabel}
         className="min-w-0 rounded-lg border border-brand-line bg-white p-4 sm:p-6"
       >
-        <div className="mb-5 border-b border-border pb-5">
-          <h2
-            id="work-requests-title"
-            className="font-heading text-xl font-semibold text-brand-primary"
-          >
+        <div className="mb-4">
+          <h2 id="work-requests-title" className="font-heading text-xl font-semibold text-brand-primary">
             {t.providerHome.workRequestsSection.title}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.providerHome.overview.requestsDescription}</p>
+          <p className="mt-1 text-body leading-relaxed text-muted-foreground">{t.providerHome.overview.requestsDescription}</p>
         </div>
 
         {requests.length === 0 ? (
-          <p className="rounded-md border border-dashed border-brand-line bg-brand-neutral/40 px-4 py-8 text-center text-sm leading-relaxed text-muted-foreground">{t.providerHome.workRequestsSection.emptyState}</p>
+          <p className="rounded-lg border border-dashed border-brand-line px-4 py-6 text-center text-body leading-relaxed text-muted-foreground">
+            {t.providerHome.workRequestsSection.emptyState}
+          </p>
         ) : (
           <ul
             aria-label={t.providerHome.workRequestsSection.listLabel}

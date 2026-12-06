@@ -1,6 +1,6 @@
 import { render, screen, within, fireEvent, act, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import ScheduledJobsSection from "./ScheduledJobsSection";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
 import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
@@ -65,20 +65,25 @@ describe("ScheduledJobsSection", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.mocked(getServiceProposalsAction).mockReset();
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-07-04T12:00:00Z") });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("shows empty state message when there are no scheduled jobs", () => {
     render(<ScheduledJobsSection jobs={[]} />);
 
-    const section = screen.getByRole("region", { name: "Trabajos agendados" });
-    expect(within(section).getByText("Todavía no tenés trabajos agendados.")).toBeInTheDocument();
+    const section = screen.getByRole("region", { name: "Próximos trabajos" });
+    expect(within(section).getByText(t.providerHome.scheduledJobsSection.emptyState)).toBeInTheDocument();
   });
 
-  it("renders scheduled jobs using ProposalCard", () => {
+  it("renders each upcoming job with its client, amount and day", () => {
     render(<ScheduledJobsSection jobs={mockScheduledJobs} />);
 
-    const section = screen.getByRole("region", { name: "Trabajos agendados" });
-    const list = within(section).getByRole("list", { name: "Lista de trabajos agendados" });
+    const section = screen.getByRole("region", { name: "Próximos trabajos" });
+    const list = within(section).getByRole("list", { name: "Lista de próximos trabajos" });
     const items = within(list).getAllByRole("listitem");
 
     expect(items).toHaveLength(2);
@@ -86,15 +91,39 @@ describe("ScheduledJobsSection", () => {
     const carlosJob = items.find((item) => item.textContent?.includes("Carlos Méndez"));
     expect(carlosJob).toBeDefined();
     expect(within(carlosJob!).getByText("Reparación de grifería")).toBeInTheDocument();
-    expect(within(carlosJob!).getByText("$ 45.000,00")).toBeInTheDocument();
-    // Every job here is accepted, so the card does not repeat the status.
+    expect(within(carlosJob!).getByText(/\$\s45\.000/)).toBeInTheDocument();
+    expect(within(carlosJob!).getByText("Domingo 5 de julio")).toBeInTheDocument();
     expect(within(list).queryByText("Aceptada")).not.toBeInTheDocument();
+  });
+
+  it("leaves out past jobs and lists the rest soonest first", () => {
+    const pastJob = { ...mockScheduledJobs[0], id: 9, scheduledOn: "2026-06-20T10:00:00Z", description: "Trabajo viejo" };
+    render(<ScheduledJobsSection jobs={[mockScheduledJobs[1], pastJob, mockScheduledJobs[0]]} />);
+
+    const items = within(screen.getByRole("list", { name: "Lista de próximos trabajos" })).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining("Carlos Méndez"),
+      expect.stringContaining("Laura Pérez"),
+    ]);
+    expect(screen.queryByText("Trabajo viejo")).not.toBeInTheDocument();
+  });
+
+  it("shows the next four jobs and links to all of them", () => {
+    const jobs = Array.from({ length: 5 }, (_, index) => ({
+      ...mockScheduledJobs[0],
+      id: index + 1,
+      scheduledOn: `2026-07-1${index}T10:00:00Z`,
+    }));
+    render(<ScheduledJobsSection jobs={jobs} />);
+
+    expect(within(screen.getByRole("list", { name: "Lista de próximos trabajos" })).getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByRole("link", { name: t.providerHome.scheduledJobsSection.viewAll(5) })).toHaveAttribute("href", "/prestador/trabajos");
   });
 
   it("opens proposal detail modal when clicking a scheduled job card", () => {
     render(<ScheduledJobsSection jobs={mockScheduledJobs} />);
     
-    const cards = screen.getAllByTestId("proposal-card");
+    const cards = screen.getAllByTestId("upcoming-job-card");
     fireEvent.click(cards[0]);
 
     expect(screen.getByTestId("service-proposal-detail-modal")).toBeInTheDocument();
@@ -123,9 +152,9 @@ describe("ScheduledJobsSection", () => {
 
     const user = userEvent.setup();
     render(<ScheduledJobsSection jobs={mockScheduledJobs} />);
-    expect(within(screen.getByRole("list", { name: "Lista de trabajos agendados" }))
+    expect(within(screen.getByRole("list", { name: "Lista de próximos trabajos" }))
       .getAllByRole("listitem")).toHaveLength(2);
-    await user.click(screen.getAllByTestId("proposal-card").find((card) => card.textContent?.includes("Carlos Méndez"))!);
+    await user.click(screen.getAllByTestId("upcoming-job-card").find((card) => card.textContent?.includes("Carlos Méndez"))!);
     const modal = within(screen.getByTestId("service-proposal-detail-modal"));
     expect(modal.getByText("Reparación de grifería")).toBeInTheDocument();
 
@@ -142,7 +171,7 @@ describe("ScheduledJobsSection", () => {
 
     expect(await modal.findByText("Reparación actualizada")).toBeInTheDocument();
     expect(await screen.findByText("Marta Ríos")).toBeInTheDocument();
-    expect(within(screen.getByRole("list", { name: "Lista de trabajos agendados" }))
+    expect(within(screen.getByRole("list", { name: "Lista de próximos trabajos" }))
       .getAllByRole("listitem")).toHaveLength(3);
     expect(modal.queryByText("Reparación de grifería")).not.toBeInTheDocument();
   });
@@ -185,7 +214,7 @@ describe("ScheduledJobsSection", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: t.notifications.refreshError.retry }));
     expect(await screen.findByText("Marta Ríos")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId("scheduled-jobs-refresh-error")).not.toBeInTheDocument());
-    expect(within(screen.getByRole("list", { name: "Lista de trabajos agendados" }))
+    expect(within(screen.getByRole("list", { name: "Lista de próximos trabajos" }))
       .getAllByRole("listitem")).toHaveLength(3);
   });
 });

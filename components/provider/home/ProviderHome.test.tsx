@@ -1,3 +1,4 @@
+import { t } from "@/infrastructure/i18n/translations";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ProviderHome from "./ProviderHome";
@@ -38,13 +39,13 @@ describe("ProviderHome", () => {
     render(<ProviderHome session={mockSession} workRequests={[]} scheduledJobs={[]} />);
 
     const section = screen.getByRole("region", { name: "Solicitudes de trabajo" });
-    expect(within(section).getByText("Todavía no tienes ninguna solicitud de trabajo :(")).toBeInTheDocument();
+    expect(within(section).getByText("Cuando un cliente te pida un trabajo, lo vas a ver acá.")).toBeInTheDocument();
   });
 
   it("shows empty state message when there are no scheduled jobs", () => {
     render(<ProviderHome session={mockSession} workRequests={[]} scheduledJobs={[]} />);
 
-    const section = screen.getByRole("region", { name: "Trabajos agendados" });
-    expect(within(section).getByText("Todavía no tenés trabajos agendados.")).toBeInTheDocument();
+    const section = screen.getByRole("region", { name: "Próximos trabajos" });
+    expect(within(section).getByText(t.providerHome.scheduledJobsSection.emptyState)).toBeInTheDocument();
   });
 });

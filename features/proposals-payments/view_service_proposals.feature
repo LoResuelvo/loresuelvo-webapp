@@ -25,11 +25,11 @@ Feature: US-54 Visualizar propuestas de servicio
     And veo la propuesta "Recarga de gas del split" en "Agenda" con el estado "Aceptada"
     And veo la propuesta "Pintura del living" en "Historial" con el estado "Rechazada"
 
-  Scenario: 04-VPS Prestador ve propuestas aceptadas en Trabajos Agendados
+  Scenario: 04-VPS Prestador ve propuestas aceptadas en Próximos trabajos
     Given que ingreso a la HomePage como prestador con propuestas aceptadas
     When se carga la pantalla principal
-    Then visualizo la sección "Trabajos Agendados"
-    And visualizo una lista de trabajos agendados
+    Then visualizo la sección "Próximos trabajos"
+    And visualizo una lista de próximos trabajos
     And no se muestran propuestas pendientes ni rechazadas en esa sección
 
   Scenario: 05-VPS Consumidor ve propuestas pendientes y aceptadas en su inicio

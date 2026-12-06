@@ -606,12 +606,12 @@ describe("ProposalHistoryView", () => {
       expect(screen.getByText("Rechazada")).toBeInTheDocument();
     });
 
-    it("shows how far each job went", async () => {
+    it("names where each job stands without a separate progress bar", async () => {
       render(<ProposalHistoryView proposals={jobs} isProvider={true} />);
       await screen.findByTestId("tab-pending-to_close");
 
-      expect(screen.getAllByRole("img", { name: /^Paso 4 de 6: Trabajo/ })).toHaveLength(1);
-      expect(screen.getByRole("img", { name: /^Paso 5 de 6: Saldo/ })).toBeInTheDocument();
+      expect(screen.getAllByTestId("job-stage").map((badge) => badge.textContent)).toEqual(["Para informar", "Esperando pago"]);
+      expect(screen.queryByRole("img", { name: /^Paso / })).not.toBeInTheDocument();
     });
 
     it("searches across every tab", async () => {

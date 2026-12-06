@@ -256,15 +256,6 @@ Then("solo veo trabajos en la etapa {string}", async function (this: CustomWorld
   assert.deepStrictEqual([...new Set(await stages.allTextContents())], [stage]);
 });
 
-Then(
-  "el trabajo de {string} está en el paso {string}",
-  async function (this: CustomWorld, fullName: string, step: string) {
-    const progress = jobRow(this, fullName).getByTestId("job-progress");
-    await progress.waitFor({ state: "visible" });
-    assert.match((await progress.getAttribute("aria-label")) ?? "", new RegExp(`: ${step}$`));
-  }
-);
-
 Then("veo el trabajo de {string} marcado {string}", async function (this: CustomWorld, fullName: string, mark: string) {
   const claimMark = jobRow(this, fullName).getByTestId("job-open-claim");
   await claimMark.waitFor({ state: "visible" });

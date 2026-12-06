@@ -1,15 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Flag, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { t } from "@/infrastructure/i18n/translations";
 import { ServiceBalancePayment } from "@/components/payments/ServiceBalancePayment";
 import { createServiceBalanceCheckoutAction } from "@/app/work-orders/actions";
-import { WorkOrderStatus } from "@/domain/work-order/types";
 
 export interface WorkOrderActionsSectionProps {
   workOrderId: number;
-  status: WorkOrderStatus;
+  canPayBalance: boolean;
   amountCents: number;
   canRate: boolean;
   onOpenReview: () => void;
@@ -20,7 +19,7 @@ export interface WorkOrderActionsSectionProps {
 
 export function WorkOrderActionsSection({
   workOrderId,
-  status,
+  canPayBalance,
   amountCents,
   canRate,
   onOpenReview,
@@ -30,7 +29,7 @@ export function WorkOrderActionsSection({
 }: WorkOrderActionsSectionProps) {
   return (
     <>
-      {status === "awaiting_payment" && (
+      {canPayBalance && (
         <ServiceBalancePayment
           workOrderId={workOrderId}
           totalServiceAmountCents={amountCents}
@@ -54,21 +53,19 @@ export function WorkOrderActionsSection({
       )}
 
       {canReportReview && (
-        <div className="pt-2">
-          <Button
+        <div className="-mt-2 flex justify-end">
+          <button
             type="button"
-            variant="outline"
-            className="w-full h-11 rounded-xl text-sm font-semibold gap-2 cursor-pointer"
+            className="rounded-sm text-small font-medium text-muted-foreground underline underline-offset-2 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary disabled:opacity-60"
             data-testid="report-review-button"
             onClick={onReportReview}
             disabled={isReportSubmitting}
             aria-busy={isReportSubmitting}
           >
-            <Flag className="w-4 h-4" />
             {isReportSubmitting
               ? t.workOrderReviewReport.submittingButton
               : t.workOrderReviewReport.reportButton}
-          </Button>
+          </button>
         </div>
       )}
     </>

@@ -1,14 +1,5 @@
-import type { WorkOrderDetail, WorkOrderStatus } from "./types";
+import type { WorkOrderDetail } from "./types";
 import { ScheduledDateTime } from "../shared/ScheduledDateTime";
-
-export type WorkOrderBadgeVariant =
-  | "default"
-  | "secondary"
-  | "destructive"
-  | "outline"
-  | "success"
-  | "warning"
-  | "info";
 
 function isScheduled(order: Pick<WorkOrderDetail, "status">): boolean {
   return order.status === "scheduled";
@@ -53,22 +44,6 @@ function canReview(
   return isConsumer === true && order.status === "paid" && !order.review;
 }
 
-function getStatusBadge(status: WorkOrderStatus | string): {
-  label: string;
-  variant: WorkOrderBadgeVariant;
-} {
-  switch (status) {
-    case "scheduled":
-      return { label: "Programada", variant: "info" };
-    case "awaiting_payment":
-      return { label: "Pendiente de pago", variant: "warning" };
-    case "paid":
-      return { label: "Pagada", variant: "success" };
-    default:
-      return { label: status, variant: "default" };
-  }
-}
-
 export const WorkOrderModule = {
   isScheduled,
   isAwaitingPayment,
@@ -76,7 +51,6 @@ export const WorkOrderModule = {
   canBeCompleted,
   canPayBalance,
   canReview,
-  getStatusBadge,
 };
 
 export const WorkOrder = WorkOrderModule;

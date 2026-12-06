@@ -10,13 +10,14 @@ import { redirect } from "next/navigation";
 export default async function ConsumerClaimsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ operation?: string | string[] }>;
+  searchParams: Promise<{ operation?: string | string[]; claim?: string | string[] }>;
 }) {
   const session = await getAuthService().getSession();
   if (session?.user.role !== "consumer") {
     redirect(session?.user.role === "provider" ? ROUTES.provider.claims : ROUTES.auth.login);
   }
-  const { operation: operationParam } = await searchParams;
+  const { operation: operationParam, claim: claimParam } = await searchParams;
+  const requestedClaimId = typeof claimParam === "string" && /^[1-9][0-9]{0,9}$/.test(claimParam) ? Number(claimParam) : undefined;
   const operation = typeof operationParam === "string" ? operationParam : undefined;
   const orderIdMatch = operation?.match(/^work_order:([1-9][0-9]*)$/);
   const candidateOrderId = orderIdMatch ? Number(orderIdMatch[1]) : undefined;
@@ -41,6 +42,7 @@ export default async function ConsumerClaimsPage({
               references={referencesResult.ok ? referencesResult.data : []}
               initialReference={initialReference}
               requestedReference={operation}
+              initialClaimId={requestedClaimId}
               referencesError={!referencesResult.ok ? referencesResult.error : undefined}
               onCreateClaim={createClaimAction}
               onListClaims={listClaimsAction}

@@ -15,8 +15,8 @@ export interface HiringProgressStepsProps {
 function StepMarker({ item }: { item: HiringProgressItem }) {
   if (item.state === "done") {
     return (
-      <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-secondary text-white" aria-hidden="true">
-        <Check className="h-2.5 w-2.5" strokeWidth={3} />
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-secondary text-white" aria-hidden="true">
+        <Check className="h-3 w-3" strokeWidth={3} />
       </span>
     );
   }
@@ -24,14 +24,13 @@ function StepMarker({ item }: { item: HiringProgressItem }) {
     <span
       aria-hidden="true"
       className={cn(
-        "h-3.5 w-3.5 rounded-full border-2",
-        item.state === "current" ? "border-brand-accent bg-brand-accent" : "border-border bg-white",
+        "block h-5 w-5 rounded-full border-2",
+        item.state === "current" ? "border-brand-primary bg-white" : "border-brand-neutral-strong bg-white",
       )}
     />
   );
 }
 
-/** Compact "Solicitud → Propuesta → Seña → Trabajo → Saldo → Reseña" line. */
 export function HiringProgressSteps({ position, className }: HiringProgressStepsProps) {
   const items = buildHiringProgress(position);
   const labels = t.workOrderDetail.hiringProgress.steps;
@@ -46,13 +45,13 @@ export function HiringProgressSteps({ position, className }: HiringProgressSteps
         <li
           key={item.step}
           aria-current={item.state === "current" ? "step" : undefined}
-          className="relative flex min-w-0 flex-1 flex-col items-center gap-1"
+          className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5"
         >
           {index > 0 && (
             <span
               aria-hidden="true"
               className={cn(
-                "absolute right-1/2 top-[6px] h-0.5 w-full",
+                "absolute right-1/2 top-[9px] h-0.5 w-full",
                 item.state === "upcoming" ? "bg-brand-neutral-strong" : "bg-brand-secondary/60",
               )}
             />
@@ -62,10 +61,11 @@ export function HiringProgressSteps({ position, className }: HiringProgressSteps
           </span>
           <span
             className={cn(
-              "w-full truncate text-center text-[11px] leading-tight",
-              item.state === "current" && "font-semibold text-brand-accent-fg",
+              "w-full truncate text-center text-body-sm leading-tight",
+              item.state !== "current" && "sr-only sm:not-sr-only",
+              item.state === "current" && "font-semibold text-foreground",
               item.state === "done" && "text-muted-foreground",
-              item.state === "upcoming" && "text-muted-foreground/70",
+              item.state === "upcoming" && "text-muted-foreground",
             )}
           >
             {labels[item.step]}

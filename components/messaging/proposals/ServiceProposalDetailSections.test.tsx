@@ -38,6 +38,7 @@ describe("ServiceProposalDetail Sections", () => {
         <ProposalStatusSection
           proposal={proposal}
           onViewConversation={onViewConversation}
+          isProvider={false}
         />
       );
 

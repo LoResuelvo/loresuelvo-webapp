@@ -5,34 +5,13 @@ import { Provider } from "@/domain/provider/Provider";
 import { t } from "@/infrastructure/i18n/translations";
 import { formatDateTime } from "@/lib/date/date-utils";
 import { formatAmountCents } from "@/lib/proposals/proposal-utils";
-import { getHiringPositionForJob } from "@/lib/proposals/hiring-progress";
+import { jobStatusBadge } from "@/lib/proposals/job-status";
 import type { JobEntry } from "@/lib/proposals/job-board";
-import { JobProgressBar } from "./JobProgressBar";
-
-type StatusVariant = "neutral" | "info" | "pending" | "success" | "danger";
 
 export type JobAction = "report_completion" | "pay_balance" | "pay_deposit";
 
 const monthFormatter = new Intl.DateTimeFormat("es-AR", { month: "short" });
 const timeFormatter = new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
-
-function jobStatus({ proposal, stage }: JobEntry, isProvider: boolean): { label: string; variant: StatusVariant } {
-  const copy = t.serviceProposals.jobs.status;
-  if (proposal.status === "pending") return { label: copy.pending(isProvider), variant: isProvider ? "neutral" : "pending" };
-  if (proposal.status === "rejected") return { label: copy.rejected, variant: "danger" };
-  switch (stage) {
-    case "upcoming":
-      return { label: copy.upcoming, variant: "info" };
-    case "to_report":
-      return { label: copy.to_report(isProvider), variant: isProvider ? "pending" : "neutral" };
-    case "awaiting_payment":
-      return { label: copy.awaiting_payment(isProvider), variant: isProvider ? "neutral" : "pending" };
-    case "paid":
-      return { label: copy.paid(isProvider), variant: "success" };
-    default:
-      return { label: copy.accepted, variant: "success" };
-  }
-}
 
 export function jobAction({ proposal, stage }: JobEntry, isProvider: boolean): JobAction | null {
   if (proposal.status === "pending") return isProvider ? null : "pay_deposit";
@@ -63,9 +42,8 @@ export function JobRow({ entry, isProvider, onOpenDetail, onAction }: JobRowProp
   const { counterpart } = proposal;
   const displayName = Provider.getDisplayName(counterpart) || "Usuario";
   const scheduledOn = new Date(proposal.scheduledOn);
-  const status = jobStatus(entry, isProvider);
+  const status = jobStatusBadge(proposal.status, entry.stage, isProvider);
   const action = jobAction(entry, isProvider);
-  const position = getHiringPositionForJob(proposal.status, entry.stage);
   const category = !isProvider ? counterpart.categoryName : null;
   const isClosed = proposal.status === "rejected";
 
@@ -127,7 +105,6 @@ export function JobRow({ entry, isProvider, onOpenDetail, onAction }: JobRowProp
           </p>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {position && <JobProgressBar position={position} />}
           <Badge variant={status.variant} data-testid="job-stage">
             {status.label}
           </Badge>

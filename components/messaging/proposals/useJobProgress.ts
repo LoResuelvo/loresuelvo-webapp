@@ -5,7 +5,7 @@ import type { ClaimReference } from "@/domain/claim/types";
 import { jobStage, type JobStage } from "@/domain/work-order/job-stage";
 import { proposalIdsWithOpenClaims } from "@/domain/claim/claimed-proposals";
 import { listMyWorkOrdersAction } from "@/app/work-orders/actions";
-import { listClaimsAction } from "@/app/claims/actions";
+import { loadOpenClaims } from "@/components/claims/load-open-claims";
 import { useResourceUpdate } from "@/infrastructure/notifications/NotificationContext";
 import { useClock } from "@/hooks/useClock";
 
@@ -15,13 +15,9 @@ export interface JobProgress {
   readonly hasOpenClaim: boolean;
 }
 
-const OPEN_CLAIM_STATUSES = ["open", "in_review"] as const;
-
 async function loadOpenClaimReferences(): Promise<ClaimReference[]> {
-  const pages = await Promise.all(
-    OPEN_CLAIM_STATUSES.map((status) => listClaimsAction({ status, limit: 100 })),
-  );
-  return pages.flatMap((page) => (page.ok ? page.data.items.map((claim) => claim.reference) : []));
+  const claims = await loadOpenClaims();
+  return claims.map((claim) => claim.reference);
 }
 
 /**

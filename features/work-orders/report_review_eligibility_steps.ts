@@ -68,7 +68,7 @@ Then(
   "no veo la opción para reportar la reseña",
   async function (this: CustomWorld) {
     const detail = this.page.getByTestId("work-order-detail-modal");
-    await detail.getByText(/^pagada$/i).waitFor({ state: "visible", timeout: 10000 });
+    await detail.getByText(/^(pagado|cobrado)$/i).waitFor({ state: "visible", timeout: 10000 });
     const review = detail.getByTestId("work-order-review-section");
     if (this.selectedRole === "consumer") {
       await review.waitFor({ state: "visible", timeout: 5000 });

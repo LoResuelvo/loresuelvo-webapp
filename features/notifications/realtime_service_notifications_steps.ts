@@ -251,7 +251,7 @@ Given(
       701,
       `${APP_URL}${ROUTES.consumer.services}`
     );
-    const scheduledLabel = this.page.getByText(t.workOrderDetail.statusScheduled);
+    const scheduledLabel = this.page.getByTestId("work-order-detail-modal").getByText(t.serviceProposals.jobs.status.to_report(false));
     await scheduledLabel.waitFor(visibleTimeout);
     assert.ok(await scheduledLabel.isVisible());
   }
@@ -286,9 +286,8 @@ When(
 Then(
   "veo el estado de la orden actualizado a completada sin recargar la página",
   async function (this: CustomWorld) {
-    const awaitingPaymentLabel = this.page.getByText(
-      t.workOrderDetail.statusAwaitingPayment
-    );
+    const awaitingPaymentLabel = this.page.getByTestId("work-order-detail-modal")
+      .getByText(t.serviceProposals.jobs.status.awaiting_payment(false), { exact: true }).first();
     await awaitingPaymentLabel.waitFor(visibleTimeout);
     assert.ok(await awaitingPaymentLabel.isVisible());
   }
@@ -322,9 +321,8 @@ Given(
       801,
       `${APP_URL}${ROUTES.provider.jobs}`
     );
-    const awaitingPaymentLabel = this.page.getByText(
-      t.workOrderDetail.statusAwaitingPayment
-    );
+    const awaitingPaymentLabel = this.page.getByTestId("work-order-detail-modal")
+      .getByText(t.serviceProposals.jobs.status.awaiting_payment(true), { exact: true });
     await awaitingPaymentLabel.waitFor(visibleTimeout);
     assert.ok(await awaitingPaymentLabel.isVisible());
   }
@@ -360,7 +358,7 @@ When(
 Then(
   "veo el estado de la orden actualizado a pagada sin recargar la página",
   async function (this: CustomWorld) {
-    const paidLabel = this.page.getByText(t.workOrderDetail.statusPaid);
+    const paidLabel = this.page.getByTestId("work-order-detail-modal").getByText(t.serviceProposals.jobs.status.paid(true), { exact: true });
     await paidLabel.waitFor(visibleTimeout);
     assert.ok(await paidLabel.isVisible());
   }
@@ -430,9 +428,9 @@ Then(
     await modal.waitFor(visibleTimeout);
     assert.ok(await modal.isVisible());
 
-    const orderNumber = this.page.getByText("#901");
-    await orderNumber.waitFor(visibleTimeout);
-    assert.ok(await orderNumber.isVisible());
+    const description = modal.getByText("Servicio por comenzar");
+    await description.waitFor(visibleTimeout);
+    assert.ok(await description.isVisible());
   }
 );
 
@@ -567,7 +565,7 @@ Given(
       9901,
       `${APP_URL}${ROUTES.consumer.services}`
     );
-    const scheduledLabel = this.page.getByText(t.workOrderDetail.statusScheduled);
+    const scheduledLabel = this.page.getByTestId("work-order-detail-modal").getByText(t.serviceProposals.jobs.status.to_report(false));
     await scheduledLabel.waitFor(visibleTimeout);
     assert.ok(await scheduledLabel.isVisible());
   }
@@ -600,12 +598,11 @@ When(
 Then(
   "se conservan visibles los datos previos de la orden y se muestra una opción para reintentar",
   async function (this: CustomWorld) {
-    // Previous data is still visible!
-    const orderNum = this.page.getByText("#9901");
-    await orderNum.waitFor(visibleTimeout);
-    assert.ok(await orderNum.isVisible());
+    const description = this.page.getByTestId("work-order-detail-modal").getByText("Pintura de fachada");
+    await description.waitFor(visibleTimeout);
+    assert.ok(await description.isVisible());
 
-    const scheduledLabel = this.page.getByText(t.workOrderDetail.statusScheduled);
+    const scheduledLabel = this.page.getByTestId("work-order-detail-modal").getByText(t.serviceProposals.jobs.status.to_report(false));
     await scheduledLabel.waitFor(visibleTimeout);
     assert.ok(await scheduledLabel.isVisible());
 

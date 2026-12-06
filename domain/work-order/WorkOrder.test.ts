@@ -116,28 +116,5 @@ describe("WorkOrder Domain Module", () => {
       expect(WorkOrderModule.canReview(alreadyReviewed, true)).toBe(false);
     });
   });
-
-  describe("getStatusBadge", () => {
-    it("returns correct badge for scheduled", () => {
-      expect(WorkOrderModule.getStatusBadge("scheduled")).toEqual({
-        label: "Programada",
-        variant: "info",
-      });
-    });
-
-    it("returns correct badge for awaiting_payment", () => {
-      expect(WorkOrderModule.getStatusBadge("awaiting_payment")).toEqual({
-        label: "Pendiente de pago",
-        variant: "warning",
-      });
-    });
-
-    it("returns correct badge for paid", () => {
-      expect(WorkOrderModule.getStatusBadge("paid")).toEqual({
-        label: "Pagada",
-        variant: "success",
-      });
-    });
-  });
 });
 

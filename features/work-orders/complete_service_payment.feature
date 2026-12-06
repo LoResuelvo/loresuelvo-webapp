@@ -39,7 +39,7 @@ Feature: US-28 Completar pago del servicio
       And el estado verificado cambia de "checkout_ready" a "paid"
       When se consulta el resultado del pago
       Then veo el mensaje "Pago del servicio confirmado"
-      And la orden de trabajo refleja el estado "Pagada"
+      And la orden de trabajo refleja el estado "Pagado"
       And puedo volver a mis servicios
 
     Scenario: 05-CSP Recuperar el pago del saldo guardado cuando el retorno no incluye una referencia

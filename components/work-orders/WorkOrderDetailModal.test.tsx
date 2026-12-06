@@ -11,10 +11,15 @@ import {
   reportWorkOrderReviewAction,
 } from "@/app/work-orders/actions";
 import { getConversationJobRequestAction } from "@/app/job-requests/actions";
+import { listClaimsAction } from "@/app/claims/actions";
 
 
 vi.mock("@/app/job-requests/actions", () => ({
   getConversationJobRequestAction: vi.fn(),
+}));
+
+vi.mock("@/app/claims/actions", () => ({
+  listClaimsAction: vi.fn().mockResolvedValue({ ok: true, data: { items: [], page: 1, limit: 100, total: 0 } }),
 }));
 
 vi.mock("@/app/work-orders/actions", () => ({
@@ -76,7 +81,7 @@ describe("WorkOrderDetailModal", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("work-order-detail-modal")).toBeInTheDocument();
-      expect(screen.getByText("Programada")).toBeInTheDocument();
+      expect(screen.getByText("Esperando finalización")).toBeInTheDocument();
       expect(screen.getByText("Reparación de cañería en cocina")).toBeInTheDocument();
       expect(screen.getByText("$ 15.000,00")).toBeInTheDocument();
       expect(screen.getByTestId("work-order-duration-info")).toHaveTextContent("Dura aproximadamente 2 h");
@@ -184,12 +189,76 @@ describe("WorkOrderDetailModal", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("completion-evidence-section")).toBeInTheDocument();
-      expect(screen.getByText("Evidencia de finalización")).toBeInTheDocument();
+      expect(screen.getByText("Trabajo terminado")).toBeInTheDocument();
       expect(
         screen.getByText("Trabajo finalizado correctamente y verificado.")
       ).toBeInTheDocument();
-      expect(screen.getByText("Pendiente de pago")).toBeInTheDocument();
+      expect(screen.getByText("Saldo a pagar")).toBeInTheDocument();
     });
+  });
+
+  it.each([
+    { isConsumer: true, paysBalance: true },
+    { isConsumer: false, paysBalance: false },
+  ])("only lets the client review the finished work and pay the balance ($isConsumer)", async ({ isConsumer, paysBalance }) => {
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
+      ok: true,
+      detail: {
+        id: 10,
+        serviceProposalId: 42,
+        consumerId: 10,
+        providerId: 1,
+        status: "awaiting_payment",
+        amountCents: 1500000,
+        scheduledOn: "2026-08-20T10:00:00Z",
+        description: "Reparación de cañería en cocina",
+        acceptedOn: "2026-08-05T10:00:00Z",
+        completionReport: {
+          id: 1,
+          description: "Cañería reparada",
+          reportedOn: "2026-08-20T12:00:00Z",
+          images: [],
+        },
+      },
+    });
+
+    render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} isConsumer={isConsumer} />);
+
+    await screen.findByText(isConsumer ? "Saldo a pagar" : "Esperando pago");
+    expect(Boolean(screen.queryByRole("button", { name: "Pagar saldo del servicio" }))).toBe(paysBalance);
+    expect(screen.getByTestId("completion-evidence-section").hasAttribute("open")).toBe(paysBalance);
+  });
+
+  it("points to the open claim instead of offering a new one", async () => {
+    vi.mocked(listClaimsAction).mockResolvedValueOnce({
+      ok: true,
+      data: {
+        items: [{ id: 5, operationId: "op-5", reference: { kind: "work_order", id: 10 }, status: "open", createdOn: "2026-08-21T10:00:00Z", reason: "non_compliance", reviewStartedOn: null, closedOn: null }],
+        page: 1,
+        limit: 100,
+        total: 1,
+      },
+    });
+    vi.mocked(getWorkOrderDetailAction).mockResolvedValue({
+      ok: true,
+      detail: {
+        id: 10,
+        serviceProposalId: 42,
+        consumerId: 10,
+        providerId: 1,
+        status: "scheduled",
+        amountCents: 1500000,
+        scheduledOn: "2026-08-20T10:00:00Z",
+        description: "Reparación de cañería en cocina",
+        acceptedOn: "2026-08-05T10:00:00Z",
+      },
+    });
+
+    render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={10} isConsumer={false} />);
+
+    expect(await screen.findByRole("link", { name: "Ver reclamo" })).toHaveAttribute("href", `${ROUTES.provider.claims}?claim=5`);
+    expect(screen.getByTestId("work-order-open-claim")).toHaveTextContent("Hay un reclamo abierto sobre este trabajo.");
+    expect(screen.queryByRole("link", { name: "Presentar un reclamo" })).not.toBeInTheDocument();
   });
 
   it("should render paid status badge and payment date when order is paid", async () => {
@@ -224,9 +293,9 @@ describe("WorkOrderDetailModal", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Pagada")).toBeInTheDocument();
+      expect(screen.getByText("Pagado")).toBeInTheDocument();
       expect(screen.getByTestId("work-order-paid-info")).toBeInTheDocument();
-      expect(screen.getByText("Fecha de pago")).toBeInTheDocument();
+      expect(screen.getByTestId("work-order-paid-info")).toHaveTextContent("Pagado el viernes 21 de agosto");
     });
   });
 
@@ -538,7 +607,7 @@ describe("WorkOrderDetailModal", () => {
     rerender(
       <WorkOrderDetailModal open onClose={onClose} workOrderId={115} isConsumer={false} />
     );
-    await screen.findByText("#115");
+    await waitFor(() => expect(getWorkOrderDetailAction).toHaveBeenLastCalledWith(115));
     expect(await screen.findByRole("button", { name: "Reportar reseña" })).toBeInTheDocument();
 
     resolveReport?.({ ok: true, receipt: { id: 71, status: "pending" } });
@@ -571,7 +640,8 @@ describe("WorkOrderDetailModal", () => {
     await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
     rerender(<WorkOrderDetailModal open onClose={onClose} workOrderId={117} isConsumer={false} />);
 
-    await screen.findByText("#117");
+    await waitFor(() => expect(getWorkOrderDetailAction).toHaveBeenLastCalledWith(117));
+    await screen.findByText("Cobrado");
     expect(screen.queryByTestId("report-review-modal")).not.toBeInTheDocument();
     expect(screen.getByRole("dialog", { name: "Orden de trabajo" })).toBeInTheDocument();
   });
@@ -652,8 +722,7 @@ describe("WorkOrderDetailModal", () => {
     render(<WorkOrderDetailModal open={true} workOrderId={15} onClose={() => {}} />);
 
     await waitFor(() => {
-      expect(screen.getByText("#15")).toBeInTheDocument();
-      expect(screen.getByText("Programada")).toBeInTheDocument();
+      expect(screen.getByText("Esperando finalización")).toBeInTheDocument();
     });
 
     await act(async () => {
@@ -668,7 +737,7 @@ describe("WorkOrderDetailModal", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText("Pendiente de pago")).toBeInTheDocument();
+      expect(screen.getByText("Saldo a pagar")).toBeInTheDocument();
     });
   });
 
@@ -775,8 +844,7 @@ describe("WorkOrderDetailModal", () => {
     render(<WorkOrderDetailModal open={true} workOrderId={15} onClose={() => {}} />);
 
     await waitFor(() => {
-      expect(screen.getByText("#15")).toBeInTheDocument();
-      expect(screen.getByText("Programada")).toBeInTheDocument();
+      expect(screen.getByText("Esperando finalización")).toBeInTheDocument();
     });
 
     await act(async () => {
@@ -790,15 +858,12 @@ describe("WorkOrderDetailModal", () => {
       });
     });
 
-    // Detail is still visible!
-    expect(screen.getByText("#15")).toBeInTheDocument();
-    expect(screen.getByText("Programada")).toBeInTheDocument();
-    // Recovery banner is shown
+    expect(screen.getByText("Esperando finalización")).toBeInTheDocument();
     expect(screen.getByTestId("work-order-refresh-error")).toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Reintentar" }));
-    expect(await screen.findByText("Pendiente de pago")).toBeInTheDocument();
+    expect(await screen.findByText("Saldo a pagar")).toBeInTheDocument();
     expect(screen.queryByTestId("work-order-refresh-error")).not.toBeInTheDocument();
     expect(screen.getByText("Reparación pendiente")).toBeInTheDocument();
   });
@@ -902,7 +967,7 @@ describe("WorkOrderDetailModal", () => {
 
       await screen.findByText("Avenida Corrientes 4320, Piso 3, Depto. B");
       expect(screen.queryByRole("button", { name: "Informar finalización" })).not.toBeInTheDocument();
-      expect(screen.getByRole("note")).toHaveTextContent("El servicio aún no fue realizado.");
+      expect(screen.getByRole("note")).toHaveTextContent(/^Vas a poder informar que terminaste desde el (lunes|martes|miércoles|jueves|viernes|sábado|domingo) 10 de enero a las 18:00\.$/);
     });
 
     it("offers to go back to the conversation", async () => {

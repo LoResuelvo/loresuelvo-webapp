@@ -48,7 +48,7 @@ export const providerHome = {
   },
   awaitingPaymentSection: {
     title: "Esperan el pago",
-    description: "Ya informaste que terminaste. Falta que el cliente pague el saldo.",
+    description: "Trabajos terminados que el cliente todavía no pagó.",
     jobOn: (day: string) => `Trabajo del ${day.toLowerCase()}`,
     viewAll: (count: number) => `Ver todos (${count})`,
   },

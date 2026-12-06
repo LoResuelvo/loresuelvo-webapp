@@ -1,4 +1,4 @@
-import { ChevronRight, ImageIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { t } from "@/infrastructure/i18n/translations";
 import type { JobRequestSummary } from "@/ports/messaging/job-request-repository";
 import { ImageGalleryPreview } from "@/components/messaging/proposals/ImageGalleryPreview";
@@ -11,7 +11,6 @@ interface JobRequestOriginProps {
 
 export function JobRequestOrigin({ jobRequest }: JobRequestOriginProps) {
   const requestedOn = formatJobRequestCreatedDate(jobRequest.createdOn);
-  const photoCount = jobRequest.images.length;
 
   return (
     <details data-testid="job-request-origin" className="group border-t border-brand-line pt-3">
@@ -23,12 +22,6 @@ export function JobRequestOrigin({ jobRequest }: JobRequestOriginProps) {
         <span className="shrink-0 font-medium text-foreground">{t.workOrderDetail.requestTitle}</span>
         <span aria-hidden="true" className="text-muted-foreground group-open:invisible">·</span>
         <span className="min-w-0 flex-1 truncate text-muted-foreground group-open:invisible">{jobRequest.title}</span>
-        {photoCount > 0 && (
-          <span className="flex shrink-0 items-center gap-1 text-caption text-muted-foreground">
-            <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.workOrderDetail.requestPhotosCount(photoCount)}
-          </span>
-        )}
         {requestedOn && <span className="hidden shrink-0 text-caption text-muted-foreground sm:inline">{requestedOn}</span>}
       </summary>
 

@@ -10,14 +10,14 @@ Feature: US-27 Consultar detalle y evidencia de una orden de trabajo
     Given que la orden de trabajo está en estado "scheduled"
     When abro el detalle de la orden de trabajo
     Then veo el monto acordado, la fecha programada y la descripción del servicio
-    And veo el estado "Programada"
+    And veo el estado "Agendado"
     And no veo la sección de evidencia de finalización
 
   Scenario: 02-VWOD Consumidor visualiza evidencia en orden pendiente de pago
     Given que la orden de trabajo está en estado "awaiting_payment" con evidencia de finalización
     When abro el detalle de la orden de trabajo
-    Then veo el estado "Pendiente de pago"
-    And veo la sección "Evidencia de finalización"
+    Then veo el estado "Saldo a pagar"
+    And veo la sección "Trabajo terminado"
     And veo la descripción de entrega del prestador
     And veo 2 fotos de evidencia
 
@@ -31,9 +31,9 @@ Feature: US-27 Consultar detalle y evidencia de una orden de trabajo
     Given que soy un prestador autenticado con una propuesta de servicio aceptada
     And que la orden de trabajo está en estado "paid" con evidencia de finalización
     When abro el detalle de la orden de trabajo
-    Then veo el estado "Pagada"
+    Then veo el estado "Cobrado"
     And veo la fecha de pago registrada
-    And veo la sección "Evidencia de finalización"
+    And veo la sección "Trabajo terminado"
 
   Scenario: 05-VWOD Indicador de carga al abrir el detalle
     Given que la consulta de la orden de trabajo demora en responder

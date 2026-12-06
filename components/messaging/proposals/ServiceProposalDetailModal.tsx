@@ -11,7 +11,6 @@ import { ProposalStatusSection } from "./ProposalStatusSection";
 import { ProposalActionsSection } from "./ProposalActionsSection";
 import type { WorkOrderCalendarConnectionState } from "@/components/work-orders/useWorkOrderCalendarConnection";
 import type { WorkOrderCalendarAuthorization } from "@/components/work-orders/WorkOrderCalendarConnection";
-import { ClaimOperationLink } from "@/components/claims/ClaimOperationLink";
 
 export interface ServiceProposalDetailModalProps {
   proposal: ServiceProposalSummary;
@@ -82,11 +81,8 @@ export default function ServiceProposalDetailModal({
   return (
     <Modal open={true} onClose={onClose} title={modalTitle} closeLabel={t.serviceProposals.chatPanel.closeLabel}>
       <div className="p-6 space-y-4" data-testid="service-proposal-detail-modal">
-        <ProposalStatusSection proposal={proposal} onViewConversation={onViewConversation} />
+        <ProposalStatusSection proposal={proposal} onViewConversation={onViewConversation} isProvider={isProvider} />
         <ProposalActionsSection proposal={proposal} />
-        <div className="flex justify-end border-t border-brand-line pt-3">
-          <ClaimOperationLink reference={{ kind: "service_proposal", id: proposal.id }} isConsumer={!isProvider} />
-        </div>
       </div>
     </Modal>
   );

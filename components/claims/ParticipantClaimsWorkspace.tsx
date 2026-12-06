@@ -11,12 +11,14 @@ export interface ParticipantClaimsWorkspaceProps extends ParticipantClaimFormPro
   onListClaims: ParticipantClaimsListProps["onListClaims"];
   onGetClaim: ParticipantClaimDetailDialogProps["onGetClaim"];
   requestedReference?: string;
+  initialClaimId?: number;
 }
 
 export function ParticipantClaimsWorkspace({
   references,
   initialReference,
   requestedReference,
+  initialClaimId,
   referencesError,
   onCreateClaim,
   onListClaims,
@@ -24,7 +26,7 @@ export function ParticipantClaimsWorkspace({
 }: ParticipantClaimsWorkspaceProps) {
   const [isFormOpen, setIsFormOpen] = useState(Boolean(requestedReference));
   const [listRevision, setListRevision] = useState(0);
-  const [selectedClaimId, setSelectedClaimId] = useState<number | null>(null);
+  const [selectedClaimId, setSelectedClaimId] = useState<number | null>(initialClaimId ?? null);
   const detailOpenerRef = useRef<HTMLButtonElement | null>(null);
   const formHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const shouldFocusFormHeading = useRef(false);

@@ -1,13 +1,13 @@
 "use client";
 
-import { CheckCircle2, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { Money } from "@/domain/shared/Money";
 import { CompletionEvidenceSection } from "./CompletionEvidenceSection";
 import { JobWhenAndWhere } from "./JobWhenAndWhere";
 import { JobRequestOrigin } from "./JobRequestOrigin";
 import { ExpandableText } from "./ExpandableText";
 import { t } from "@/infrastructure/i18n/translations";
-import { formatDateTime } from "@/lib/date/date-utils";
+import { formatLongDate } from "@/lib/date/date-utils";
 import type { WorkOrderDetail } from "@/domain/work-order/types";
 import type { JobRequestSummary } from "@/ports/messaging/job-request-repository";
 
@@ -23,9 +23,11 @@ export interface WorkOrderSummarySectionProps {
   description?: string;
   estimatedDurationMinutes?: number;
   paidOn?: string;
+  isConsumer?: boolean;
   completionReport?: WorkOrderDetail["completionReport"];
   review?: WorkOrderDetail["review"];
   request?: WorkOrderJobRequestState;
+  showCompletionReport?: boolean;
 }
 
 const NO_REQUEST: WorkOrderJobRequestState = { jobRequest: null, isLoading: false, hasError: false };
@@ -36,9 +38,11 @@ export function WorkOrderSummarySection({
   description,
   estimatedDurationMinutes,
   paidOn,
+  isConsumer = true,
   completionReport,
   review,
   request = NO_REQUEST,
+  showCompletionReport = false,
 }: WorkOrderSummarySectionProps) {
   return (
     <div className="space-y-4">
@@ -66,10 +70,8 @@ export function WorkOrderSummarySection({
           <ExpandableText text={description} className="text-body leading-relaxed text-foreground" />
         )}
         {paidOn && (
-          <p data-testid="work-order-paid-info" className="flex items-center gap-1.5 pt-1 text-small text-brand-secondary">
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{t.workOrderDetail.paidOnLabel}</span>
-            <span className="font-medium tabular-nums">{formatDateTime(paidOn)}</span>
+          <p data-testid="work-order-paid-info" className="pt-1 text-body-sm text-muted-foreground">
+            {t.workOrderDetail.paidOn(isConsumer, formatLongDate(paidOn).toLowerCase())}
           </p>
         )}
       </section>
@@ -77,7 +79,7 @@ export function WorkOrderSummarySection({
       {request.jobRequest && <JobRequestOrigin jobRequest={request.jobRequest} />}
 
       {completionReport && (
-        <CompletionEvidenceSection report={completionReport} />
+        <CompletionEvidenceSection report={completionReport} defaultOpen={showCompletionReport} />
       )}
 
       {review && (

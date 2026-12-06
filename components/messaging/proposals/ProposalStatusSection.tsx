@@ -1,6 +1,6 @@
 import { ServiceProposalSummary } from "@/domain/messaging/types";
 import type { WorkOrderStatus } from "@/domain/work-order/types";
-import { ServiceProposal } from "@/domain/messaging/ServiceProposal";
+import { jobStatusBadge } from "@/lib/proposals/job-status";
 import { Provider } from "@/domain/provider/Provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -15,17 +15,19 @@ export interface ProposalStatusSectionProps {
   proposal: ServiceProposalSummary;
   onViewConversation?: (conversationId: number) => void;
   workOrderStatus?: WorkOrderStatus;
+  isProvider: boolean;
 }
 
 export function ProposalStatusSection({
   proposal,
   onViewConversation,
   workOrderStatus,
+  isProvider,
 }: ProposalStatusSectionProps) {
   const counterpart = proposal.counterpart;
   const displayName = Provider.getDisplayName(counterpart) || "Usuario";
   const initials = Provider.getInitials(counterpart);
-  const statusBadge = ServiceProposal.getStatusBadge(proposal.status);
+  const statusBadge = jobStatusBadge(proposal.status, null, isProvider);
 
   return (
     <>

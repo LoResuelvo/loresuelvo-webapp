@@ -22,11 +22,18 @@ describe("CompletionEvidenceSection", () => {
     ],
   };
 
-  it("should render evidence header, delivery description, and images", () => {
+  it("collapses the finished work by default", () => {
     render(<CompletionEvidenceSection report={mockReport} />);
 
-    expect(screen.getByTestId("completion-evidence-section")).toBeInTheDocument();
-    expect(screen.getByText("Evidencia de finalización")).toBeInTheDocument();
+    const section = screen.getByTestId("completion-evidence-section");
+    expect(section).not.toHaveAttribute("open");
+    expect(screen.getByText("Trabajo terminado")).toBeInTheDocument();
+  });
+
+  it("shows the provider's description and photos when open", () => {
+    render(<CompletionEvidenceSection report={mockReport} defaultOpen />);
+
+    expect(screen.getByTestId("completion-evidence-section")).toHaveAttribute("open");
     expect(
       screen.getByText("Trabajo finalizado correctamente y verificado.")
     ).toBeInTheDocument();
@@ -38,7 +45,7 @@ describe("CompletionEvidenceSection", () => {
     const userEvent = (await import("@testing-library/user-event")).default;
     const user = userEvent.setup();
 
-    render(<CompletionEvidenceSection report={mockReport} />);
+    render(<CompletionEvidenceSection report={mockReport} defaultOpen />);
 
     const thumbnailBtn = screen.getByRole("button", { name: "Ampliar imagen evidencia_1.jpg" });
     await user.click(thumbnailBtn);

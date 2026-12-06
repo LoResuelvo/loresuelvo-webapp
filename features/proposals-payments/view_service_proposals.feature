@@ -88,12 +88,6 @@ Feature: US-54 Visualizar propuestas de servicio
     And veo el trabajo de "Martín Ruiz" en el grupo "Para informar"
     And veo el trabajo de "Carla Díaz" en el grupo "Esperando el pago del cliente"
 
-  Scenario: 15-VPS Ver cuánto avanzó cada trabajo
-    Given que estoy en mis trabajos como prestador con trabajos en distintas etapas
-    When selecciono la pestaña "Por cerrar"
-    Then el trabajo de "Martín Ruiz" está en el paso "Trabajo"
-    And el trabajo de "Carla Díaz" está en el paso "Saldo"
-
   Scenario: 16-VPS Marcar los trabajos con un reclamo abierto
     Given que estoy en mis trabajos como prestador con un trabajo que tiene un reclamo abierto
     When selecciono la pestaña "Por cerrar"

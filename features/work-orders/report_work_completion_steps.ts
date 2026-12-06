@@ -200,7 +200,7 @@ Then(
 Then(
   "veo un aviso indicando que el servicio aún no fue realizado",
   async function (this: CustomWorld) {
-    const banner = this.page.getByText(/el servicio aún no fue realizado|aún no llegó la fecha/i);
+    const banner = this.page.getByText(/vas a poder informar que terminaste desde el/i);
     await banner.waitFor({ state: "visible" });
     assert.ok(await banner.isVisible(), "No se muestra el aviso de fecha futura");
   }

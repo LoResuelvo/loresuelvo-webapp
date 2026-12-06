@@ -197,7 +197,8 @@ Given(
     await setupBalanceCheckoutRoute(this);
     (this as any).balanceCheckoutRequestCount = 0;
     await this.page.route(`**${ROUTES.consumer.services}**`, async (route) => {
-      if (route.request().method() === "POST") {
+      const isClaimLookup = route.request().postData()?.includes('"status":') ?? false;
+      if (route.request().method() === "POST" && !isClaimLookup) {
         (this as any).balanceCheckoutRequestCount =
           ((this as any).balanceCheckoutRequestCount || 0) + 1;
         await new Promise((resolve) => setTimeout(resolve, 1500));

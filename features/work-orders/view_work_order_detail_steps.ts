@@ -35,7 +35,8 @@ Given(
 Given(
   'que la orden de trabajo está en estado "scheduled"',
   async function (this: CustomWorld) {
-    const wo = aWorkOrder({ id: WORK_ORDER_ID, service_proposal_id: 10, status: "scheduled" });
+    const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const wo = aWorkOrder({ id: WORK_ORDER_ID, service_proposal_id: 10, status: "scheduled", scheduled_on: nextWeek });
     await this.stubGet(`/work-orders/${WORK_ORDER_ID}`, wo);
     await this.stubGet(`/work-orders?service_proposal_id=10`, wo);
     await this.stubGet(`/work-orders?service_proposal_id=42`, { ...wo, service_proposal_id: 42 });
@@ -184,7 +185,7 @@ Then(
   'veo el estado {string}',
   async function (this: CustomWorld, statusLabel: string) {
     const modal = this.page.getByTestId("work-order-detail-modal");
-    const statusBadge = modal.getByText(new RegExp(statusLabel, "i"));
+    const statusBadge = modal.getByText(statusLabel, { exact: true });
     await statusBadge.waitFor({ state: "visible", timeout: 5000 });
   }
 );

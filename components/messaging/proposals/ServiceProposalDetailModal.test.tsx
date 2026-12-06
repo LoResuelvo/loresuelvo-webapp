@@ -74,8 +74,9 @@ describe("ServiceProposalDetailModal", () => {
 
     expect(screen.getByText("Juan Pérez")).toBeInTheDocument();
     expect(screen.getByText("Plomería")).toBeInTheDocument();
-    expect(screen.getByText("Pendiente")).toBeInTheDocument();
+    expect(screen.getByText("Falta pagar la seña")).toBeInTheDocument();
     expect(screen.getByText("Reparación de cañería de agua en cocina")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Presentar un reclamo" })).not.toBeInTheDocument();
     expect(screen.getByText("Dura aproximadamente 1 h 30 min")).toBeInTheDocument();
   });
 
@@ -141,7 +142,7 @@ describe("ServiceProposalDetailModal", () => {
       expect(
         screen.getByRole("dialog", { name: t.workOrderDetail.workWith("María") })
       ).toBeInTheDocument();
-      expect(await screen.findByText("Orden")).toBeInTheDocument();
+      expect(await screen.findByTestId("hiring-progress-steps")).toBeInTheDocument();
       expect(workOrderActions.getWorkOrderDetailAction).toHaveBeenCalledWith(5);
       expect(screen.queryByTestId("service-proposal-detail-modal")).not.toBeInTheDocument();
     });
@@ -174,7 +175,7 @@ describe("ServiceProposalDetailModal", () => {
         />
       );
 
-      expect(await screen.findByText("Orden")).toBeInTheDocument();
+      expect(await screen.findByTestId("hiring-progress-steps")).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: t.workOrderCompletion.informCompletionButton })
       ).not.toBeInTheDocument();

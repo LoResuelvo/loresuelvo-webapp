@@ -8,11 +8,11 @@ vi.mock("@/app/work-orders/actions", () => ({
 }));
 
 describe("WorkOrderActionsSection", () => {
-  it("renders payment component when status is awaiting_payment", () => {
+  it("renders the balance payment when the viewer can pay it", () => {
     render(
       <WorkOrderActionsSection
         workOrderId={10}
-        status="awaiting_payment"
+        canPayBalance
         amountCents={1500000}
         canRate={false}
         onOpenReview={vi.fn()}
@@ -35,7 +35,7 @@ describe("WorkOrderActionsSection", () => {
     render(
       <WorkOrderActionsSection
         workOrderId={10}
-        status="paid"
+        canPayBalance={false}
         amountCents={1500000}
         canRate={true}
         onOpenReview={handleOpenReview}
@@ -59,7 +59,7 @@ describe("WorkOrderActionsSection", () => {
     render(
       <WorkOrderActionsSection
         workOrderId={10}
-        status="paid"
+        canPayBalance={false}
         amountCents={1500000}
         canRate={false}
         onOpenReview={vi.fn()}

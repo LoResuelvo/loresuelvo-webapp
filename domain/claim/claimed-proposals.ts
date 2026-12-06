@@ -19,3 +19,13 @@ export function proposalIdsWithOpenClaims(
   }
   return proposalIds;
 }
+
+export function openClaimIdForJob(
+  claims: readonly { id: number; reference: ClaimReference }[],
+  job: { workOrderId: number; serviceProposalId: number },
+): number | null {
+  const claim = claims.find(({ reference }) =>
+    (reference.kind === "work_order" && reference.id === job.workOrderId) ||
+    (reference.kind === "service_proposal" && reference.id === job.serviceProposalId));
+  return claim?.id ?? null;
+}

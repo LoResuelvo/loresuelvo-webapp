@@ -8,10 +8,12 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Clock,
   MessageCircle,
 } from "lucide-react";
 import { WorkOrder } from "@/domain/work-order/WorkOrder";
+import { jobStage } from "@/domain/work-order/job-stage";
+import { jobStatusBadge } from "@/lib/proposals/job-status";
+import { formatLongDate, formatTime } from "@/lib/date/date-utils";
 import {
   getWorkOrderDetailAction,
   createWorkOrderReviewAction,
@@ -30,6 +32,8 @@ import { Button } from "@/components/ui/button";
 import { useResourceUpdate } from "@/infrastructure/notifications/NotificationContext";
 import { ROUTES } from "@/lib/routes";
 import { ClaimOperationLink } from "@/components/claims/ClaimOperationLink";
+import { OpenClaimNotice } from "@/components/claims/OpenClaimNotice";
+import { useOpenJobClaim } from "@/components/claims/useOpenJobClaim";
 import { HiringProgressSteps } from "./HiringProgressSteps";
 import { getHiringPositionForWorkOrder } from "@/lib/proposals/hiring-progress";
 import { ScheduledDateTime } from "@/domain/shared/ScheduledDateTime";
@@ -182,8 +186,11 @@ export function WorkOrderDetailModal({
   const estimatedDurationMinutes =
     detail?.estimatedDurationMinutes ?? initialEstimatedDurationMinutes;
 
-  const { label: statusLabel, variant: statusVariant } =
-    WorkOrder.getStatusBadge(currentStatus);
+  const status = jobStatusBadge(
+    "accepted",
+    jobStage(currentStatus, scheduledOn, now()),
+    !isConsumer,
+  );
   const hiringPosition = getHiringPositionForWorkOrder({
     status: currentStatus,
     review: detail?.review,
@@ -198,6 +205,7 @@ export function WorkOrderDetailModal({
     now(),
   );
   const canReportCompletion = isProviderAwaitingJob && !isJobAhead;
+  const isAwaitingPayment = currentStatus === "awaiting_payment";
   const canRate = WorkOrder.canReview(
     { status: currentStatus, review: detail?.review },
     isConsumer,
@@ -208,6 +216,9 @@ export function WorkOrderDetailModal({
     isPending: isReportSubmitting,
     submitReport,
   } = useWorkOrderReviewReport(resolvedWorkOrderId);
+  const openClaimId = useOpenJobClaim(
+    open && detail ? { workOrderId: detail.id, serviceProposalId: detail.serviceProposalId } : null,
+  );
   const canReportReview = Boolean(
     !isConsumer &&
     detail?.review &&
@@ -331,21 +342,7 @@ export function WorkOrderDetailModal({
             ) : (
               <>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-caption text-muted-foreground">
-                      {workOrderId ? (
-                        <>
-                          {t.workOrderDetail.orderNumberLabel}{" "}
-                          <span>#{workOrderId}</span>
-                        </>
-                      ) : (
-                        t.workOrderDetail.orderLabel
-                      )}
-                    </p>
-                    <Badge variant={statusVariant} className="shrink-0">
-                      {statusLabel}
-                    </Badge>
-                  </div>
+                  <Badge variant={status.variant}>{status.label}</Badge>
                   <HiringProgressSteps position={hiringPosition} />
                 </div>
 
@@ -355,9 +352,11 @@ export function WorkOrderDetailModal({
                   description={description}
                   estimatedDurationMinutes={estimatedDurationMinutes}
                   paidOn={detail?.paidOn}
+                  isConsumer={isConsumer}
                   completionReport={detail?.completionReport}
                   review={detail?.review}
                   request={conversationId ? jobRequestState : undefined}
+                  showCompletionReport={isConsumer && isAwaitingPayment}
                 />
 
                 {canReportCompletion && (
@@ -372,18 +371,16 @@ export function WorkOrderDetailModal({
                   </Button>
                 )}
                 {isProviderAwaitingJob && isJobAhead && (
-                  <p
-                    role="note"
-                    className="flex items-start gap-2 rounded-lg bg-brand-neutral px-3 py-2.5 text-small text-muted-foreground"
-                  >
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {t.workOrderCompletion.servicePendingBanner}
+                  <p role="note" className="text-body-sm text-muted-foreground">
+                    {t.workOrderCompletion.servicePendingBanner(
+                      `${formatLongDate(scheduledOn).toLowerCase()} a las ${formatTime(scheduledOn)}`,
+                    )}
                   </p>
                 )}
 
                 <WorkOrderActionsSection
                   workOrderId={resolvedWorkOrderId}
-                  status={currentStatus}
+                  canPayBalance={isConsumer && isAwaitingPayment}
                   amountCents={amountCents}
                   canRate={canRate}
                   onOpenReview={() => setStep("review")}
@@ -391,17 +388,21 @@ export function WorkOrderDetailModal({
                   isReportSubmitting={isReportSubmitting}
                   onReportReview={() => setStep("report_review")}
                 />
+
+                {openClaimId && <OpenClaimNotice claimId={openClaimId} isConsumer={isConsumer} />}
               </>
             )}
             <footer className="empty:hidden flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-brand-line pt-4">
-              <WorkOrderCalendarConnection
-                connection={calendarConnection}
-                profileHref={
-                  isConsumer ? ROUTES.consumer.profile : ROUTES.provider.profile
-                }
-                authorization={calendarAuthorization}
-                appearance="inline"
-              />
+              {currentStatus === "scheduled" && (
+                <WorkOrderCalendarConnection
+                  connection={calendarConnection}
+                  profileHref={
+                    isConsumer ? ROUTES.consumer.profile : ROUTES.provider.profile
+                  }
+                  authorization={calendarAuthorization}
+                  appearance="inline"
+                />
+              )}
               {onViewConversation && (
                 <Button
                   type="button"
@@ -414,7 +415,7 @@ export function WorkOrderDetailModal({
                   {t.serviceProposals.viewConversation}
                 </Button>
               )}
-              {detail && !hasError && (
+              {detail && !hasError && !openClaimId && (
                 <ClaimOperationLink
                   reference={{ kind: "work_order", id: detail.id }}
                   isConsumer={isConsumer}

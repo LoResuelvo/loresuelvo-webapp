@@ -45,18 +45,6 @@ export function getHiringPositionForWorkOrder(
   }
 }
 
-/** Position of a job in the list, where only the work order status is known (not its review). */
-export function getHiringPositionForJob(
-  proposalStatus: ServiceProposalSummary["status"],
-  stage: "upcoming" | "to_report" | "awaiting_payment" | "paid" | null,
-): HiringProgressPosition | null {
-  if (proposalStatus === "rejected") return null;
-  if (proposalStatus === "pending") return "deposit";
-  if (stage === "awaiting_payment") return "balance";
-  if (stage === "paid") return "completed";
-  return "work";
-}
-
 export function buildHiringProgress(position: HiringProgressPosition): HiringProgressItem[] {
   const currentIndex = position === "completed" ? HIRING_STEPS.length : HIRING_STEPS.indexOf(position);
 

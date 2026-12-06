@@ -30,7 +30,9 @@ describe("getClaimReferences", () => {
       }]),
     } as unknown as ServiceProposalRepository;
 
-    const references = await getClaimReferences(requests, proposals);
+    const orders = { listMine: vi.fn().mockResolvedValue([]) } as unknown as WorkOrderRepository;
+
+    const references = await getClaimReferences(requests, proposals, orders);
 
     expect(references).toEqual([
       {
@@ -57,7 +59,7 @@ describe("getClaimReferences", () => {
     expect(proposals.getAll).toHaveBeenCalledTimes(1);
   });
 
-  it("includes the work order and enriches it with its linked proposal", async () => {
+  it("includes my work orders and links them to their proposal", async () => {
     const requests = { list: vi.fn().mockResolvedValue([]) } as unknown as JobRequestRepository;
     const proposals = {
       getAll: vi.fn().mockResolvedValue([{
@@ -73,7 +75,8 @@ describe("getClaimReferences", () => {
       }]),
     } as unknown as ServiceProposalRepository;
     const orders = {
-      getById: vi.fn().mockResolvedValue({
+      getById: vi.fn(),
+      listMine: vi.fn().mockResolvedValue([{
         id: 88,
         serviceProposalId: 12,
         status: "scheduled",
@@ -81,12 +84,12 @@ describe("getClaimReferences", () => {
         scheduledOn: "2026-10-20T12:00:00Z",
         description: "Reparación de cañería",
         acceptedOn: "2026-10-19T12:00:00Z",
-      }),
+      }]),
     } as unknown as WorkOrderRepository;
 
-    const references = await getClaimReferences(requests, proposals, { workOrderId: 88, orders });
+    const references = await getClaimReferences(requests, proposals, orders, 88);
 
-    expect(orders.getById).toHaveBeenCalledWith(88);
+    expect(orders.getById).not.toHaveBeenCalled();
     expect(references).toEqual([
       {
         reference: { kind: "service_proposal", id: 12 },
@@ -104,10 +107,33 @@ describe("getClaimReferences", () => {
           title: "Reparación de cañería",
           scheduledOn: "2026-10-20T12:00:00Z",
           status: "scheduled",
+          proposalId: 12,
           person: "María Gómez",
           personRole: "counterpart",
         },
       },
     ]);
+  });
+
+  it("looks up a requested work order that is not among mine and still lists the rest when my orders fail to load", async () => {
+    const requests = { list: vi.fn().mockResolvedValue([]) } as unknown as JobRequestRepository;
+    const proposals = { getAll: vi.fn().mockResolvedValue([]) } as unknown as ServiceProposalRepository;
+    const orders = {
+      listMine: vi.fn().mockRejectedValue(new Error("unavailable")),
+      getById: vi.fn().mockResolvedValue({
+        id: 91,
+        serviceProposalId: 30,
+        status: "paid",
+        amountCents: 1000,
+        scheduledOn: "2026-10-20T12:00:00Z",
+        description: "Pintura",
+        acceptedOn: "2026-10-19T12:00:00Z",
+      }),
+    } as unknown as WorkOrderRepository;
+
+    const references = await getClaimReferences(requests, proposals, orders, 91);
+
+    expect(orders.getById).toHaveBeenCalledWith(91);
+    expect(references.map((option) => option.reference)).toEqual([{ kind: "work_order", id: 91 }]);
   });
 });

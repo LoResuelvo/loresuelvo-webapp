@@ -49,7 +49,7 @@ describe("ParticipantClaimForm", () => {
     const reference = screen.getByTestId("claim-reference");
     expect(reference).toHaveAttribute("aria-invalid", "true");
     expect(reference).toHaveAttribute("aria-describedby", "claim-form-error");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Seleccioná la operación");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Elegí el trabajo");
     expect(createClaim).not.toHaveBeenCalled();
   });
 
@@ -59,11 +59,13 @@ describe("ParticipantClaimForm", () => {
 
     fireEvent.click(screen.getByTestId("claim-submit"));
 
-    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Reclamo #321 creado");
-    expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Estado: Abierto");
-    expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Operación: Solicitud #47");
-    expect(screen.getByTestId("claim-confirmation")).toHaveTextContent("Reparar una pérdida en la cocina.");
-    expect(screen.getByTestId("claim-confirmation")).not.toHaveTextContent("Cambiar servicio");
+    const confirmation = await screen.findByTestId("claim-confirmation");
+    expect(confirmation).toHaveTextContent("Recibimos tu reclamo");
+    expect(confirmation).toHaveTextContent("Abierto");
+    expect(confirmation).toHaveTextContent("Número de reclamo: 321");
+    expect(confirmation).toHaveTextContent("Trabajo con Ana Pérez");
+    expect(confirmation).toHaveTextContent("Reparación de cañería");
+    expect(screen.queryByRole("button", { name: "Cambiar" })).not.toBeInTheDocument();
     expect(createClaim).toHaveBeenCalledWith(
       expect.objectContaining({
         reference: { kind: "job_request", id: 47 },
@@ -89,7 +91,7 @@ describe("ParticipantClaimForm", () => {
 
     fireEvent.click(screen.getByTestId("claim-submit"));
 
-    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Evidencia vinculada: 1 imagen");
+    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Adjuntaste 1 foto.");
     expect(createClaim).toHaveBeenCalledWith(
       expect.objectContaining({ imageFileIds: ["550e8400-e29b-41d4-a716-446655440031"] }),
       expect.any(String),
@@ -147,7 +149,7 @@ describe("ParticipantClaimForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos enviar el reclamo");
     fireEvent.click(screen.getByTestId("claim-submit"));
 
-    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Estado: En revisión");
+    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("En revisión");
     expect(createClaim).toHaveBeenCalledTimes(2);
     for (const [submission] of createClaim.mock.calls) {
       expect(submission).toEqual(expect.objectContaining({
@@ -170,7 +172,7 @@ describe("ParticipantClaimForm", () => {
     fireEvent.click(screen.getByTestId("claim-submit"));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Ya tenés un reclamo en curso sobre esta operación.",
+      "Ya tenés un reclamo en curso sobre este trabajo.",
     );
     expect(screen.getByTestId("claim-description")).toHaveValue("El trabajo causó daños.");
     expect(screen.getByTestId("claim-reference")).toHaveValue("job_request:47");
@@ -195,7 +197,7 @@ describe("ParticipantClaimForm", () => {
     });
     await screen.findByText("Imagen cargada");
     fireEvent.click(screen.getByTestId("claim-submit"));
-    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Reclamo #321 creado");
+    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Número de reclamo: 321");
     const firstKey = createClaim.mock.calls[0][1];
 
     fireEvent.click(screen.getByRole("button", { name: "Presentar otro reclamo" }));
@@ -214,7 +216,7 @@ describe("ParticipantClaimForm", () => {
     });
     fireEvent.click(screen.getByTestId("claim-submit"));
 
-    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Reclamo #322 creado");
+    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Número de reclamo: 322");
     expect(createClaim.mock.calls[0][0].imageFileIds).toEqual([previousEvidenceId]);
     expect(createClaim.mock.calls[1][0].imageFileIds).toEqual([newEvidenceId]);
     expect(createClaim.mock.calls[1][1]).not.toBe(firstKey);
@@ -236,12 +238,12 @@ describe("ParticipantClaimForm", () => {
     rerender(
       <ParticipantClaimForm references={[]} referencesError="not_found" onCreateClaim={vi.fn()} />
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("La operación ya no está disponible para reclamar.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Ese trabajo ya no está disponible para reclamar.");
 
     rerender(
       <ParticipantClaimForm references={[]} referencesError="unavailable" onCreateClaim={vi.fn()} />
     );
-    expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar tus operaciones. Actualizá la página para volver a intentar.");
+    expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar tus trabajos. Actualizá la página para volver a intentar.");
   });
 
   it("focuses the first invalid field upon submission and focuses reference upon restart", async () => {

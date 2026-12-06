@@ -86,16 +86,15 @@ async function openContextualClaimsForm(world: CustomWorld) {
   assert.strictEqual(await world.page.getByTestId("claim-reference").count(), 0);
   const summary = await context.innerText();
   assert.match(summary, /Reparación de cañería en cocina/i);
-  assert.match(summary, /Juan Gómez/i);
-  assert.match(summary, /20.*(?:ago|08).*2026/i);
-  assert.match(summary, /Aceptad[ao]/i);
-  await world.page.getByRole("button", { name: "Cambiar servicio" }).waitFor({ state: "visible" });
+  assert.match(summary, /Trabajo con Juan Gómez/i);
+  assert.match(summary, /20 de agosto/i);
+  await world.page.getByRole("button", { name: "Cambiar", exact: true }).waitFor({ state: "visible" });
 }
 
 async function selectOwnOperation(world: CustomWorld) {
   const operation = world.page.getByTestId("claim-reference");
   await operation.waitFor({ state: "visible" });
-  const option = operation.locator("option", { hasText: "Pérdida de agua continua bajo bacha" });
+  const option = operation.locator("option", { hasText: "Ana Pérez" });
   await option.waitFor({ state: "attached" });
   await operation.selectOption({ label: (await option.innerText()).trim() });
   assert.strictEqual(await operation.inputValue(), `job_request:${JOB_REQUEST_ID}`);
@@ -103,18 +102,13 @@ async function selectOwnOperation(world: CustomWorld) {
 
 async function assertRecognizableOperationOptions(world: CustomWorld) {
   const selector = world.page.getByTestId("claim-reference");
-  const requestOption = selector.locator("option", { hasText: "Pérdida de agua continua bajo bacha" });
+  const requestOption = selector.locator("option", { hasText: "Ana Pérez" });
   const requestLabel = (await requestOption.innerText()).trim();
-  assert.match(requestLabel, /Pérdida de agua continua bajo bacha/i);
-  assert.match(requestLabel, /Ana Pérez/i);
-  assert.ok(requestLabel.indexOf("Reparación de cañería") < requestLabel.indexOf("47"));
+  assert.strictEqual(requestLabel, "Ana Pérez · Reparación de cañería");
 
-  const proposalOption = selector.locator("option", { hasText: "Reparación de cañería en cocina" });
+  const proposalOption = selector.locator("option", { hasText: "Juan Gómez" });
   const proposalLabel = (await proposalOption.innerText()).trim();
-  assert.match(proposalLabel, /Juan Gómez/i);
-  assert.match(proposalLabel, /20.*(?:ago|08).*2026/i);
-  assert.match(proposalLabel, /Aceptad[ao]/i);
-  assert.ok(proposalLabel.indexOf("Reparación de cañería en cocina") < proposalLabel.indexOf("42"));
+  assert.strictEqual(proposalLabel, "Juan Gómez · jueves 20 de agosto");
 }
 
 async function enterValidClaimDetails(world: CustomWorld) {
@@ -186,9 +180,9 @@ Then(
     const confirmation = this.page.getByTestId("claim-confirmation");
     await confirmation.waitFor({ state: "visible" });
     const text = await confirmation.innerText();
-    assert.ok(text.includes(`Reclamo #${CLAIM_ID} creado`));
-    assert.ok(text.includes("Estado: Abierto"));
-    assert.ok(text.includes(`Operación: Solicitud #${JOB_REQUEST_ID}`));
+    assert.ok(text.includes(`Número de reclamo: ${CLAIM_ID}`));
+    assert.ok(text.includes("Abierto"));
+    assert.ok(text.includes("Trabajo con Ana Pérez"));
   },
 );
 
@@ -216,8 +210,8 @@ Then(
     const confirmation = this.page.getByTestId("claim-confirmation");
     await confirmation.waitFor({ state: "visible" });
     const text = await confirmation.innerText();
-    assert.ok(text.includes(`Reclamo #${CLAIM_ID} creado`));
-    assert.ok(text.includes("Evidencia vinculada: 1 imagen"));
+    assert.ok(text.includes(`Número de reclamo: ${CLAIM_ID}`));
+    assert.ok(text.includes("Adjuntaste 1 foto."));
   },
 );
 
@@ -294,9 +288,9 @@ Then(
     const confirmation = this.page.getByTestId("claim-confirmation");
     await confirmation.waitFor({ state: "visible" });
     const text = await confirmation.innerText();
-    assert.ok(text.includes(`Reclamo #${CLAIM_ID} creado`));
-    assert.ok(text.includes("Estado: En revisión"));
-    assert.ok(text.includes(`Operación: Solicitud #${JOB_REQUEST_ID}`));
+    assert.ok(text.includes(`Número de reclamo: ${CLAIM_ID}`));
+    assert.ok(text.includes("En revisión"));
+    assert.ok(text.includes("Trabajo con Ana Pérez"));
   },
 );
 
@@ -348,7 +342,7 @@ Given(
 When(
   "presenta un nuevo reclamo válido sobre la operación",
   async function (this: CustomWorld) {
-    await this.page.getByRole("button", { name: "Cambiar servicio" }).click();
+    await this.page.getByRole("button", { name: "Cambiar", exact: true }).click();
     const reference = this.page.getByTestId("claim-reference");
     await reference.waitFor({ state: "visible" });
     await this.page.waitForFunction(() => document.activeElement?.id === "claim-reference");
@@ -356,7 +350,7 @@ When(
 
     await enterValidClaimDetails(this);
 
-    await this.page.getByRole("button", { name: "Cerrar formulario" }).click();
+    await this.page.getByRole("button", { name: "Volver a mis reclamos" }).click();
     await this.page.getByTestId("claim-submit").waitFor({ state: "hidden" });
     await this.page.getByRole("button", { name: "Iniciar reclamo" }).click();
     await this.page.getByTestId("claim-submit").waitFor({ state: "visible" });
@@ -375,18 +369,16 @@ Then(
     const confirmation = this.page.getByTestId("claim-confirmation");
     await confirmation.waitFor({ state: "visible" });
     const text = await confirmation.innerText();
-    assert.ok(text.includes(`Reclamo #${CLAIM_ID + 1} creado`));
-    assert.ok(text.includes("Estado: Abierto"));
-    assert.ok(text.includes(`Operación: Propuesta #${SERVICE_PROPOSAL_ID}`));
+    assert.ok(text.includes(`Número de reclamo: ${CLAIM_ID + 1}`));
+    assert.ok(text.includes("Abierto"));
+    assert.ok(text.includes("Trabajo con Juan Gómez"));
     assert.ok(text.includes("Reparación de cañería en cocina"));
-    assert.ok(text.includes(`Referencia #${SERVICE_PROPOSAL_ID}`));
-    assert.strictEqual(await confirmation.getByRole("button", { name: "Cambiar servicio" }).count(), 0);
-    assert.ok(!text.includes(`#${CLAIM_ID}`));
+    assert.strictEqual(await confirmation.getByRole("button", { name: "Cambiar", exact: true }).count(), 0);
+    assert.ok(!text.includes(`Número de reclamo: ${CLAIM_ID - 1}`));
 
-    const previousClaim = this.page
-      .getByRole("article")
-      .filter({ has: this.page.getByRole("heading", { name: `Reclamo #${CLAIM_ID - 1}`, exact: true }) });
+    await this.page.getByRole("button", { name: "Volver a mis reclamos" }).click();
+    const previousClaim = this.page.getByTestId(`claim-row-${CLAIM_ID - 1}`);
     await previousClaim.waitFor({ state: "visible" });
-    assert.match(await previousClaim.innerText(), /Estado: Resuelto/);
+    assert.match(await previousClaim.innerText(), /Resuelto/);
   },
 );

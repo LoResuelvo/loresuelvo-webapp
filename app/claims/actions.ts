@@ -37,13 +37,11 @@ export async function listClaimReferencesAction(workOrderId?: number): Promise<C
     const access = await authorize();
     if (!access.ok) return access;
     if (workOrderId !== undefined && (!Number.isInteger(workOrderId) || workOrderId <= 0 || workOrderId > 2147483647)) return {ok:false,status:400,error:"invalid"};
-    const orderContext = workOrderId === undefined
-      ? undefined
-      : { workOrderId, orders: new ApiWorkOrderRepository() };
     const references = await getClaimReferences(
       new ApiJobRequestRepository(),
       new ApiServiceProposalRepository(),
-      orderContext,
+      new ApiWorkOrderRepository(),
+      workOrderId,
     );
 
     return {

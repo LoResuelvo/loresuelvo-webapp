@@ -61,7 +61,7 @@ describe("ParticipantClaimsWorkspace", () => {
     fireEvent.change(screen.getByTestId("claim-description"), { target: { value: "El trabajo causó daños." } });
     fireEvent.click(screen.getByTestId("claim-submit"));
 
-    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Reclamo #321 creado");
+    expect(await screen.findByTestId("claim-confirmation")).toHaveTextContent("Número de reclamo: 321");
     await waitFor(() => expect(onListClaims).toHaveBeenCalledTimes(2));
     expect(onCreateClaim).toHaveBeenCalledWith(
       expect.objectContaining({ reason: "damage", description: "El trabajo causó daños." }),
@@ -86,18 +86,19 @@ describe("ParticipantClaimsWorkspace", () => {
       />,
     );
 
-    const opener = await screen.findByRole("button", { name: "Ver detalle del reclamo #321" });
+    const opener = await screen.findByTestId("claim-row-321");
+    expect(opener).toHaveTextContent("Trabajo con Ana Pérez");
     fireEvent.click(opener);
-    expect(await screen.findByRole("dialog", { name: "Detalle del reclamo #321" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Reclamo: Trabajo con Ana Pérez" })).toBeInTheDocument();
     expect(await screen.findByText("La reparación dañó la cocina.")).toBeInTheDocument();
     expect(onGetClaim).toHaveBeenCalledWith(321);
 
     fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Detalle del reclamo #321" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(opener).toHaveFocus();
   });
 
-  it("prioritizes claim history and opens the form from its action", async () => {
+  it("opens the form in place of the history and goes back to it", async () => {
     render(
       <ParticipantClaimsWorkspace
         references={references}
@@ -112,15 +113,19 @@ describe("ParticipantClaimsWorkspace", () => {
 
     const historyHeading = screen.getByRole("heading", { name: "Historial de reclamos" });
     const startButton = screen.getByRole("button", { name: "Iniciar reclamo" });
-    expect(startButton).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByTestId("claim-reference")).not.toBeVisible();
 
     fireEvent.click(startButton);
 
-    expect(screen.getByTestId("claim-reference")).toBeInTheDocument();
+    expect(screen.getByTestId("claim-reference")).toBeVisible();
     expect(screen.getByRole("heading", { name: "Iniciar reclamo" })).toHaveFocus();
-    expect(historyHeading).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cerrar formulario" })).toHaveAttribute("aria-expanded", "true");
+    expect(historyHeading).not.toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Volver a mis reclamos" }));
+
+    expect(historyHeading).toBeVisible();
+    expect(screen.getByTestId("claim-reference")).not.toBeVisible();
+    expect(screen.getByRole("button", { name: "Iniciar reclamo" })).toHaveFocus();
   });
 
   it("keeps a deep-linked service selected until the user chooses to change it", () => {
@@ -151,13 +156,12 @@ describe("ParticipantClaimsWorkspace", () => {
     );
 
     const context = screen.getByTestId("claim-reference-context");
+    expect(context).toHaveTextContent("Trabajo con María Gómez");
+    expect(context).toHaveTextContent("martes 20 de octubre");
     expect(context).toHaveTextContent("Cambio de grifería");
-    expect(context).toHaveTextContent("María Gómez");
-    expect(context).toHaveTextContent("20/10/2026");
-    expect(context).toHaveTextContent("Aceptada");
     expect(screen.queryByTestId("claim-reference")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Cambiar servicio" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cambiar" }));
 
     expect(screen.getByTestId("claim-reference")).toHaveValue("service_proposal:42");
     expect(screen.getByTestId("claim-reference")).toHaveFocus();
@@ -205,7 +209,7 @@ describe("ParticipantClaimsWorkspace", () => {
 
     fireEvent.change(screen.getByTestId("claim-reason"), { target: { value: "damage" } });
     fireEvent.change(screen.getByTestId("claim-description"), { target: { value: "El problema sigue presente." } });
-    fireEvent.click(screen.getByRole("button", { name: "Cerrar formulario" }));
+    fireEvent.click(screen.getByRole("button", { name: "Volver a mis reclamos" }));
 
     expect(screen.getByTestId("claim-description")).not.toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Iniciar reclamo" }));

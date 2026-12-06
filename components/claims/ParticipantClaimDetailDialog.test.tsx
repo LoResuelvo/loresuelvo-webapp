@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ClaimActionResult } from "@/app/claims/actions";
-import type { ClaimDetail } from "@/domain/claim/types";
+import type { ClaimDetail, ClaimReferenceOption } from "@/domain/claim/types";
 import { ParticipantClaimDetailDialog } from "./ParticipantClaimDetailDialog";
 
 const claimDetail: ClaimDetail = {
@@ -18,6 +18,12 @@ const claimDetail: ClaimDetail = {
   resolution: null,
 };
 
+const references: ClaimReferenceOption[] = [{
+  value: "job_request:47",
+  reference: { kind: "job_request", id: 47 },
+  context: { title: "Reparación de cañería", person: "Ana Pérez", personRole: "requester" },
+}];
+
 function detailResult(detail: ClaimDetail): ClaimActionResult<ClaimDetail> {
   return { ok: true, data: detail };
 }
@@ -28,21 +34,24 @@ describe("ParticipantClaimDetailDialog", () => {
 
     render(<ParticipantClaimDetailDialog claimId={321} onClose={vi.fn()} onGetClaim={onGetClaim} />);
 
-    expect(screen.getByRole("dialog", { name: "Detalle del reclamo #321" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Reclamo" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Cargando el detalle del reclamo");
     expect(onGetClaim).toHaveBeenCalledWith(321);
   });
 
-  it("shows the claim narrative and indicates when there is no resolution yet", async () => {
+  it("names the claim by its job and indicates when there is no resolution yet", async () => {
     const onGetClaim = vi.fn(async () => detailResult(claimDetail));
 
-    render(<ParticipantClaimDetailDialog claimId={321} onClose={vi.fn()} onGetClaim={onGetClaim} />);
+    render(<ParticipantClaimDetailDialog claimId={321} references={references} onClose={vi.fn()} onGetClaim={onGetClaim} />);
 
     expect(await screen.findByText("El trabajo causó daños en la cocina.")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Reclamo: Trabajo con Ana Pérez" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Lo que contaste" })).toBeInTheDocument();
     expect(screen.getByText("Daño")).toBeInTheDocument();
-    expect(screen.getByText("Solicitud #47")).toBeInTheDocument();
-    expect(screen.getByText("Estado: En revisión")).toBeInTheDocument();
-    expect(screen.getByText("No hay una resolución registrada para este reclamo todavía.")).toBeInTheDocument();
+    expect(screen.getByText("Trabajo").nextElementSibling).toHaveTextContent("Reparación de cañería");
+    expect(screen.getByText("Número de reclamo").nextElementSibling).toHaveTextContent("321");
+    expect(screen.getByText("En revisión")).toBeInTheDocument();
+    expect(screen.getByText("Todavía lo estamos revisando. Te vamos a avisar cuando haya una respuesta.")).toBeInTheDocument();
     expect(screen.getByText("Presentado").parentElement?.querySelector("time")).toHaveAttribute("dateTime", claimDetail.createdOn);
     expect(screen.getByText("En revisión desde").parentElement?.querySelector("time")).toHaveAttribute("dateTime", claimDetail.reviewStartedOn);
     expect(screen.queryByText("Cerrado")).not.toBeInTheDocument();
@@ -70,7 +79,7 @@ describe("ParticipantClaimDetailDialog", () => {
     expect(screen.getByText("Compensación sugerida")).toBeInTheDocument();
     expect(screen.getByText(/1\.500,00/)).toBeInTheDocument();
     expect(screen.queryByText(/pagad[ao]/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Resuelto").parentElement?.querySelector("time")).toHaveAttribute("dateTime", resolvedClaim.closedOn);
+    expect(screen.getByText("Fecha del dictamen").parentElement?.querySelector("time")).toHaveAttribute("dateTime", resolvedClaim.closedOn);
   });
 
   it("shows a recoverable error and retries the selected claim", async () => {
@@ -108,7 +117,7 @@ describe("ParticipantClaimDetailDialog", () => {
 
     render(<ParticipantClaimDetailDialog claimId={321} onClose={vi.fn()} onGetClaim={onGetClaim} />);
 
-    const image = await screen.findByRole("img", { name: "Imagen de evidencia 1" });
+    const image = await screen.findByRole("img", { name: "Foto 1 del reclamo" });
     expect(image).toHaveAttribute("src", privateImageUrl);
     expect(image).toHaveAttribute("referrerpolicy", "no-referrer");
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
@@ -132,12 +141,12 @@ describe("ParticipantClaimDetailDialog", () => {
 
     render(<ParticipantClaimDetailDialog claimId={321} onClose={vi.fn()} onGetClaim={onGetClaim} />);
 
-    const expiredImage = await screen.findByRole("img", { name: "Imagen de evidencia 1" });
+    const expiredImage = await screen.findByRole("img", { name: "Foto 1 del reclamo" });
     fireEvent.error(expiredImage);
     expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar esta imagen.");
     fireEvent.click(screen.getByRole("button", { name: "Renovar acceso" }));
 
-    const renewedImage = await screen.findByRole("img", { name: "Imagen de evidencia 1" });
+    const renewedImage = await screen.findByRole("img", { name: "Foto 1 del reclamo" });
     expect(renewedImage).toHaveAttribute("src", renewedUrl);
     expect(screen.getByText("El trabajo causó daños en la cocina.")).toBeInTheDocument();
     expect(onGetClaim).toHaveBeenCalledTimes(2);
@@ -165,7 +174,7 @@ describe("ParticipantClaimDetailDialog", () => {
     expect(screen.queryByText(unsafeUrl)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Renovar acceso" }));
 
-    expect(await screen.findByRole("img", { name: "Imagen de evidencia 1" })).toHaveAttribute(
+    expect(await screen.findByRole("img", { name: "Foto 1 del reclamo" })).toHaveAttribute(
       "src",
       safeDetail.images[0].url,
     );

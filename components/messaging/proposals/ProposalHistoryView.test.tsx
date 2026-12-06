@@ -625,6 +625,31 @@ describe("ProposalHistoryView", () => {
       expect(screen.getByText(t.serviceProposals.jobs.noResults("gas"))).toBeInTheDocument();
     });
 
+    it("shows the last three months of history and reveals earlier ones on request", async () => {
+      const user = userEvent.setup();
+      const oldJobs = [-10, -45, -80, -115, -150].map((offset, index) =>
+        job(40 + index, `Mes${index + 1}`, offset, "Trabajo", "rejected"),
+      );
+      render(<ProposalHistoryView proposals={oldJobs} isProvider={true} />);
+
+      openTab("Historial");
+      expect(rowNames()).toEqual(["Mes1 Test", "Mes2 Test", "Mes3 Test"]);
+
+      await user.click(screen.getByRole("button", { name: "Ver meses anteriores" }));
+
+      expect(rowNames()).toEqual(["Mes1 Test", "Mes2 Test", "Mes3 Test", "Mes4 Test", "Mes5 Test"]);
+      expect(screen.queryByRole("button", { name: "Ver meses anteriores" })).not.toBeInTheDocument();
+      expect(screen.getAllByRole("heading", { level: 2 })[3]).toHaveFocus();
+
+      openTab("Agenda");
+      openTab("Historial");
+      expect(rowNames()).toHaveLength(3);
+
+      await user.type(screen.getByRole("searchbox", { name: "Buscar" }), "Mes5");
+      expect(rowNames()).toEqual(["Mes5 Test"]);
+      expect(screen.queryByRole("button", { name: "Ver meses anteriores" })).not.toBeInTheDocument();
+    });
+
     it("flags jobs with an open claim", async () => {
       vi.mocked(listClaimsAction).mockImplementation(async (criteria) => ({
         ok: true,

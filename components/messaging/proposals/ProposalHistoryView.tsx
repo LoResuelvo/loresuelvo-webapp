@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ServiceProposalSummary } from "@/domain/messaging/types";
 import type { JobTab } from "@/domain/work-order/job-stage";
@@ -28,6 +28,8 @@ interface ProposalHistoryViewProps {
 }
 
 type OpenJob = { proposal: ServiceProposalSummary; workOrderId: number; step: WorkOrderCardStep };
+
+const HISTORY_MONTHS_STEP = 3;
 
 const monthTitle = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
 
@@ -63,6 +65,8 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
   const { now } = useClock();
   const [selectedTab, setSelectedTab] = useState<JobTab | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [historyMonths, setHistoryMonths] = useState(HISTORY_MONTHS_STEP);
+  const [focusSectionId, setFocusSectionId] = useState<string | null>(null);
   const [selectedProposalId, setSelectedProposalId] = useState<number | null>(null);
   const [openJob, setOpenJob] = useState<OpenJob | null>(null);
   const router = useRouter();
@@ -77,9 +81,33 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
     });
   const board = buildJobBoard(entries, isProvider, now());
   const activeTab = selectedTab ?? initialTab(board.pendingActionsByTab);
-  const sections = board.sectionsByTab[activeTab];
-  const selectedProposal = proposals.find((proposal) => proposal.id === selectedProposalId) ?? null;
   const query = searchQuery.trim();
+  const allSections = board.sectionsByTab[activeTab];
+  const limitsHistory = activeTab === "history" && !query;
+  const sections = limitsHistory ? allSections.slice(0, historyMonths) : allSections;
+  const hasEarlierMonths = sections.length < allSections.length;
+  const selectedProposal = proposals.find((proposal) => proposal.id === selectedProposalId) ?? null;
+
+  useEffect(() => {
+    if (!focusSectionId) return;
+    document.getElementById(focusSectionId)?.focus();
+    setFocusSectionId(null);
+  }, [focusSectionId]);
+
+  const selectTab = (tab: JobTab) => {
+    setSelectedTab(tab);
+    setHistoryMonths(HISTORY_MONTHS_STEP);
+  };
+
+  const search = (value: string) => {
+    setSearchQuery(value);
+    setHistoryMonths(HISTORY_MONTHS_STEP);
+  };
+
+  const showEarlierMonths = () => {
+    setFocusSectionId(allSections[sections.length]?.id ?? null);
+    setHistoryMonths((months) => months + HISTORY_MONTHS_STEP);
+  };
   const emptyMessage =
     proposals.length === 0
       ? t.serviceProposals.emptyState
@@ -129,7 +157,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
           </h1>
           <p className="text-body text-muted-foreground">{t.serviceProposals.jobs.subtitle(isProvider)}</p>
         </div>
-        <ProposalSearchField value={searchQuery} onChange={setSearchQuery} isProvider={isProvider} />
+        <ProposalSearchField value={searchQuery} onChange={search} isProvider={isProvider} />
       </header>
 
       <WorkOrderCalendarConnection
@@ -153,7 +181,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
         </div>
       )}
 
-      <JobTabs activeTab={activeTab} pendingActions={board.pendingActionsByTab} onSelect={setSelectedTab} />
+      <JobTabs activeTab={activeTab} pendingActions={board.pendingActionsByTab} onSelect={selectTab} />
 
       <div role="tabpanel" data-testid="proposals-list" className="flex flex-col gap-7">
         {sections.length === 0 ? (
@@ -163,7 +191,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
         ) : (
           sections.map((section) => (
             <section key={section.id} aria-labelledby={section.id} className="flex flex-col gap-2.5">
-              <h2 id={section.id} className="flex items-baseline gap-2 text-body font-semibold text-brand-primary">
+              <h2 id={section.id} tabIndex={-1} className="flex items-baseline gap-2 outline-none text-body font-semibold text-brand-primary">
                 {sectionTitle(section.key, isProvider)}
                 <span className="text-small font-normal text-muted-foreground">{section.entries.length}</span>
               </h2>
@@ -181,6 +209,17 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider }:
               </div>
             </section>
           ))
+        )}
+        {hasEarlierMonths && (
+          <Button
+            type="button"
+            variant="outline"
+            data-testid="show-earlier-months"
+            onClick={showEarlierMonths}
+            className="self-center"
+          >
+            {t.serviceProposals.jobs.showEarlierMonths}
+          </Button>
         )}
       </div>
 

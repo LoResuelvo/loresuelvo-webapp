@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { ClaimActionError, ClaimActionResult } from "@/app/claims/actions";
-import type { ClaimDetail } from "@/domain/claim/types";
+import type { ClaimDetail, ClaimReferenceOption } from "@/domain/claim/types";
 import { t } from "@/infrastructure/i18n/translations";
 import { formatDateTime } from "@/lib/date/date-utils";
 import { Badge } from "@/components/ui/badge";
 import { claimStatusVariant } from "./claim-status-variant";
-import { formatClaimOperation } from "./ClaimReferenceSummary";
+import { describeClaimJob, type ClaimJobDescription } from "./claim-job";
 
 const CLAIM_COMPENSATION_FORMATTER = new Intl.NumberFormat("es-AR", {
   style: "currency",
@@ -30,6 +30,7 @@ type ClaimDetailAction = (id: number) => Promise<ClaimActionResult<ClaimDetail>>
 
 export interface ParticipantClaimDetailDialogProps {
   claimId: number | null;
+  references?: readonly ClaimReferenceOption[];
   onClose: () => void;
   onCloseAutoFocus?: (event: Event) => void;
   onGetClaim: ClaimDetailAction;
@@ -182,11 +183,13 @@ function ClaimEvidence({
 
 function ClaimDetailContent({
   detail,
+  job,
   failedImageFileIds,
   onImageError,
   onRetry,
 }: {
   detail: ClaimDetail;
+  job: ClaimJobDescription;
   failedImageFileIds: string[];
   onImageError: (fileId: string) => void;
   onRetry: () => void;
@@ -204,7 +207,10 @@ function ClaimDetailContent({
       </div>
 
       <dl className="grid gap-4 sm:grid-cols-2">
-        <ClaimDetailField label={t.claims.detail.operationLabel}>{formatClaimOperation(detail.reference)}</ClaimDetailField>
+        <ClaimDetailField label={t.claims.detail.jobLabel}>
+          <span className="block first-letter:uppercase">{job.detail ?? job.title}</span>
+        </ClaimDetailField>
+        <ClaimDetailField label={t.claims.detail.numberLabel}>{detail.id}</ClaimDetailField>
       </dl>
 
       <ClaimDetailDates detail={detail} />
@@ -230,7 +236,7 @@ function ClaimDetailContent({
   );
 }
 
-export function ParticipantClaimDetailDialog({ claimId, onClose, onCloseAutoFocus, onGetClaim }: ParticipantClaimDetailDialogProps) {
+export function ParticipantClaimDetailDialog({ claimId, references = [], onClose, onCloseAutoFocus, onGetClaim }: ParticipantClaimDetailDialogProps) {
   const [retryCount, setRetryCount] = useState(0);
   const requestGenerationRef = useRef(0);
   const [requestState, setRequestState] = useState<{ claimId: number | null; retryCount: number; state: ClaimDetailState }>({
@@ -282,6 +288,8 @@ export function ParticipantClaimDetailDialog({ claimId, onClose, onCloseAutoFocu
     ? requestState.state
     : { status: "loading" as const };
 
+  const loadedJob = state.status === "loaded" ? describeClaimJob(references, state.detail.reference) : null;
+
   function markImageAsFailed(fileId: string) {
     if (claimId === null) return;
     setRequestState((current) => {
@@ -301,7 +309,7 @@ export function ParticipantClaimDetailDialog({ claimId, onClose, onCloseAutoFocu
       open={claimId !== null}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
-      title={claimId === null ? t.claims.detail.closedTitle : t.claims.detail.title(claimId)}
+      title={loadedJob ? t.claims.detail.titleAbout(loadedJob.title) : t.claims.detail.title}
       closeLabel={t.claims.detail.close}
       className="max-w-2xl"
       bodyClassName="p-5 sm:p-6"
@@ -322,6 +330,7 @@ export function ParticipantClaimDetailDialog({ claimId, onClose, onCloseAutoFocu
       {claimId !== null && state.status === "loaded" && (
         <ClaimDetailContent
           detail={state.detail}
+          job={describeClaimJob(references, state.detail.reference)}
           failedImageFileIds={state.failedImageFileIds}
           onImageError={markImageAsFailed}
           onRetry={() => setRetryCount((count) => count + 1)}

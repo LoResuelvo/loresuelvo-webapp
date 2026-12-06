@@ -10,7 +10,10 @@ import type {
 } from "@/domain/claim/types";
 import type { ClaimActionError, ClaimActionResult } from "@/app/claims/actions";
 import { t } from "@/infrastructure/i18n/translations";
-import { ClaimReferenceSummary, formatClaimReferenceLabel, formatClaimOperation } from "./ClaimReferenceSummary";
+import { Badge } from "@/components/ui/badge";
+import { ClaimReferenceSummary } from "./ClaimReferenceSummary";
+import { claimablePickerOptions, claimJobOptionLabel } from "./claim-job";
+import { claimStatusVariant } from "./claim-status-variant";
 import { useClaimEvidence } from "./useClaimEvidence";
 
 export interface ParticipantClaimFormProps {
@@ -77,6 +80,7 @@ export function ParticipantClaimForm({
   const descriptionLength = Array.from(description).length;
   const canSubmit = references.length > 0 && !referencesError;
   const selectedReference = references.find((option) => option.value === referenceValue);
+  const pickerOptions = claimablePickerOptions(references, referenceValue);
   const isReferenceLocked = Boolean(selectedReference && !isReferenceEditable);
 
   useEffect(() => {
@@ -175,18 +179,21 @@ export function ParticipantClaimForm({
         className="w-full max-w-[640px] rounded-lg border border-brand-secondary/25 bg-white p-5 sm:p-6"
         role="status"
       >
-        <h2 id="claim-confirmation-heading" className="text-xl font-bold text-brand-primary">
-          {t.claims.confirmationTitle(confirmation.id)}
-        </h2>
-        <p className="mt-3 text-sm text-foreground">{t.claims.status[confirmation.status]}</p>
-        <p className="mt-1 text-sm text-foreground">{t.claims.operation(formatClaimOperation(confirmation.reference))}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="claim-confirmation-heading" className="text-xl font-bold text-brand-primary">
+            {t.claims.confirmationTitle}
+          </h2>
+          <Badge variant={claimStatusVariant[confirmation.status]}>{t.claims.status[confirmation.status]}</Badge>
+        </div>
+        <p className="mt-2 text-body text-foreground">{t.claims.confirmationNext}</p>
         {selectedReference && (
           <div className="mt-4">
             <ClaimReferenceSummary option={selectedReference} />
           </div>
         )}
+        <p className="mt-3 text-body-sm text-muted-foreground">{t.claims.claimNumber(confirmation.id)}</p>
         {evidence.items.length > 0 && (
-          <p className="mt-1 text-sm text-foreground">{t.claims.evidenceCount(evidence.items.length)}</p>
+          <p className="mt-1 text-body-sm text-muted-foreground">{t.claims.evidenceCount(evidence.items.length)}</p>
         )}
         <Button type="button" variant="brand" className="mt-5" onClick={startNewClaim}>
           {t.claims.newClaim}
@@ -228,13 +235,16 @@ export function ParticipantClaimForm({
         </p>
       )}
       {isReferenceLocked && selectedReference && (
-        <ClaimReferenceSummary
-          option={selectedReference}
-          canChangeReference
-          disabled={submitting}
-          onChangeReference={unlockReferenceSelection}
-          changeReferenceButtonRef={changeReferenceRef}
-        />
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-foreground">{t.claims.referenceLabel}</p>
+          <ClaimReferenceSummary
+            option={selectedReference}
+            canChangeReference
+            disabled={submitting}
+            onChangeReference={unlockReferenceSelection}
+            changeReferenceButtonRef={changeReferenceRef}
+          />
+        </div>
       )}
       {!isReferenceLocked && (
         <div className="space-y-2">
@@ -258,9 +268,9 @@ export function ParticipantClaimForm({
             required
           >
             <option value="">{t.claims.referencePlaceholder}</option>
-            {references.map((option) => (
+            {pickerOptions.map((option) => (
               <option key={option.value} value={option.value}>
-                {formatClaimReferenceLabel(option)}
+                {claimJobOptionLabel(option)}
               </option>
             ))}
           </select>

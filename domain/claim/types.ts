@@ -37,6 +37,7 @@ export interface ClaimReferenceContext {
   readonly personRole?: "requester" | "counterpart";
   readonly scheduledOn?: string;
   readonly status?: ClaimReferenceStatus;
+  readonly proposalId?: number;
 }
 
 export interface ClaimSummary extends ClaimAcknowledgment {

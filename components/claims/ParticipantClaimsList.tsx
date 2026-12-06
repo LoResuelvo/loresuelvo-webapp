@@ -2,67 +2,71 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { ClaimActionResult } from "@/app/claims/actions";
-import type { ClaimListCriteria, ClaimPage, ClaimStatus } from "@/domain/claim/types";
-import { t } from "@/infrastructure/i18n/translations";
-import { useClaimList } from "./useClaimList";
-import { formatDate } from "@/lib/date/date-utils";
 import { Badge } from "@/components/ui/badge";
+import type { ClaimActionResult } from "@/app/claims/actions";
+import type { ClaimListCriteria, ClaimPage, ClaimReferenceOption, ClaimStatus, ClaimSummary } from "@/domain/claim/types";
+import { t } from "@/infrastructure/i18n/translations";
+import { formatLongDate } from "@/lib/date/date-utils";
+import { useClaimList } from "./useClaimList";
 import { claimStatusVariant } from "./claim-status-variant";
-import { formatClaimOperation } from "./ClaimReferenceSummary";
+import { describeClaimJob } from "./claim-job";
 
 const PAGE_SIZE = 20;
+const FILTER_THRESHOLD = 5;
 const CLAIM_STATUSES = ["open", "in_review", "resolved", "dismissed"] as const satisfies readonly ClaimStatus[];
 
 export interface ParticipantClaimsListProps {
+  references?: readonly ClaimReferenceOption[];
   onListClaims: (criteria: ClaimListCriteria) => Promise<ClaimActionResult<ClaimPage>>;
   onOpenClaim?: (claimId: number, opener: HTMLButtonElement) => void;
   action?: ReactNode;
 }
 
-function formatClaimDate(value: string): string {
-  return formatDate(value) || value;
+function dayOf(value: string): string {
+  return formatLongDate(value).replace(/^\S+ /, "") || value;
 }
 
-function ClaimListField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-foreground">{children}</dd>
-    </div>
-  );
-}
-
-function ClaimDates({
-  createdOn,
-  reviewStartedOn,
-  closedOn,
+function ClaimRow({
+  claim,
+  references,
+  onOpen,
 }: {
-  createdOn: string;
-  reviewStartedOn: string | null;
-  closedOn: string | null;
+  claim: ClaimSummary;
+  references: readonly ClaimReferenceOption[];
+  onOpen?: (claimId: number, opener: HTMLButtonElement) => void;
 }) {
+  const job = describeClaimJob(references, claim.reference);
+  const summary = [t.claims.reasons[claim.reason], job.detail].filter(Boolean).join(" · ");
+  const dates = [
+    t.claims.list.submittedOn(dayOf(claim.createdOn)),
+    claim.closedOn ? t.claims.list.closedOn(dayOf(claim.closedOn)) : null,
+  ].filter(Boolean).join(" · ");
+
   return (
-    <dl className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-3">
-      <ClaimListField label={t.claims.list.createdDateLabel}>
-        <time dateTime={createdOn}>{formatClaimDate(createdOn)}</time>
-      </ClaimListField>
-      {reviewStartedOn && (
-        <ClaimListField label={t.claims.list.reviewDateLabel}>
-          <time dateTime={reviewStartedOn}>{formatClaimDate(reviewStartedOn)}</time>
-        </ClaimListField>
-      )}
-      {closedOn && (
-        <ClaimListField label={t.claims.list.closedDateLabel}>
-          <time dateTime={closedOn}>{formatClaimDate(closedOn)}</time>
-        </ClaimListField>
-      )}
-    </dl>
+    <button
+      type="button"
+      data-testid={`claim-row-${claim.id}`}
+      onClick={(event) => onOpen?.(claim.id, event.currentTarget)}
+      className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-brand-neutral/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-secondary sm:px-5"
+    >
+      <span className="min-w-0 flex-1 space-y-1">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="break-words text-body font-semibold text-foreground">{job.title}</span>
+          <Badge variant={claimStatusVariant[claim.status]} className="shrink-0">
+            {t.claims.status[claim.status]}
+          </Badge>
+        </span>
+        <span className="block break-words text-body-sm text-foreground">{summary}</span>
+        <span className="block text-body-sm text-muted-foreground">{dates}</span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </button>
   );
 }
 
-export function ParticipantClaimsList({ onListClaims, onOpenClaim, action }: ParticipantClaimsListProps) {
+export function ParticipantClaimsList({ references = [], onListClaims, onOpenClaim, action }: ParticipantClaimsListProps) {
   const [status, setStatus] = useState<ClaimStatus | undefined>();
   const [page, setPage] = useState(1);
   const { state, retry } = useClaimList({ status, page, limit: PAGE_SIZE }, onListClaims);
@@ -73,6 +77,7 @@ export function ParticipantClaimsList({ onListClaims, onOpenClaim, action }: Par
   }
 
   const isEmptyHistory = state.status === "loaded" && state.page.items.length === 0 && !status && state.page.page === 1;
+  const showStatusFilter = Boolean(status) || (state.status === "loaded" && state.page.total > FILTER_THRESHOLD);
   const totalPages = state.status === "loaded"
     ? Math.max(1, Math.ceil(state.page.total / state.page.limit))
     : 1;
@@ -84,16 +89,15 @@ export function ParticipantClaimsList({ onListClaims, onOpenClaim, action }: Par
         ? "space-y-3 rounded-lg border border-brand-line bg-white p-4 sm:p-5"
         : "space-y-5 rounded-lg border border-brand-line bg-white p-5 sm:p-6"}
     >
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-1">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="claim-list-heading" className="text-lg font-bold text-brand-primary">
             {t.claims.list.title}
           </h2>
-          {isEmptyHistory && action}
+          {action}
         </div>
-        {!isEmptyHistory && action && <div className="sm:order-last">{action}</div>}
-        <div hidden={isEmptyHistory} className="w-full space-y-2 sm:max-w-xs">
-          <label htmlFor="claim-list-status" className="block text-sm font-semibold text-foreground">
+        <div hidden={!showStatusFilter} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <label htmlFor="claim-list-status" className="text-sm font-semibold text-foreground">
             {t.claims.list.filterLabel}
           </label>
           <select
@@ -101,11 +105,11 @@ export function ParticipantClaimsList({ onListClaims, onOpenClaim, action }: Par
             data-testid="claim-list-status"
             value={status ?? ""}
             onChange={(event) => handleStatusChange(event.currentTarget.value)}
-            className="min-h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary"
+            className="min-h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-foreground sm:w-56 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-secondary"
           >
             <option value="">{t.claims.list.allStatuses}</option>
             {CLAIM_STATUSES.map((claimStatus) => (
-              <option key={claimStatus} value={claimStatus}>{t.claims.list.statusOptions[claimStatus]}</option>
+              <option key={claimStatus} value={claimStatus}>{t.claims.status[claimStatus]}</option>
             ))}
           </select>
         </div>
@@ -133,42 +137,12 @@ export function ParticipantClaimsList({ onListClaims, onOpenClaim, action }: Par
       )}
 
       {state.status === "loaded" && state.page.items.length > 0 && (
-        <ul aria-label={t.claims.list.title} className="space-y-4">
-            {state.page.items.map((claim) => (
-              <li key={claim.id}>
-                <article className="rounded-md border border-brand-line p-4 sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h3 className="text-base font-semibold text-brand-primary">
-                      {t.claims.list.claimTitle(claim.id)}
-                    </h3>
-                    <Badge variant={claimStatusVariant[claim.status]} className="shrink-0">
-                      {t.claims.status[claim.status]}
-                    </Badge>
-                  </div>
-                  <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <ClaimListField label={t.claims.list.reasonLabel}>{t.claims.reasons[claim.reason]}</ClaimListField>
-                    <ClaimListField label={t.claims.list.operationLabel}>{formatClaimOperation(claim.reference)}</ClaimListField>
-                  </dl>
-                  <ClaimDates
-                    createdOn={claim.createdOn}
-                    reviewStartedOn={claim.reviewStartedOn}
-                    closedOn={claim.closedOn}
-                  />
-                  {onOpenClaim && (
-                    <div className="mt-4 border-t border-border pt-4">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        aria-label={t.claims.list.openDetail(claim.id)}
-                        onClick={(event) => onOpenClaim(claim.id, event.currentTarget)}
-                      >
-                        {t.claims.list.detailButtonLabel}
-                      </Button>
-                    </div>
-                  )}
-                </article>
-              </li>
-            ))}
+        <ul aria-label={t.claims.list.title} className="divide-y divide-brand-line overflow-hidden rounded-md border border-brand-line">
+          {state.page.items.map((claim) => (
+            <li key={claim.id}>
+              <ClaimRow claim={claim} references={references} onOpen={onOpenClaim} />
+            </li>
+          ))}
         </ul>
       )}
 

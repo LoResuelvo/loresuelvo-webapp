@@ -28,6 +28,7 @@ export const serviceProposals = {
       to_close: "Por cerrar",
       history: "Historial",
     },
+    showEarlierMonths: "Ver meses anteriores",
     pendingActions: (count: number) => (count === 1 ? "1 pendiente de tu parte" : `${count} pendientes de tu parte`),
     emptyTab: {
       proposals: (isProvider: boolean) =>

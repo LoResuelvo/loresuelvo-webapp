@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ClaimActionResult } from "@/app/claims/actions";
-import type { ClaimListCriteria, ClaimPage, ClaimSummary } from "@/domain/claim/types";
+import type { ClaimListCriteria, ClaimPage, ClaimReferenceOption, ClaimSummary } from "@/domain/claim/types";
 import { ParticipantClaimsList } from "./ParticipantClaimsList";
 
 const claim: ClaimSummary = {
@@ -14,6 +14,12 @@ const claim: ClaimSummary = {
   reviewStartedOn: "2026-10-20T12:00:00Z",
   closedOn: null,
 };
+
+const references: ClaimReferenceOption[] = [{
+  value: "job_request:47",
+  reference: { kind: "job_request", id: 47 },
+  context: { title: "Reparación de cañería", person: "Ana Pérez", personRole: "requester" },
+}];
 
 function createListAction(
   implementation: (criteria: ClaimListCriteria) => Promise<ClaimActionResult<ClaimPage>>,
@@ -43,7 +49,7 @@ describe("ParticipantClaimsList", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent("Cargando tus reclamos");
     await act(async () => resolveRequest(listResult()));
-    expect(await screen.findByRole("heading", { name: "Reclamo #321" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
   });
 
   it("shows the empty state when the selected page has no claims", async () => {
@@ -56,17 +62,31 @@ describe("ParticipantClaimsList", () => {
     expect(screen.queryByRole("list", { name: "Historial de reclamos" })).not.toBeInTheDocument();
   });
 
-  it("shows reason, operation, status, and only the dates that are available", async () => {
+  it("names each claim by the job and the person, with its reason, status and dates", async () => {
+    const onListClaims = createListAction(async () => listResult([
+      claim,
+      { ...claim, id: 322, reference: { kind: "work_order", id: 9 }, status: "resolved", closedOn: "2026-10-22T12:00:00Z" },
+    ]));
+
+    render(<ParticipantClaimsList references={references} onListClaims={onListClaims} />);
+
+    const row = await screen.findByTestId("claim-row-321");
+    expect(row).toHaveTextContent("Trabajo con Ana Pérez");
+    expect(row).toHaveTextContent("Daño · Reparación de cañería");
+    expect(row).toHaveTextContent("En revisión");
+    expect(row).toHaveTextContent("Presentado el 19 de octubre");
+    expect(row).not.toHaveTextContent("Cerrado");
+    expect(screen.getByTestId("claim-row-322")).toHaveTextContent("Orden de trabajo #9");
+    expect(screen.getByTestId("claim-row-322")).toHaveTextContent("Presentado el 19 de octubre · Cerrado el 22 de octubre");
+  });
+
+  it("offers the status filter only when there are several claims", async () => {
     const onListClaims = createListAction(async () => listResult());
 
     render(<ParticipantClaimsList onListClaims={onListClaims} />);
 
-    expect(await screen.findByText("Daño")).toBeInTheDocument();
-    expect(screen.getByText("Solicitud #47")).toBeInTheDocument();
-    expect(screen.getByText("Estado: En revisión")).toBeInTheDocument();
-    expect(screen.getByText("19/10/2026")).toBeInTheDocument();
-    expect(screen.getByText("20/10/2026")).toBeInTheDocument();
-    expect(screen.queryByText("Cerrado")).not.toBeInTheDocument();
+    await screen.findByTestId("claim-row-321");
+    expect(screen.getByTestId("claim-list-status")).not.toBeVisible();
   });
 
   it("opens the selected claim detail and provides the opener for focus return", async () => {
@@ -75,8 +95,8 @@ describe("ParticipantClaimsList", () => {
 
     render(<ParticipantClaimsList onListClaims={onListClaims} onOpenClaim={onOpenClaim} />);
 
-    await screen.findByRole("heading", { name: "Reclamo #321" });
-    fireEvent.click(screen.getByRole("button", { name: "Ver detalle del reclamo #321" }));
+    await screen.findByTestId("claim-row-321");
+    fireEvent.click(screen.getByTestId("claim-row-321"));
 
     expect(onOpenClaim).toHaveBeenCalledWith(321, expect.objectContaining({ tagName: "BUTTON" }));
   });
@@ -96,7 +116,7 @@ describe("ParticipantClaimsList", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
 
-    expect(await screen.findByRole("heading", { name: "Reclamo #321" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
     expect(onListClaims).toHaveBeenCalledTimes(2);
   });
 
@@ -109,14 +129,14 @@ describe("ParticipantClaimsList", () => {
     );
 
     render(<ParticipantClaimsList onListClaims={onListClaims} />);
-    expect(await screen.findByRole("heading", { name: "Reclamo #1" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-1")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
-    expect(await screen.findByRole("heading", { name: "Reclamo #2" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-2")).toBeInTheDocument();
     expect(onListClaims).toHaveBeenLastCalledWith({ page: 2, limit: 20 });
 
     fireEvent.change(screen.getByLabelText("Filtrar por estado"), { target: { value: "resolved" } });
-    expect(await screen.findByRole("heading", { name: "Reclamo #1" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-1")).toBeInTheDocument();
     expect(onListClaims).toHaveBeenLastCalledWith({ status: "resolved", page: 1, limit: 20 });
   });
 
@@ -127,14 +147,14 @@ describe("ParticipantClaimsList", () => {
     });
 
     render(<ParticipantClaimsList onListClaims={onListClaims} />);
-    expect(await screen.findByRole("heading", { name: "Reclamo #321" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Página siguiente" }));
     expect(await screen.findByText("No tenés reclamos para los filtros elegidos.")).toBeInTheDocument();
     expect(screen.getByText("Página 2 sin resultados. Última disponible: 1.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Página anterior" }));
 
-    expect(await screen.findByRole("heading", { name: "Reclamo #321" })).toBeInTheDocument();
+    expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
     expect(onListClaims).toHaveBeenLastCalledWith({ page: 1, limit: 20 });
   });
 });

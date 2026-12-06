@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { t } from "@/infrastructure/i18n/translations";
 import { ParticipantClaimForm, type ParticipantClaimFormProps } from "./ParticipantClaimForm";
@@ -29,7 +30,8 @@ export function ParticipantClaimsWorkspace({
   const [selectedClaimId, setSelectedClaimId] = useState<number | null>(initialClaimId ?? null);
   const detailOpenerRef = useRef<HTMLButtonElement | null>(null);
   const formHeadingRef = useRef<HTMLHeadingElement | null>(null);
-  const shouldFocusFormHeading = useRef(false);
+  const openFormButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pendingFocus = useRef<"form" | "list" | null>(null);
   const hasRequestedReference = Boolean(requestedReference);
   const hasAvailableInitialReference = references.some((option) => option.value === initialReference);
   const referenceContextUnavailable = Boolean(
@@ -41,9 +43,10 @@ export function ParticipantClaimsWorkspace({
   }, [requestedReference]);
 
   useEffect(() => {
-    if (!shouldFocusFormHeading.current) return;
-    shouldFocusFormHeading.current = false;
-    formHeadingRef.current?.focus();
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    if (target === "form") formHeadingRef.current?.focus();
+    if (target === "list") openFormButtonRef.current?.focus();
   }, [isFormOpen]);
 
   async function createClaimAndRefreshList(
@@ -59,14 +62,14 @@ export function ParticipantClaimsWorkspace({
     setSelectedClaimId(claimId);
   }
 
-  function toggleClaimForm() {
-    if (isFormOpen) {
-      setIsFormOpen(false);
-      return;
-    }
-
-    shouldFocusFormHeading.current = true;
+  function openClaimForm() {
+    pendingFocus.current = "form";
     setIsFormOpen(true);
+  }
+
+  function backToClaimsList() {
+    pendingFocus.current = "list";
+    setIsFormOpen(false);
   }
 
   function returnFocusToOpener(event: Event) {
@@ -83,7 +86,17 @@ export function ParticipantClaimsWorkspace({
       hidden={!isFormOpen}
       className="w-full max-w-[640px] space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-2">
+        <Button
+          type="button"
+          variant="ghost"
+          data-testid="claim-form-back"
+          onClick={backToClaimsList}
+          className="-ml-3"
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          {t.claims.backToList}
+        </Button>
         <h2
           id="claim-form-heading"
           ref={formHeadingRef}
@@ -92,16 +105,6 @@ export function ParticipantClaimsWorkspace({
         >
           {t.claims.formTitle}
         </h2>
-        <Button
-          type="button"
-          variant="ghost"
-          data-testid="claim-form-toggle"
-          aria-expanded={isFormOpen}
-          aria-controls="claim-form-panel"
-          onClick={toggleClaimForm}
-        >
-          {t.claims.closeForm}
-        </Button>
       </div>
       <ParticipantClaimForm
         key={requestedReference ?? "new-claim"}
@@ -114,43 +117,33 @@ export function ParticipantClaimsWorkspace({
     </section>
   );
 
-  const formToggle = isFormOpen ? undefined : (
+  const openFormButton = (
     <Button
+      ref={openFormButtonRef}
       type="button"
       variant="brand"
       data-testid="claim-form-toggle"
-      aria-expanded={false}
-      aria-controls="claim-form-panel"
-      onClick={toggleClaimForm}
+      onClick={openClaimForm}
     >
       {t.claims.openForm}
     </Button>
   );
 
-  const claimsList = (
-    <ParticipantClaimsList
-      key={listRevision}
-      action={formToggle}
-      onListClaims={onListClaims}
-      onOpenClaim={openClaimDetail}
-    />
-  );
-
   return (
     <>
-      {hasRequestedReference ? (
-        <>
-          {formPanel}
-          {claimsList}
-        </>
-      ) : (
-        <>
-          {claimsList}
-          {formPanel}
-        </>
-      )}
+      <div hidden={isFormOpen}>
+        <ParticipantClaimsList
+          key={listRevision}
+          references={references}
+          action={openFormButton}
+          onListClaims={onListClaims}
+          onOpenClaim={openClaimDetail}
+        />
+      </div>
+      {formPanel}
       <ParticipantClaimDetailDialog
         claimId={selectedClaimId}
+        references={references}
         onClose={() => setSelectedClaimId(null)}
         onCloseAutoFocus={returnFocusToOpener}
         onGetClaim={onGetClaim}

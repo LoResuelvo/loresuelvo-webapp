@@ -23,10 +23,10 @@ describe("BookingDepositPayment", () => {
   it("should render the backend pricing breakdown", () => {
     render(<BookingDepositPayment serviceProposalId={42} pricing={pricing} />);
 
-    expect(screen.getByText("Reserva").nextSibling).toHaveTextContent("$ 20.000,00");
+    expect(screen.getByText("Seña").nextSibling).toHaveTextContent("$ 20.000,00");
     expect(screen.getByText("Comisión de la plataforma").nextSibling).toHaveTextContent("$ 1.000,00");
     expect(screen.getByText("Total a pagar").nextSibling).toHaveTextContent("$ 21.000,00");
-    expect(screen.getByRole("button", { name: "Pagar reserva" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pagar seña" })).toBeEnabled();
   });
 
   it("should persist activePayment and redirect to the exact checkout URL", async () => {
@@ -44,7 +44,7 @@ describe("BookingDepositPayment", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pagar reserva" }));
+    await user.click(screen.getByRole("button", { name: "Pagar seña" }));
 
     expect(createCheckout).toHaveBeenCalledWith(42);
     expect(setItem).toHaveBeenCalledWith("activePayment", JSON.stringify({
@@ -72,7 +72,7 @@ describe("BookingDepositPayment", () => {
       />,
     );
 
-    const button = screen.getByRole("button", { name: "Pagar reserva" });
+    const button = screen.getByRole("button", { name: "Pagar seña" });
     await user.dblClick(button);
 
     expect(createCheckout).toHaveBeenCalledTimes(1);
@@ -99,10 +99,10 @@ describe("BookingDepositPayment", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pagar reserva" }));
+    await user.click(screen.getByRole("button", { name: "Pagar seña" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
-    expect(screen.getByRole("button", { name: "Pagar reserva" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pagar seña" })).toBeEnabled();
   });
 
   it("should render remaining balance and secure payment note when bookingTerms are provided", () => {
@@ -126,7 +126,7 @@ describe("BookingDepositPayment", () => {
       />,
     );
 
-    expect(screen.getByText(/Saldo restante/i)).toBeInTheDocument();
+    expect(screen.getByText("Al terminar el trabajo")).toBeInTheDocument();
     expect(screen.getByText("$ 80.000,00")).toBeInTheDocument();
     expect(screen.getByText(/Pago seguro procesado por Mercado Pago/i)).toBeInTheDocument();
   });

@@ -1,5 +1,6 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
+import { t } from "../../infrastructure/i18n/translations";
 import { CustomWorld, APP_URL, visibleTimeout, attachedTimeout, waitTimeout, attachedState } from "../support/world";
 import { ROUTES } from "../../lib/routes";
 import { aAiConversation, aAiConversationDetail, aCategory, aJobRequest, aProvider, anAiMessage, anApiError } from "../support/factories";
@@ -199,7 +200,7 @@ Then("veo la pantalla de conversación con el asistente", async function (this: 
     `Se esperaba estar en ${ROUTES.consumer.aiMessages} pero la URL es ${this.page.url()}`
   );
 
-  const heading = this.page.getByRole("heading", { name: /chat con ia/i });
+  const heading = this.page.getByRole("heading", { name: t.aiDiagnosis.chatTitle });
   await heading.waitFor();
   assert.ok(await heading.isVisible(), "No se ve la pantalla de conversación con el asistente");
 });

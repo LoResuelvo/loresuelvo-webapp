@@ -33,7 +33,7 @@ export default function SearchClient({
         <main className="flex-1 p-4 sm:p-8 lg:p-10">
           <div className="max-w-4xl mx-auto">
             
-            <CategoryHeader categoryName={selectedCategory?.name ?? null} />
+            <CategoryHeader category={selectedCategory} />
 
             {providers.length === 0 ? (
               <EmptyState

@@ -63,16 +63,16 @@ describe("DiagnosisHero", () => {
     render(<DiagnosisHero />);
     expect(screen.getByText(/¿qué está pasando en tu hogar\?/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /diagnosticar/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /consultar/i })).toBeInTheDocument();
   });
 
-  it("navega a la pantalla de chat al presionar Diagnosticar", async () => {
+  it("navega a la pantalla de chat al presionar Consultar", async () => {
     render(<DiagnosisHero />);
 
     fireEvent.change(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i), {
       target: { value: "Se está filtrando agua debajo de la bacha" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /consultar/i }));
 
     await waitFor(() => {
       expect(mockAssign).toHaveBeenCalledTimes(1);
@@ -85,7 +85,7 @@ describe("DiagnosisHero", () => {
     fireEvent.change(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i), {
       target: { value: "Se está filtrando agua debajo de la bacha" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /consultar/i }));
 
     await waitFor(() => {
       expect(mockAssign).toHaveBeenCalledTimes(1);
@@ -107,10 +107,10 @@ describe("DiagnosisHero", () => {
     fireEvent.change(screen.getByPlaceholderText(/contanos qué pasa en tu casa/i), {
       target: { value: "Se está filtrando agua debajo de la bacha" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /consultar/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /diagnosticando/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /consultando/i })).toBeInTheDocument();
     });
 
     resolveCreate({ success: true, data: { id: 1 } });
@@ -119,7 +119,7 @@ describe("DiagnosisHero", () => {
   it("no navega si el mensaje está vacío", () => {
     render(<DiagnosisHero />);
 
-    fireEvent.click(screen.getByRole("button", { name: /diagnosticar/i }));
+    fireEvent.click(screen.getByRole("button", { name: /consultar/i }));
 
     expect(mockAssign).not.toHaveBeenCalled();
   });
@@ -127,7 +127,7 @@ describe("DiagnosisHero", () => {
   describe("Funcionalidad de adjuntos de imagen en Hero", () => {
     it("muestra el botón para adjuntar imágenes", () => {
       render(<DiagnosisHero />);
-      expect(screen.getByRole("button", { name: /adjuntar imágenes/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /adjuntar fotos/i })).toBeInTheDocument();
     });
 
     it("permite agregar una imagen válida y mostrar su miniatura", async () => {

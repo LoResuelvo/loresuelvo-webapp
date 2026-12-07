@@ -3,6 +3,7 @@
 import { Label } from "@/components/ui/label";
 import { Category } from "@/domain/shared/types";
 import { cn } from "@/lib/utils";
+import { t } from "@/infrastructure/i18n/translations";
 
 export interface CategorySelectorProps {
   categories: Category[];
@@ -20,7 +21,7 @@ export function CategorySelector({
   return (
     <div className={cn("space-y-2", className)}>
       <Label htmlFor="categoryId" className="text-body font-semibold text-brand-primary">
-        Rubro
+        {t.onboarding.profileForm.category}
       </Label>
       <select
         id="categoryId"
@@ -33,7 +34,7 @@ export function CategorySelector({
         defaultValue=""
       >
         <option value="" disabled>
-          Selecciona un rubro
+          {t.onboarding.profileForm.selectCategory}
         </option>
         {categories.map((cat) => (
           <option key={cat.id} value={cat.id}>

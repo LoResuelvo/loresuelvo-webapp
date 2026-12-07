@@ -1,5 +1,6 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
+import { t } from "../../infrastructure/i18n/translations";
 import { CustomWorld, APP_URL, visibleTimeout, attachedTimeout, waitTimeout, attachedState } from "../support/world";
 import { ROUTES } from "../../lib/routes";
 import { aAiConversation, aAiConversationDetail, aCategory, anAiMessage } from "../support/factories";
@@ -28,15 +29,15 @@ When("visualizo el sidebar", async function (this: CustomWorld) {
   assert.ok(await sidebar.isVisible(), "No se visualiza el sidebar");
 });
 
-Then("veo el apartado Chat con IA", async function (this: CustomWorld) {
+Then("veo el apartado Asistente", async function (this: CustomWorld) {
   const option = this.page
     .getByRole("navigation", { name: "Navegación del consumidor" })
-    .getByRole("link", { name: "Chat con IA" });
+    .getByRole("link", { name: t.sidebar.aiChat });
   await option.waitFor();
-  assert.ok(await option.isVisible(), `No se visualiza la opción "Chat con IA"`);
+  assert.ok(await option.isVisible(), `No se visualiza la opción "${t.sidebar.aiChat}"`);
 });
 
-Given("ingreso a la sección Chat con IA", async function (this: CustomWorld) {
+Given("ingreso a la sección Asistente", async function (this: CustomWorld) {
   await this.setSession("consumer");
 
   const conv1 = aAiConversation({
@@ -99,7 +100,7 @@ Then("veo el historial completo de mensajes de esa conversación", async functio
 });
 
 When("selecciono nuevo chat", async function (this: CustomWorld) {
-  const button = this.page.getByRole("button", { name: "Nuevo chat", exact: true });
+  const button = this.page.getByRole("button", { name: t.aiDiagnosis.newChat, exact: true });
   await button.waitFor(visibleTimeout);
 
   const detail = aAiConversationDetail({
@@ -118,7 +119,7 @@ When("selecciono nuevo chat", async function (this: CustomWorld) {
 });
 
 Then("se crea una nueva conversación", async function (this: CustomWorld) {
-  const emptyTitle = this.page.getByRole("heading", { name: "Chat con IA", exact: true });
+  const emptyTitle = this.page.getByRole("heading", { name: t.aiDiagnosis.chatTitle, exact: true });
   await emptyTitle.waitFor(visibleTimeout);
   assert.ok(await emptyTitle.isVisible(), "No se muestra la pantalla de nueva conversación");
 });
@@ -207,7 +208,7 @@ When("recibo una nueva respuesta del asistente", async function (this: CustomWor
 });
 
 Then("la preview de la conversación se actualiza", async function (this: CustomWorld) {
-  const sidebar = this.page.getByRole("list", { name: "Conversaciones con IA" });
+  const sidebar = this.page.getByRole("list", { name: t.aiDiagnosis.conversationsList });
   const updatedPreview = sidebar.getByText("Entonces podría ser la manguera de desagüe. ¿Podrías revisarla?");
   await updatedPreview.waitFor(visibleTimeout);
   assert.ok(await updatedPreview.isVisible(), "La preview no se actualizó");

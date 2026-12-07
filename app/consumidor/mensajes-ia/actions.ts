@@ -2,6 +2,9 @@
 
 import { ApiAiChatRepository } from "@/infrastructure/repositories/consumer/api-ai-chat-repository";
 import type { AiConversationDetail, AiConversationContact } from "@/domain/messaging/types";
+import type { ProviderHighlights } from "@/domain/provider/provider-highlights";
+import { getProvidersHighlights } from "@/application/consumer/get-providers-highlights";
+import { ApiProviderProfileRepository } from "@/infrastructure/repositories/consumer/api-provider-profile-repository";
 
 export type ActionResult<T> = 
   | { success: true; data: T }
@@ -74,4 +77,8 @@ export async function getAiConversationsAction(): Promise<ActionResult<AiConvers
     const message = error instanceof Error ? error.message : "Error al obtener conversaciones";
     return { success: false, error: message };
   }
+}
+
+export async function getProvidersHighlightsAction(providerIds: number[]): Promise<Record<number, ProviderHighlights>> {
+  return getProvidersHighlights(new ApiProviderProfileRepository(), providerIds);
 }

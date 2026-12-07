@@ -9,7 +9,7 @@ Feature: Diagnóstico asistido por IA
 
   Scenario: 01-DIA Iniciar conversación con el asistente
     When ingreso un mensaje en el campo de diagnóstico
-    And presiono "Diagnosticar"
+    And presiono "Consultar"
     Then se inicia una conversación con el asistente
     And veo mi mensaje en el chat
 
@@ -35,7 +35,7 @@ Feature: Diagnóstico asistido por IA
     Then veo el mensaje del asistente "Las respuestas brindadas son una orientación preliminar y no constituyen un diagnóstico técnico definitivo"
 
   Scenario: 06-DIA Navegar al chat de IA
-    When selecciono la opción "Chat con IA"
+    When selecciono la opción "Asistente"
     Then veo la pantalla de conversación con el asistente
 
   Scenario: 07-DIA Expandir campo de texto automáticamente

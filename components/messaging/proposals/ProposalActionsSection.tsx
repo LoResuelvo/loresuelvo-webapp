@@ -19,6 +19,7 @@ export function ProposalActionsSection({ proposal }: ProposalActionsSectionProps
         amountDueNowCents: proposal.bookingTerms.amountDueNowCents,
       }}
       bookingTerms={proposal.bookingTerms}
+      counterpartName={proposal.counterpart.name}
     />
   );
 }

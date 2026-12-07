@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Plus, Send } from "lucide-react";
+import { ImagePlus, Send } from "lucide-react";
 import { AiChatImageAttachments } from "./AiChatImageAttachments";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -84,9 +84,9 @@ export function AiChatInputArea({
             onClick={() => fileInputRef.current?.click()}
             disabled={!canAttach}
             aria-label={t.aiDiagnosis.attachImages}
-            className="h-9 w-9 text-muted-foreground hover:text-brand-primary cursor-pointer flex-shrink-0"
+            className="size-10 text-brand-primary hover:bg-brand-neutral cursor-pointer flex-shrink-0"
           >
-            <Plus className="w-5 h-5" aria-hidden="true" />
+            <ImagePlus className="size-5" aria-hidden="true" />
           </Button>
           <Textarea
             ref={textareaRef}
@@ -103,7 +103,7 @@ export function AiChatInputArea({
             aria-label={t.aiDiagnosis.inputPlaceholder}
             rows={1}
             placeholder={t.aiDiagnosis.inputPlaceholder}
-            className="flex-1 min-w-0 min-h-9 resize-none border-none bg-transparent shadow-none px-1 py-1.5 text-sm leading-6 focus-visible:ring-0 text-foreground placeholder:text-muted-foreground/70"
+            className="flex-1 min-w-0 min-h-9 resize-none border-none bg-transparent shadow-none px-1 py-2 text-body leading-6 focus-visible:ring-0 text-foreground placeholder:text-muted-foreground/70"
             disabled={disabled}
           />
         </div>
@@ -123,7 +123,7 @@ export function AiChatInputArea({
           {uploadError}
         </div>
       )}
-      <p className="bg-muted/60 px-4 pb-2 text-caption text-muted-foreground">
+      <p className="bg-muted/60 px-4 pb-2 text-sm text-muted-foreground">
         {t.aiDiagnosis.disclaimer}
       </p>
     </div>

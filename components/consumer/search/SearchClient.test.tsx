@@ -23,8 +23,8 @@ const mockSession = {
 };
 
 const mockCategories: Category[] = [
-  { id: 1, name: "Plomería" },
-  { id: 2, name: "Electricidad" }
+  { id: 1, name: "Plomería", icon: "droplet", description: "Pérdidas, canillas, destapaciones" },
+  { id: 2, name: "Electricidad", icon: "zap", description: "" }
 ];
 
 const mockProviders: Provider[] = [
@@ -55,7 +55,8 @@ describe('SearchClient', () => {
             />
         );
         expect(screen.getAllByText("LoResuelvo").length).toBeGreaterThan(0);
-        expect(screen.getByRole("heading", { name: "Plomeros cerca tuyo" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Profesionales de plomería" })).toBeInTheDocument();
+        expect(screen.getByText("Pérdidas, canillas, destapaciones")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Categorías" })).toHaveAttribute("href", "/consumidor/home");
         expect(screen.queryByText(/CATEGORÍA:/i)).not.toBeInTheDocument();
     });

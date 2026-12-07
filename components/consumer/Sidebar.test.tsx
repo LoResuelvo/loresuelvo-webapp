@@ -9,10 +9,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("Sidebar", () => {
-  it("navega al chat con IA desde la opción del consumidor", () => {
+  it("navega al asistente desde la opción del consumidor", () => {
     render(<Sidebar />);
 
-    expect(screen.getByRole("link", { name: /chat con ia/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Asistente" })).toHaveAttribute(
       "href",
       "/consumidor/mensajes-ia",
     );

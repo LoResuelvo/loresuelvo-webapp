@@ -78,7 +78,7 @@ Feature: Adjuntar imágenes del problema en el chat con la IA
     Scenario: 09-AIDI Adjuntar una imagen al iniciar un diagnóstico desde el Home
         Given me encuentro en la pantalla Home
         And adjunté la imagen "perdida-canilla.jpg" en el campo de diagnóstico
-        When presiono "Diagnosticar"
+        When presiono "Consultar"
         Then se inicia una conversación con el asistente
         And el sistema muestra mi mensaje con la imagen "perdida-canilla.jpg" en el chat
 
@@ -86,7 +86,7 @@ Feature: Adjuntar imágenes del problema en el chat con la IA
         Given me encuentro en la pantalla Home
         And adjunté la imagen "detalle-sifon.jpg" en el campo de diagnóstico
         When ingreso un mensaje en el campo de diagnóstico
-        And presiono "Diagnosticar"
+        And presiono "Consultar"
         Then se inicia una conversación con el asistente
         And veo mi mensaje en el chat
         And el sistema muestra mi mensaje con la imagen "detalle-sifon.jpg" en el chat

@@ -4,16 +4,10 @@ export const consumerHome = {
   pendingProposalsTitle: "Propuestas pendientes",
   upcomingServicesTitle: "Servicios próximos",
   activityPanelLabel: "Panel de actividad y servicios",
-};
-
-const PROFESSIONALS_BY_CATEGORY: Record<string, string> = {
-  "Electricidad": "Electricistas",
-  "Plomería": "Plomeros",
-  "Gas": "Gasistas",
-  "Pintura": "Pintores",
-  "Carpintería": "Carpinteros",
-  "Construcción": "Albañiles",
-  "Climatización": "Técnicos de climatización",
+  upcomingServicesHint: "Cuando aceptes una propuesta, el trabajo va a aparecer acá.",
+  availableProviders: (count: number) =>
+    count === 1 ? "1 profesional disponible" : `${count} profesionales disponibles`,
+  noAvailableProviders: "Sin profesionales por ahora",
 };
 
 export const consumerSearch = {
@@ -56,10 +50,7 @@ export const consumerSearch = {
     breadcrumbLabel: "Ruta de navegación",
     categoriesLink: "Categorías",
     title: "Prestadores",
-    titleForCategory: (categoryName: string) =>
-      PROFESSIONALS_BY_CATEGORY[categoryName]
-        ? `${PROFESSIONALS_BY_CATEGORY[categoryName]} cerca tuyo`
-        : `Prestadores de ${categoryName.toLowerCase()}`,
+    titleForCategory: (categoryName: string) => `Profesionales de ${categoryName.toLowerCase()}`,
   },
   emptyState: {
     title: "Sin profesionales disponibles",

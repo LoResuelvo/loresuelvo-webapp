@@ -1,14 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { RecommendedProvidersList } from "./RecommendedProvidersList";
 import { RecommendedProvider } from "@/domain/messaging/types";
 import { t } from "@/infrastructure/i18n/translations";
 
-// Mock useRouter
 const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: mockPush,
+  }),
+}));
+
+vi.mock("@/app/consumidor/mensajes-ia/actions", () => ({
+  getProvidersHighlightsAction: vi.fn().mockResolvedValue({
+    1: { rating: 4.6, reviews: 12, identityVerified: true, zones: ["Palermo", "Belgrano", "Núñez"] },
   }),
 }));
 
@@ -36,6 +41,18 @@ describe("RecommendedProvidersList", () => {
       categoryName: "Electricidad",
     },
   ];
+
+  it("shows rating, verification and zones so the client can compare providers", async () => {
+    render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted />);
+
+    const [first, second] = screen.getAllByTestId("recommended-provider");
+    const highlights = await within(first).findByTestId("provider-highlights");
+    expect(highlights).toHaveTextContent("4,6");
+    expect(highlights).toHaveTextContent("(12 reseñas)");
+    expect(highlights).toHaveTextContent(t.consumerSearch.identityVerified);
+    expect(highlights).toHaveTextContent("Trabaja en Palermo, Belgrano y 1 zona más");
+    expect(within(second).queryByTestId("provider-highlights")).not.toBeInTheDocument();
+  });
 
   it("should render provider cards when providers are present", () => {
     render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted={true} />);

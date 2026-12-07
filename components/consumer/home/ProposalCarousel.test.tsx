@@ -1,7 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ProposalCarousel, CarouselConfig } from "./ProposalCarousel";
-import { Clock } from "lucide-react";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
 
 const mockProposals: ServiceProposalSummary[] = [
@@ -32,7 +31,7 @@ const mockProposals: ServiceProposalSummary[] = [
 const mockConfig: CarouselConfig = {
   title: "Propuestas pendientes",
   titleId: "pending-title",
-  icon: Clock,
+  actionLabel: "Revisar y pagar la seña",
   emptyMessage: "No tenés propuestas pendientes",
   prevLabel: "Propuesta anterior",
   nextLabel: "Siguiente propuesta",
@@ -117,8 +116,7 @@ describe("ProposalCarousel", () => {
       />
     );
 
-    const firstCard = screen.getAllByTestId("proposal-card")[0];
-    fireEvent.click(firstCard);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Revisar y pagar la seña/ })[0]);
 
     expect(screen.getByTestId("service-proposal-detail-modal")).toBeInTheDocument();
     

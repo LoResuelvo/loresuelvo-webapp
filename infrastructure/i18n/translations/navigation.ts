@@ -4,7 +4,7 @@ export const sidebar = {
   navProvider: "Navegación del prestador",
   home: "Inicio",
   messages: "Mensajes",
-  aiChat: "Chat con IA",
+  aiChat: "Asistente",
   calendar: "Calendario",
   jobs: "Trabajos",
   performance: "Mi desempeño",

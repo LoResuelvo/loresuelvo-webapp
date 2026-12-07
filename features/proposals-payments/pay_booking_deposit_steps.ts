@@ -1,5 +1,6 @@
 import { Given, Then, When } from "@cucumber/cucumber";
 import assert from "assert";
+import { t } from "../../infrastructure/i18n/translations";
 import type { PaymentIntentStatus } from "../../domain/payment/types";
 import { ROUTES } from "../../lib/routes";
 import { CustomWorld, APP_URL } from "../support/world";
@@ -186,8 +187,8 @@ When("consulto el detalle de la propuesta", async function (this: CustomWorld) {
   await openProposalDetail(this);
 });
 
-Then("veo una reserva de {string}", async function (this: CustomWorld, amount: string) {
-  const row = this.page.getByText("Reserva", { exact: true }).locator("..");
+Then("veo una seña de {string}", async function (this: CustomWorld, amount: string) {
+  const row = this.page.getByText(t.payments.checkout.depositLabel, { exact: true }).locator("..");
   assert.ok(normalizeText(await row.textContent()).includes(normalizeText(amount)));
 });
 
@@ -211,7 +212,7 @@ Given("que el checkout de la propuesta responde con estado HTTP {int}", async fu
 
 When("elijo pagar la reserva", async function (this: CustomWorld) {
   await openProposalDetail(this);
-  await this.page.getByRole("button", { name: "Pagar reserva" }).click();
+  await this.page.getByRole("button", { name: t.payments.checkout.submitButton }).click();
   await this.page.waitForURL(CHECKOUT_URL, { timeout: 10_000 });
   observedCheckoutUrl = this.page.url();
   (this as any).observedCheckoutUrl = this.page.url();
@@ -252,7 +253,7 @@ Given("que la creación del checkout está en curso", async function (this: Cust
 When("intento pagar la reserva dos veces", async function (this: CustomWorld) {
   await openProposalDetail(this);
   checkoutRequestCount = 0;
-  const button = this.page.getByRole("button", { name: "Pagar reserva" });
+  const button = this.page.getByRole("button", { name: t.payments.checkout.submitButton });
   await button.evaluate((element: HTMLButtonElement) => {
     element.click();
     element.click();
@@ -297,7 +298,7 @@ When("se consulta el resultado del pago", async function (this: CustomWorld) {
     const intentId = (this as any).paymentIntentId || PAYMENT_INTENT_ID;
     await this.stubGet(`/payment-intents/${intentId}`, aPaymentIntent(activeTransition.to, { id: intentId }));
     const confirmedHeading = this.page.getByRole("heading", {
-      name: /pago (de reserva|del servicio) confirmado/i,
+      name: /pago (de seña|del servicio) confirmado/i,
     });
     await confirmedHeading.waitFor({ state: "visible", timeout: 10_000 });
     return;

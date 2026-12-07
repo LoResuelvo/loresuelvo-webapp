@@ -20,6 +20,10 @@ export type JobTab = "proposals" | "agenda" | "to_close" | "history";
 
 export const JOB_TABS: readonly JobTab[] = ["proposals", "agenda", "to_close", "history"];
 
+export function jobTabFrom(value: unknown): JobTab | undefined {
+  return JOB_TABS.find((tab) => tab === value);
+}
+
 export type ProposalStatus = "pending" | "accepted" | "rejected";
 
 export function jobTab(

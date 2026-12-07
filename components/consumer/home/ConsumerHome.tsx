@@ -4,13 +4,13 @@ import { useMemo } from "react";
 import Sidebar from "@/components/consumer/Sidebar";
 import { AuthSession } from "@/infrastructure/auth/types";
 import { Category } from "@/domain/shared/types";
-import { ServiceProposalSummary } from "@/domain/messaging/types";
+import type { AiConversationContact, ServiceProposalSummary } from "@/domain/messaging/types";
 import ConsumerHeader from "./ConsumerHeader";
 import CategoryGrid from "./CategoryGrid";
+import type { AvailableProvidersByCategory } from "@/application/consumer/count-available-providers";
 import DiagnosisHero from "@/components/consumer/diagnosis/DiagnosisHero";
 import { t } from "@/infrastructure/i18n/translations";
 import { useRouter } from "next/navigation";
-import { Clock, CalendarCheck } from "lucide-react";
 import { ProposalCarousel } from "./ProposalCarousel";
 import { getServiceProposalsAction } from "@/app/consumidor/mensajes/actions";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ interface ConsumerHomeProps {
   pendingProposals?: ServiceProposalSummary[];
   acceptedProposals?: ServiceProposalSummary[];
   initialProposalsError?: boolean;
+  recentConsultations?: AiConversationContact[];
+  availableProviders?: AvailableProvidersByCategory;
 }
 
 export default function ConsumerHome({ 
@@ -32,7 +34,9 @@ export default function ConsumerHome({
   categories = [],
   pendingProposals: initialPendingProposals = EMPTY_PROPOSALS,
   acceptedProposals: initialAcceptedProposals = EMPTY_PROPOSALS,
-  initialProposalsError = false
+  initialProposalsError = false,
+  recentConsultations,
+  availableProviders,
 }: ConsumerHomeProps) {
   const router = useRouter();
   const { now } = useClock();
@@ -61,19 +65,15 @@ export default function ConsumerHome({
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <ConsumerHeader session={session} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto flex flex-col gap-6 lg:gap-8">
-            {/* 1. Hero a ancho completo en la parte superior */}
-            <DiagnosisHero className="w-full" />
+        <main className="flex-1 p-4 sm:p-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col gap-6">
+            <DiagnosisHero className="w-full" recentConsultations={recentConsultations} />
 
-            {/* 2. Sección inferior dividida en 2 columnas al mismo nivel */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-              {/* Columna Izquierda: Explorar por Categoría (~60% / 7 cols) */}
               <div className="lg:col-span-7 space-y-6">
-                <CategoryGrid categories={categories} />
+                <CategoryGrid categories={categories} availableProviders={availableProviders} />
               </div>
 
-              {/* Columna Derecha: Panel de Propuestas y Servicios (~40% / 5 cols) */}
               <aside 
                 aria-label={t.consumerHome.activityPanelLabel} 
                 className="lg:col-span-5 flex flex-col gap-8"
@@ -91,14 +91,11 @@ export default function ConsumerHome({
                     </Button>
                   </div>
                 )}
-                {/* Carousel de Propuestas Pendientes */}
                 {hasLoaded && <ProposalCarousel
                   config={{
                     title: t.consumerHome.pendingProposalsTitle,
                     titleId: "pending-proposals-title",
-                    icon: Clock,
-                    iconColor: "text-brand-accent-fg",
-                    badgeClass: "bg-brand-accent-soft text-brand-accent-fg",
+                    actionLabel: t.serviceProposals.consumerHome.reviewAndPay,
                     emptyMessage: t.serviceProposals.consumerHome.emptyPending,
                     prevLabel: t.serviceProposals.consumerHome.prevProposal,
                     nextLabel: t.serviceProposals.consumerHome.nextProposal,
@@ -108,15 +105,12 @@ export default function ConsumerHome({
                   onViewConversation={handleViewConversation}
                 />}
 
-                {/* Carousel de Servicios Próximos */}
                 {hasLoaded && <ProposalCarousel
                   config={{
                     title: t.consumerHome.upcomingServicesTitle,
                     titleId: "accepted-proposals-title",
-                    icon: CalendarCheck,
-                    iconColor: "text-brand-secondary",
-                    badgeClass: "bg-badge-success-bg text-badge-success-fg",
                     emptyMessage: t.serviceProposals.consumerHome.emptyAccepted,
+                    emptyHint: t.consumerHome.upcomingServicesHint,
                     prevLabel: t.serviceProposals.consumerHome.prevService,
                     nextLabel: t.serviceProposals.consumerHome.nextService,
                     activeDotClass: "bg-brand-secondary",

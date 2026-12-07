@@ -422,6 +422,13 @@ export interface ApiCurrentUserProfilePhoto {
   url: string;
 }
 
+export interface ApiCategory {
+  id: number;
+  name: string;
+  icon?: string;
+  description?: string;
+}
+
 export interface ApiCurrentUserCategory {
   id: number;
   name: string;

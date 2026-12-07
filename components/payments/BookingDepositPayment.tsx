@@ -21,6 +21,7 @@ export interface BookingDepositPaymentProps {
   storage?: PaymentStorage;
   redirect?: (url: string) => void;
   bookingTerms?: BookingTerms;
+  counterpartName?: string;
 }
 
 export function BookingDepositPayment({
@@ -30,6 +31,7 @@ export function BookingDepositPayment({
   storage,
   redirect,
   bookingTerms,
+  counterpartName,
 }: BookingDepositPaymentProps) {
   const { isSubmitting, errorMessage, handlePayment } = useBookingDepositCheckout({
     serviceProposalId,
@@ -41,15 +43,15 @@ export function BookingDepositPayment({
   return (
     <section className="space-y-4 border-t border-border pt-5" aria-labelledby="booking-deposit-title">
       <div>
-        <h3 id="booking-deposit-title" className="text-base font-semibold text-foreground">
+        <h3 id="booking-deposit-title" className="text-lg font-semibold text-foreground">
           {t.payments.checkout.title}
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-body text-muted-foreground">
           {t.payments.checkout.description}
         </p>
       </div>
 
-      <BookingPriceBreakdown pricing={pricing} bookingTerms={bookingTerms} />
+      <BookingPriceBreakdown pricing={pricing} bookingTerms={bookingTerms} counterpartName={counterpartName} />
 
       {errorMessage && (
         <p role="alert" className="text-sm text-brand-danger bg-badge-danger-bg border border-destructive/25 rounded-lg p-3">
@@ -72,7 +74,7 @@ export function BookingDepositPayment({
             : t.payments.checkout.submitButton}
         </Button>
 
-        <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground font-medium">
+        <div className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground font-medium">
           <ShieldCheck className="w-4 h-4 text-brand-secondary shrink-0" />
           <span>{t.payments.checkout.securePaymentNote}</span>
         </div>

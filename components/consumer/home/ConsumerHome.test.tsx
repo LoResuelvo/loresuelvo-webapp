@@ -68,6 +68,18 @@ describe('ConsumerHome', () => {
         expect(screen.getByRole("link", { name: t.consumerShell.startDiagnosis })).toHaveAttribute("href", "/consumidor/mensajes-ia");
     });
 
+    it("links to the latest assistant consultations", () => {
+        render(
+            <ConsumerHome
+                session={mockSession}
+                recentConsultations={[{ id: "14", title: "Pérdida de agua en la cocina", lastMessage: "", lastMessageAt: "Martes" }]}
+            />,
+        );
+
+        expect(screen.getByRole("link", { name: /Pérdida de agua en la cocina/ })).toHaveAttribute("href", "/consumidor/mensajes-ia?id=14");
+        expect(screen.getByRole("link", { name: t.consumerDiagnosis.hero.viewAllConsultations })).toHaveAttribute("href", "/consumidor/mensajes-ia");
+    });
+
     it("recovers from an initial proposals load failure without presenting it as an empty list", async () => {
         vi.mocked(getServiceProposalsAction).mockResolvedValue([]);
         render(<ConsumerHome session={mockSession} initialProposalsError />);

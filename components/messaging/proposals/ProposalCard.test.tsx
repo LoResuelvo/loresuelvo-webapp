@@ -46,7 +46,7 @@ describe("ProposalCard", () => {
     
     expect(screen.getByText("Juan Gómez")).toBeDefined();
     expect(screen.getByText("Plomería")).toBeDefined();
-    expect(screen.getByText("Pendiente")).toBeDefined();
+    expect(screen.getByText("Falta pagar la seña")).toBeDefined();
     expect(screen.getByText("$ 15.000,50")).toBeDefined();
     expect(screen.getByTestId("proposal-description").textContent).toBe("Reparación de pérdida de agua.");
     expect(screen.getByTestId("proposal-card-avatar")).toBeDefined();
@@ -61,38 +61,40 @@ describe("ProposalCard", () => {
     expect(screen.getByText("$ 5.000,00")).toBeDefined();
   });
 
-  it("calls onClick when the card is clicked", () => {
+  it("calls onClick when the action button is pressed", () => {
     const handleClick = vi.fn();
     render(
-      <ProposalCard 
-        proposal={mockConsumerLookingAtProvider} 
-        isProvider={false} 
-        onClick={handleClick} 
+      <ProposalCard
+        proposal={mockConsumerLookingAtProvider}
+        isProvider={false}
+        onClick={handleClick}
       />
     );
-    
-    const card = screen.getByTestId("proposal-card");
-    fireEvent.click(card);
-    
+
+    fireEvent.click(screen.getByRole("button", { name: "Ver detalle, propuesta de Juan Gómez" }));
+
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it("calls onClick when Enter or Space is pressed on focused card", () => {
-    const handleClick = vi.fn();
+  it("shows the given action label on the button", () => {
     render(
-      <ProposalCard 
-        proposal={mockConsumerLookingAtProvider} 
-        isProvider={false} 
-        onClick={handleClick} 
+      <ProposalCard
+        proposal={mockConsumerLookingAtProvider}
+        isProvider={false}
+        onClick={vi.fn()}
+        actionLabel="Revisar y pagar la seña"
       />
     );
-    
-    const card = screen.getByTestId("proposal-card");
-    fireEvent.keyDown(card, { key: "Enter" });
-    expect(handleClick).toHaveBeenCalledTimes(1);
 
-    fireEvent.keyDown(card, { key: " " });
-    expect(handleClick).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole("button", { name: "Revisar y pagar la seña, propuesta de Juan Gómez" })
+    ).toBeDefined();
+  });
+
+  it("does not render an action button without onClick", () => {
+    render(<ProposalCard proposal={mockConsumerLookingAtProvider} isProvider={false} />);
+
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("does not render external 'ver conversación' button on the card", () => {

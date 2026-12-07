@@ -8,7 +8,9 @@ export const serviceProposals = {
   card: {
     amount: "Monto",
     scheduledOn: "Fecha y hora",
-    description: "Descripción",
+    unknownCounterpart: "Usuario",
+    viewDetails: "Ver detalle",
+    detailsFor: (name: string) => `, propuesta de ${name}`,
   },
   tabs: {
     pending: "Pendientes",
@@ -81,6 +83,8 @@ export const serviceProposals = {
     nextProposal: "Siguiente propuesta",
     prevService: "Servicio anterior",
     nextService: "Siguiente servicio",
+    reviewAndPay: "Revisar y pagar la seña",
+    goToCard: (position: number) => `Ir a tarjeta ${position}`,
   },
   chatPanel: {
     title: "Propuesta de servicio",
@@ -89,8 +93,6 @@ export const serviceProposals = {
     proposalFor: (name: string) => (name ? `Tu propuesta para ${name}` : "Tu propuesta"),
     receiptLabel: "Condiciones de la propuesta",
     settlement: {
-      consumerPaysNow: (amount: string) => `Pagás ahora ${amount} de seña`,
-      consumerRestLater: "el resto al terminar",
       providerDepositReceived: "Seña recibida",
       providerBalanceToCollect: "Saldo a cobrar",
       providerBalanceCollected: "Saldo cobrado",

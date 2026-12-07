@@ -5,47 +5,46 @@ import { t } from "@/infrastructure/i18n/translations";
 export interface BookingPriceBreakdownProps {
   pricing: PaymentPricing;
   bookingTerms?: BookingTerms;
+  counterpartName?: string;
 }
 
-export function BookingPriceBreakdown({ pricing, bookingTerms }: BookingPriceBreakdownProps) {
+export function BookingPriceBreakdown({ pricing, bookingTerms, counterpartName }: BookingPriceBreakdownProps) {
+  const copy = t.payments.checkout;
   const currency = (pricing.currency as Currency) ?? "ARS";
+  const format = (cents: number) => Money.format(Money.create(cents, currency));
   const remainingBalanceCents = bookingTerms
     ? bookingTerms.remainingServiceBalanceCents ??
       (bookingTerms.remainingAmountDueCents - bookingTerms.remainingPlatformFeeCents)
     : 0;
 
   return (
-    <div className="rounded-xl border border-border/70 bg-muted/80 p-4 space-y-3">
-      <dl className="space-y-2 text-sm">
-        <div className="flex items-center justify-between gap-4">
-          <dt className="text-muted-foreground">{t.payments.checkout.depositLabel}</dt>
-          <dd className="font-medium text-foreground">
-            {Money.format(Money.create(pricing.depositCents ?? 0, currency))}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <dt className="text-muted-foreground">{t.payments.checkout.feeLabel}</dt>
-          <dd className="font-medium text-foreground">
-            {Money.format(Money.create(pricing.platformFeeDueNowCents ?? 0, currency))}
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-4 border-t border-border/80 pt-2.5">
-          <dt className="font-semibold text-foreground">{t.payments.checkout.totalLabel}</dt>
-          <dd className="text-subtitle font-bold text-brand-primary">
-            {Money.format(Money.create(pricing.amountDueNowCents, currency))}
-          </dd>
-        </div>
-      </dl>
+    <div className="divide-y divide-border rounded-xl border border-border bg-white">
+      <div className="space-y-2 p-4">
+        <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{copy.nowTitle}</p>
+        <dl className="space-y-2 text-body">
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-muted-foreground">{copy.depositLabel}</dt>
+            <dd className="font-medium text-foreground tabular-nums">{format(pricing.depositCents ?? 0)}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <dt className="text-muted-foreground">{copy.feeLabel}</dt>
+            <dd className="font-medium text-foreground tabular-nums">{format(pricing.platformFeeDueNowCents ?? 0)}</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 border-t border-border pt-2">
+            <dt className="font-semibold text-foreground">{copy.totalLabel}</dt>
+            <dd className="text-subtitle font-bold text-brand-primary tabular-nums">{format(pricing.amountDueNowCents)}</dd>
+          </div>
+        </dl>
+      </div>
 
       {remainingBalanceCents > 0 && (
-        <div className="mt-2.5 pt-2.5 border-t border-border/60 bg-white/70 rounded-lg p-2.5 space-y-1">
-          <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-            <span>{t.payments.checkout.remainingBalanceLabel}</span>
-            <span>{Money.format(Money.create(remainingBalanceCents, currency))}</span>
-          </div>
-          <p className="text-caption text-muted-foreground leading-normal">
-            {t.payments.checkout.remainingBalanceHelp}
-          </p>
+        <div className="space-y-1 p-4">
+          <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{copy.laterTitle}</p>
+          <dl className="flex items-center justify-between gap-4 text-body">
+            <dt className="text-muted-foreground">{copy.remainingBalanceLabel}</dt>
+            <dd className="font-medium text-foreground tabular-nums">{format(remainingBalanceCents)}</dd>
+          </dl>
+          <p className="text-sm text-muted-foreground">{copy.remainingBalanceHelp(counterpartName)}</p>
         </div>
       )}
     </div>

@@ -7,15 +7,15 @@ import { ProposalCard } from "@/components/messaging/proposals/ProposalCard";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { useCarouselNavigation } from "@/hooks/useCarouselNavigation";
 import { cn } from "@/lib/utils";
+import { t } from "@/infrastructure/i18n/translations";
 
 export interface CarouselConfig {
   title: string;
   subtitle?: string;
   titleId: string;
-  icon: React.ComponentType<{ className?: string }>;
-  iconColor?: string;
-  badgeClass?: string;
+  actionLabel?: string;
   emptyMessage: string;
+  emptyHint?: string;
   prevLabel: string;
   nextLabel: string;
   activeDotClass?: string;
@@ -42,9 +42,9 @@ export function ProposalCarousel({
     title,
     subtitle,
     titleId,
-    icon: Icon,
-    iconColor = "text-brand-primary",
+    actionLabel,
     emptyMessage,
+    emptyHint,
     prevLabel,
     nextLabel,
     activeDotClass = "bg-brand-primary",
@@ -55,14 +55,11 @@ export function ProposalCarousel({
       <section aria-labelledby={titleId} role="region" className={cn("w-full", className)}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="flex items-center gap-2">
-              <Icon className={cn("w-5 h-5 shrink-0", iconColor)} aria-hidden="true" />
-              <h2 id={titleId} className="text-title font-bold text-brand-primary">
-                {title}
-              </h2>
-            </div>
+            <h2 id={titleId} className="text-title font-bold text-brand-primary">
+              {title}
+            </h2>
             {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-sm text-muted-foreground mt-0.5">
                 {subtitle}
               </p>
             )}
@@ -94,10 +91,9 @@ export function ProposalCarousel({
         </div>
 
         {total === 0 ? (
-          <div className="bg-white rounded-md p-6 border border-dashed border-border text-center">
-            <p className="text-sm text-muted-foreground/70 font-medium">
-              {emptyMessage}
-            </p>
+          <div className="space-y-1 rounded-md border border-dashed border-border bg-white p-6 text-center">
+            <p className="text-body font-medium text-muted-foreground">{emptyMessage}</p>
+            {emptyHint && <p className="text-sm text-muted-foreground">{emptyHint}</p>}
           </div>
         ) : (
           <div className="space-y-3">
@@ -112,6 +108,7 @@ export function ProposalCarousel({
                       proposal={proposal}
                       isProvider={false}
                       className="h-full"
+                      actionLabel={actionLabel}
                       onClick={() => setSelectedProposal(proposal)}
                     />
                   </div>
@@ -126,7 +123,7 @@ export function ProposalCarousel({
                     key={idx}
                     type="button"
                     onClick={() => goToIndex(idx)}
-                    aria-label={`Ir a tarjeta ${idx + 1}`}
+                    aria-label={t.serviceProposals.consumerHome.goToCard(idx + 1)}
                     className={cn(
                       "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
                       currentIndex === idx ? cn("w-5", activeDotClass) : "w-1.5 bg-brand-neutral-strong hover:bg-brand-primary"

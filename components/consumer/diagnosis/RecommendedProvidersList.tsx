@@ -4,6 +4,7 @@ import { t } from "@/infrastructure/i18n/translations";
 import InfoBanner from "@/components/messaging/InfoBanner";
 import { cn } from "@/lib/utils";
 import { RecommendedProviderCard } from "./RecommendedProviderCard";
+import { useProvidersHighlights } from "./useProvidersHighlights";
 
 const SCROLL_THRESHOLD = 5;
 
@@ -23,6 +24,7 @@ export function RecommendedProvidersList({
   className,
 }: RecommendedProvidersListProps) {
   const showList = assessment ? assessment.outcome === "professional_required" : diagnosisCompleted;
+  const highlights = useProvidersHighlights(showList && providers ? providers.map((provider) => provider.id) : []);
 
   if (!showList) {
     return null;
@@ -48,6 +50,7 @@ export function RecommendedProvidersList({
           provider={provider}
           assessment={assessment}
           onContactProvider={onContactProvider}
+          highlights={highlights[provider.id]}
         />
       ))}
     </div>
@@ -56,7 +59,7 @@ export function RecommendedProvidersList({
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <h3 className="text-subtitle font-semibold text-brand-primary">{t.aiDiagnosis.recommendedProviders}</h3>
-      <p data-testid="professionals-count" className="mt-0 text-small text-muted-foreground">
+      <p data-testid="professionals-count" className="mt-0 text-body text-muted-foreground">
         {t.aiDiagnosis.professionalsCount(total)}
       </p>
       {needsScroll ? (

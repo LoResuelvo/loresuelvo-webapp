@@ -6,9 +6,9 @@ describe("PaymentSuccessView", () => {
   it("should render booking deposit success content by default", () => {
     render(<PaymentSuccessView />);
 
-    expect(screen.getByRole("heading", { name: "Pago de reserva confirmado" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pago de seña confirmado" })).toBeInTheDocument();
     expect(
-      screen.getByText("La reserva quedó confirmada correctamente."),
+      screen.getByText("La seña quedó pagada y el trabajo está confirmado."),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Volver a mis propuestas" })).toBeInTheDocument();
   });

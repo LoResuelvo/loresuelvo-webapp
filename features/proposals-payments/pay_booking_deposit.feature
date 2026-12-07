@@ -8,10 +8,10 @@ Feature: Pagar la reserva de una propuesta de servicio
 
   Scenario: 01-PRPS Mostrar el desglose y la acción de pago de una propuesta pendiente
     When consulto el detalle de la propuesta
-    Then veo una reserva de "$ 20.000,00"
+    Then veo una seña de "$ 20.000,00"
     And veo una comisión de "$ 1.000,00"
     And veo un total a pagar de "$ 21.000,00"
-    And veo la acción "Pagar reserva"
+    And veo la acción "Pagar seña"
 
   Scenario Outline: 02-PRPS Crear o recuperar un checkout activo
     Given que el checkout de la propuesta responde con estado HTTP <httpStatus>
@@ -34,7 +34,7 @@ Feature: Pagar la reserva de una propuesta de servicio
     Given que regreso por la ruta de pago exitoso con la referencia externa del pago
     And el estado verificado cambia de "checkout_ready" a "paid"
     When se consulta el resultado del pago
-    Then veo el mensaje "Pago de reserva confirmado"
+    Then veo el mensaje "Pago de seña confirmado"
     And la propuesta y los listados relacionados reflejan la confirmación
     And puedo volver a mis propuestas
 
@@ -43,7 +43,7 @@ Feature: Pagar la reserva de una propuesta de servicio
     And existe un pago de reserva activo guardado en esta sesión
     And el estado verificado cambia de "processing" a "paid"
     When se consulta el resultado del pago
-    Then veo el mensaje "Pago de reserva confirmado"
+    Then veo el mensaje "Pago de seña confirmado"
 
   Scenario Outline: 06-PRPS Mostrar un resultado terminal verificado
     Given que regreso desde Mercado Pago por la ruta de pago <returnRoute>
@@ -53,16 +53,16 @@ Feature: Pagar la reserva de una propuesta de servicio
     And puedo volver a la propuesta para iniciar un nuevo pago
 
     Examples:
-      | returnRoute | paymentStatus | message                           |
-      | failure     | rejected      | El pago de reserva fue rechazado  |
-      | pending     | expired       | El pago de reserva venció         |
+      | returnRoute | paymentStatus | message                          |
+      | failure     | rejected      | El pago de la seña fue rechazado |
+      | pending     | expired       | El pago de la seña venció        |
 
   Scenario: 07-PRPS No confiar en el estado informado por la URL de retorno
     Given que regreso por la ruta de pago exitoso con el parámetro "status=approved"
     And el backend informa que el pago está "processing"
     When se consulta el resultado del pago
     Then veo que el pago continúa en proceso
-    And no veo el mensaje "Pago de reserva confirmado"
+    And no veo el mensaje "Pago de seña confirmado"
 
   Scenario: 08-PRPS Agotar la espera sin interpretar el pago como rechazado
     Given que el backend mantiene el pago en estado "processing"

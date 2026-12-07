@@ -4,10 +4,12 @@ import ConsumerHeader from "@/components/consumer/home/ConsumerHeader";
 import Sidebar from "@/components/consumer/Sidebar";
 import { ProposalHistoryView } from "@/components/messaging/proposals/ProposalHistoryView";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
+import { jobTabFrom } from "@/domain/work-order/job-stage";
 
 import { logger } from "@/infrastructure/logging/logger";
 
-export default async function ConsumerServicesPage() {
+export default async function ConsumerServicesPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  const { tab } = await searchParams;
   const session = await getAuthService().getSession();
 
   let proposals: ServiceProposalSummary[] = [];
@@ -23,7 +25,7 @@ export default async function ConsumerServicesPage() {
       <div className="flex-1 flex flex-col min-w-0">
         <ConsumerHeader session={session} />
         <main className="flex-1 p-8 lg:p-10">
-          <ProposalHistoryView proposals={proposals} isProvider={false} />
+          <ProposalHistoryView proposals={proposals} isProvider={false} initialTab={jobTabFrom(tab)} />
         </main>
       </div>
     </div>

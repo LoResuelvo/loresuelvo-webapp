@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agendaGroup, awaitsMyAction, jobStage, jobTab } from "./job-stage";
+import { agendaGroup, awaitsMyAction, jobStage, jobTab, jobTabFrom } from "./job-stage";
 
 const now = new Date(2026, 11, 4, 12, 0);
 const at = (day: number, hour = 10) => new Date(2026, 11, day, hour, 0).toISOString();
@@ -50,5 +50,17 @@ describe("agendaGroup", () => {
     expect(agendaGroup(at(5, 8), now)).toBe("tomorrow");
     expect(agendaGroup(at(10), now)).toBe("this_week");
     expect(agendaGroup(at(11), now)).toBe("later");
+  });
+});
+
+describe("jobTabFrom", () => {
+  it("accepts a known tab", () => {
+    expect(jobTabFrom("to_close")).toBe("to_close");
+  });
+
+  it("ignores unknown or repeated values", () => {
+    expect(jobTabFrom("payments")).toBeUndefined();
+    expect(jobTabFrom(["to_close"])).toBeUndefined();
+    expect(jobTabFrom(undefined)).toBeUndefined();
   });
 });

@@ -72,7 +72,7 @@ describe("ProfileFormStep", () => {
       />
     );
 
-    expect(screen.getByLabelText("Rubro")).toBeInTheDocument();
+    expect(screen.getByLabelText("Rubro principal")).toBeInTheDocument();
   });
 
   it("shows error alert when error prop is provided", () => {
@@ -139,7 +139,7 @@ describe("ProfileFormStep", () => {
     fireEvent.change(screen.getByLabelText(t.onboarding.profileForm.surname), {
       target: { value: "López" },
     });
-    fireEvent.change(screen.getByLabelText("Rubro"), {
+    fireEvent.change(screen.getByLabelText("Rubro principal"), {
       target: { value: "1" },
     });
 

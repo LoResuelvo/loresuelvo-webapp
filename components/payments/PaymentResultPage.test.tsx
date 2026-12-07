@@ -46,13 +46,13 @@ describe("PaymentResultPage", () => {
     await act(async () => undefined);
     await act(async () => vi.advanceTimersByTimeAsync(2_000));
 
-    expect(screen.getByRole("heading", { name: "Pago de reserva confirmado" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pago de seña confirmado" })).toBeInTheDocument();
     expect(removeItem).toHaveBeenCalledWith("activePayment");
   });
 
   it.each([
-    ["rejected", "El pago de reserva fue rechazado"],
-    ["expired", "El pago de reserva venció"],
+    ["rejected", "El pago de la seña fue rechazado"],
+    ["expired", "El pago de la seña venció"],
   ] as const)("should stop at %s", async (status, message) => {
     const getPaymentIntent = vi.fn().mockImplementation(() => verified(status));
     render(
@@ -178,7 +178,7 @@ describe("PaymentResultPage", () => {
     await act(async () => undefined);
 
     expect(screen.getByRole("heading", { name: "Pago en proceso" })).toBeInTheDocument();
-    expect(screen.queryByText("Pago de reserva confirmado")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pago de seña confirmado")).not.toBeInTheDocument();
   });
 
   describe("when purpose is service_balance", () => {

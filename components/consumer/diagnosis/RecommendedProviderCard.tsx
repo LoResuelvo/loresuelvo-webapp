@@ -6,6 +6,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
+import type { ProviderHighlights } from "@/domain/provider/provider-highlights";
+import { ProviderHighlightsLine } from "./ProviderHighlightsLine";
 
 export type ContactProviderStatus = "idle" | "contacting" | "contacted" | "duplicate" | "error";
 
@@ -26,6 +28,7 @@ export interface RecommendedProviderCardProps {
   assessment?: ProblemAssessment;
   onContactProvider?: (providerId: number) => Promise<void>;
   status?: ContactProviderStatus;
+  highlights?: ProviderHighlights;
 }
 
 export function RecommendedProviderCard({
@@ -33,6 +36,7 @@ export function RecommendedProviderCard({
   assessment,
   onContactProvider,
   status: controlledStatus,
+  highlights,
 }: RecommendedProviderCardProps) {
   const [internalStatus, setInternalStatus] = useState<ContactProviderStatus>("idle");
   const currentStatus = controlledStatus ?? internalStatus;
@@ -54,10 +58,10 @@ export function RecommendedProviderCard({
   return (
     <Card
       variant="interactive"
-      className="relative flex flex-row items-center justify-between gap-4 p-4 focus-within:ring-2 focus-within:ring-brand-primary/40"
+      className="relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 focus-within:ring-2 focus-within:ring-brand-primary/40"
       data-testid="recommended-provider"
     >
-      <div className="flex min-w-0 flex-row items-center">
+      <div className="flex min-w-0 flex-row items-start">
         <Avatar
           size="md"
           src={provider.profilePhotoUrl}
@@ -74,12 +78,13 @@ export function RecommendedProviderCard({
           >
             {provider.name} {provider.surname}
           </Link>
-          <span className="text-sm text-muted-foreground">{provider.categoryName}</span>
+          <span className="text-body text-muted-foreground">{provider.categoryName}</span>
+          {highlights && <ProviderHighlightsLine highlights={highlights} />}
         </div>
       </div>
 
       {showButton && (
-        <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
+        <div className="relative z-10 flex shrink-0 flex-col items-stretch gap-1 sm:items-end">
           {currentStatus === "idle" && (
             <Button variant="outline" size="lg" onClick={handleContact} className="border-brand-primary/30 px-4 text-brand-primary">
               {t.aiDiagnosis.contactProvider}

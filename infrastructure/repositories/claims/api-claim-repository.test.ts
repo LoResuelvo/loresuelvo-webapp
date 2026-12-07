@@ -11,7 +11,7 @@ describe("Claim API boundary", () => {
     vi.mocked(api.post).mockResolvedValue(acknowledgment);
     const ids=["550e8400-e29b-41d4-a716-446655440031"];
     const result=await new ApiClaimRepository().submit({reference:{kind:"job_request",id:47},reason:"damage",description:"Testimony",imageFileIds:ids},"550e8400-e29b-41d4-a716-446655440000");
-    expect(api.post).toHaveBeenCalledWith("/claims",{reference:{job_request_id:47},reason:"damage",description:"Testimony",image_file_ids:ids},{"Idempotency-Key":"550e8400-e29b-41d4-a716-446655440000"});
+    expect(api.post).toHaveBeenCalledWith("/claims",{reference:{job_request_id:47},reason:"damage",description:"Testimony",image_file_ids:ids},{ headers: { "Idempotency-Key": "550e8400-e29b-41d4-a716-446655440000" } });
     expect(result).toMatchObject({id:7,operationId:"jr-47",reference:{kind:"job_request",id:47}});
   });
   it("rejects malformed acknowledgments and excludes nonpublic fields", () => {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CurrentUser, ProviderCurrentUser } from "@/domain/user/types";
 import type { ProviderProfile } from "@/domain/provider/types";
 import ProfileView from "./ProfileView";
+import { t } from "@/infrastructure/i18n/translations";
 
 const consumerProfile: CurrentUser = {
   id: 1,
@@ -46,10 +47,8 @@ describe("ProfileView", () => {
     render(<ProfileView user={consumerWithAddress} paymentAccountConnection={null} />);
 
     const address = screen.getByRole("region", { name: "Tu dirección" });
-    expect(within(address).getByText("Av. Rivadavia")).toBeInTheDocument();
-    expect(within(address).getByText("5100")).toBeInTheDocument();
-    expect(within(address).getByText("4")).toBeInTheDocument();
-    expect(within(address).getByText("B")).toBeInTheDocument();
+    expect(within(address).getByText("Av. Rivadavia 5100, Piso 4, Depto. B")).toBeInTheDocument();
+    expect(within(address).getByText(t.profile.addressUsage)).toBeInTheDocument();
     expect(within(address).queryByRole("button")).not.toBeInTheDocument();
   });
 

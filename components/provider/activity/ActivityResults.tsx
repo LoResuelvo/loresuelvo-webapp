@@ -30,7 +30,7 @@ export function ActivityResults({ results, comparison }: { results: Results; com
   ] as const;
   return (
     <section aria-labelledby="activity-results-title" className="space-y-4">
-      <h2 id="activity-results-title" className="text-lg font-semibold">{labels.results}</h2>
+      <h2 id="activity-results-title" className="text-subtitle font-bold">{labels.results}</h2>
       <dl className="grid grid-cols-2 gap-y-5 border-y border-brand-line py-5 lg:grid-cols-4 lg:divide-x lg:divide-brand-line">
         {highlights.map(item => {
           const change = comparison ? changeText(item.key, comparison) : null;

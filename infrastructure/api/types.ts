@@ -253,6 +253,7 @@ export interface ApiRecommendedProvider {
   surname: string;
   category_name: string;
   profile_photo_url?: string;
+  recommendation_reason?: string;
 }
 
 export interface ApiProblemAssessment {

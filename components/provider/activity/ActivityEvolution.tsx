@@ -15,7 +15,7 @@ export function ActivityEvolution({ intervals, granularity }: { intervals: reado
   const max = Math.max(1, ...intervals.flatMap(interval => columns.map(column => interval[column.key])));
   return (
     <section className="min-w-0 space-y-3" aria-labelledby="activity-evolution-title">
-      <h2 id="activity-evolution-title" className="text-lg font-semibold">{labels.evolution}</h2>
+      <h2 id="activity-evolution-title" className="text-subtitle font-bold">{labels.evolution}</h2>
       <div className="rounded-lg border border-brand-line bg-white">
         <table className="w-full table-fixed text-sm">
           <caption className="sr-only">{labels.evolution}</caption>

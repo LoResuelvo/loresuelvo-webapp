@@ -33,6 +33,7 @@ export function mapApiToRecommendedProvider(api: ApiRecommendedProvider): Recomm
     surname: api.surname,
     categoryName: api.category_name,
     profilePhotoUrl: api.profile_photo_url,
+    recommendationReason: api.recommendation_reason,
   };
 }
 

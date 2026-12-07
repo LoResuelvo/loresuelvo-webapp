@@ -1,9 +1,10 @@
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShieldCheck } from "lucide-react";
+import { MapPin, ShieldCheck } from "lucide-react";
 import { isProviderUser, type CurrentUser, type ProviderCurrentUser } from "@/domain/user/types";
 import type { ProviderProfile } from "@/domain/provider/types";
 import { formatDate } from "@/lib/date/date-utils";
+import { formatJobRequestAddress } from "@/components/messaging/job-request-formatters";
 import type { PaymentAccountConnection } from "@/domain/payment-account/types";
 import { t } from "@/infrastructure/i18n/translations";
 import type { MercadoPagoCallbackResult } from "@/app/profile/mercado-pago-result";
@@ -51,10 +52,10 @@ export default function ProfileView({
 
   return (
     <main className="min-w-0 w-full flex-1 bg-brand-neutral/40 px-4 py-8 font-sans text-brand-primary sm:px-8 sm:py-10 lg:px-10">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
         <header className="space-y-2">
-          <h1 className="font-heading text-3xl font-bold">{t.profile.title}</h1>
-          <p className="text-body text-muted-foreground">{t.profile.description}</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t.profile.title}</h1>
+          <p className="text-base text-muted-foreground">{t.profile.description}</p>
         </header>
 
         <CalendarConnectionFeedback
@@ -73,7 +74,7 @@ export default function ProfileView({
                 initials={initials}
               />
               <div className="min-w-0">
-                <h2 className="break-words font-heading text-xl font-semibold">{fullName}</h2>
+                <h2 className="break-words text-subtitle font-bold">{fullName}</h2>
                 <p className="break-all text-body text-muted-foreground">{user.email}</p>
                 {providerDetails && <div className="mt-2"><ProviderIdentity user={providerDetails} /></div>}
               </div>
@@ -84,42 +85,21 @@ export default function ProfileView({
 
         {user.role === "consumer" && (
           <section aria-labelledby="profile-address-title" className="space-y-4">
-            <h2 id="profile-address-title" className="font-heading text-xl font-semibold">
+            <h2 id="profile-address-title" className="text-subtitle font-bold">
               {t.profile.addressTitle}
             </h2>
             <Card>
               <CardContent>
                 {user.address ? (
-                  <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                    <div className="space-y-1">
-                      <dt className="text-small font-medium text-muted-foreground">
-                        {t.profile.streetLabel}
-                      </dt>
-                      <dd className="break-words text-body">{user.address.street}</dd>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="mt-0.5 size-5 shrink-0 text-brand-secondary" aria-hidden="true" />
+                    <div className="min-w-0 space-y-1">
+                      <p className="break-words text-base font-semibold text-brand-primary">
+                        {formatJobRequestAddress(user.address)}
+                      </p>
+                      <p className="text-body text-muted-foreground">{t.profile.addressUsage}</p>
                     </div>
-                    <div className="space-y-1">
-                      <dt className="text-small font-medium text-muted-foreground">
-                        {t.profile.streetNumberLabel}
-                      </dt>
-                      <dd className="break-words text-body">{user.address.streetNumber}</dd>
-                    </div>
-                    {user.address.floor && (
-                      <div className="space-y-1">
-                        <dt className="text-small font-medium text-muted-foreground">
-                          {t.profile.floorLabel}
-                        </dt>
-                        <dd className="break-words text-body">{user.address.floor}</dd>
-                      </div>
-                    )}
-                    {user.address.unit && (
-                      <div className="space-y-1">
-                        <dt className="text-small font-medium text-muted-foreground">
-                          {t.profile.unitLabel}
-                        </dt>
-                        <dd className="break-words text-body">{user.address.unit}</dd>
-                      </div>
-                    )}
-                  </dl>
+                  </div>
                 ) : (
                   <p className="text-body text-muted-foreground">{t.profile.addressMissing}</p>
                 )}
@@ -129,7 +109,7 @@ export default function ProfileView({
         )}
 
         <section aria-labelledby="profile-integrations-title" className="space-y-4">
-          <h2 id="profile-integrations-title" className="font-heading text-xl font-semibold">
+          <h2 id="profile-integrations-title" className="text-subtitle font-bold">
             {t.profile.integrationsTitle}
           </h2>
           {user.role === "provider" && (

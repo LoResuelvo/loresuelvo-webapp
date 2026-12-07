@@ -55,6 +55,10 @@ const mockProposals = [
   }
 ];
 
+async function waitForJobsLoaded() {
+  await waitFor(() => expect(screen.queryByText(t.serviceProposals.jobs.loading)).not.toBeInTheDocument());
+}
+
 describe("ProposalHistoryView", () => {
   beforeEach(() => {
     vi.mocked(getCurrentUserAction).mockReset();
@@ -262,6 +266,7 @@ describe("ProposalHistoryView", () => {
     render(<ProposalHistoryView proposals={[
       mockProposals[0], { ...mockProposals[0], id: 3 }, mockProposals[1],
     ]} isProvider={false} />);
+    await waitForJobsLoaded();
 
     expect(screen.getAllByTestId("proposal-card")).toHaveLength(2);
     expect(await screen.findByText("Google Calendar vinculado")).toBeInTheDocument();
@@ -270,11 +275,21 @@ describe("ProposalHistoryView", () => {
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
   });
 
-  it("renders proposals while the account lookup remains pending", () => {
+  it("renders proposals while the account lookup remains pending", async () => {
     render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    await waitForJobsLoaded();
 
     expect(screen.getByText("Juan Gómez")).toBeInTheDocument();
     expect(screen.queryByText("Google Calendar vinculado")).not.toBeInTheDocument();
+  });
+
+  it("waits for the job progress before choosing the default tab", async () => {
+    render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+
+    expect(within(screen.getByRole("tabpanel")).getByRole("status")).toHaveTextContent(t.serviceProposals.jobs.loading);
+    expect(screen.queryByRole("tab", { selected: true })).not.toBeInTheDocument();
+    await waitForJobsLoaded();
+    expect(screen.getByRole("tab", { selected: true })).toBeInTheDocument();
   });
 
   it("renders the four job tabs and the subtitle", () => {
@@ -304,8 +319,9 @@ describe("ProposalHistoryView", () => {
     expect(screen.getByText("Ana Pérez")).toBeInTheDocument();
   });
 
-  it("opens the proposal detail when choosing a row", () => {
+  it("opens the proposal detail when choosing a row", async () => {
     render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    await waitForJobsLoaded();
     fireEvent.click(screen.getByRole("button", { name: "Ver detalles de propuesta de Juan Gómez" }));
 
     const modal = screen.getByTestId("service-proposal-detail-modal");
@@ -369,6 +385,7 @@ describe("ProposalHistoryView", () => {
 
     const user = userEvent.setup();
     render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    await waitForJobsLoaded();
     await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
 
     const modal = within(screen.getByTestId("service-proposal-detail-modal"));
@@ -419,6 +436,7 @@ describe("ProposalHistoryView", () => {
     vi.mocked(getServiceProposalsAction).mockClear();
 
     render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    await waitForJobsLoaded();
     act(() => {
       capturedCallback?.({
         id: 13,
@@ -480,6 +498,7 @@ describe("ProposalHistoryView", () => {
       .mockResolvedValueOnce(refreshedProposals);
 
     render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    await waitForJobsLoaded();
     expect(screen.getByText("Juan Gómez")).toBeInTheDocument();
 
     await act(async () => {

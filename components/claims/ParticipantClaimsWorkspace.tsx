@@ -124,6 +124,7 @@ export function ParticipantClaimsWorkspace({
       variant="brand"
       data-testid="claim-form-toggle"
       onClick={openClaimForm}
+      className="h-11 px-5 text-body font-semibold"
     >
       {t.claims.openForm}
     </Button>

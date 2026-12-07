@@ -32,7 +32,7 @@ export default function AwaitingPaymentSection({ jobs }: AwaitingPaymentSectionP
     <>
       <section aria-labelledby="awaiting-payment-title" className="rounded-lg border border-brand-line bg-white p-4 sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 id="awaiting-payment-title" className="font-heading text-xl font-semibold text-brand-primary">
+          <h2 id="awaiting-payment-title" className="text-xl font-bold text-brand-primary">
             {copy.title}
           </h2>
           {hiddenJobsExist && (

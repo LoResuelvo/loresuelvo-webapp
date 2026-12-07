@@ -22,8 +22,8 @@ describe("ChatHeader", () => {
     expect(image).toHaveAttribute("src", "https://example.com/photo.jpg");
   });
 
-  it("displays the default user icon when profilePhotoUrl is missing", () => {
-    const { container } = render(
+  it("displays the contact initials when profilePhotoUrl is missing", () => {
+    render(
       <ChatHeader
         contact={{
           name: "Juan",
@@ -36,8 +36,7 @@ describe("ChatHeader", () => {
     );
 
     expect(screen.queryByTestId("chat-header-profile-photo")).not.toBeInTheDocument();
-    const svgElement = container.querySelector("svg.lucide-user");
-    expect(svgElement).toBeInTheDocument();
+    expect(screen.getByText("JP")).toBeInTheDocument();
   });
 
   it("shows Ver Solicitud button when jobRequest is present", () => {
@@ -162,5 +161,21 @@ describe("ChatHeader", () => {
     );
 
     expect(screen.queryByText(/^Le enviaste una propuesta/)).not.toBeInTheDocument();
+  });
+
+  it("links the contact name to their profile when a profile is available", () => {
+    render(<ChatHeader contact={{ name: "Juan", surname: "Perez", profileHref: "/consumidor/prestadores/7?desde=chat" }} />);
+
+    expect(screen.getByRole("link", { name: "Ver perfil de Juan Perez" })).toHaveAttribute(
+      "href",
+      "/consumidor/prestadores/7?desde=chat",
+    );
+  });
+
+  it("shows the contact name as plain text when there is no profile to open", () => {
+    render(<ChatHeader contact={{ name: "Juan", surname: "Perez" }} />);
+
+    expect(screen.queryByRole("link", { name: /Ver perfil/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Juan Perez")).toBeInTheDocument();
   });
 });

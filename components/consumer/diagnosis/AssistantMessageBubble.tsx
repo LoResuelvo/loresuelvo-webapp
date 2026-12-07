@@ -36,7 +36,7 @@ export function AssistantMessageBubble({ id, content, sentAt, images }: Assistan
           </div>
         )}
         {content && <AssistantMessageContent content={content} />}
-        <p className="mt-2 text-caption text-muted-foreground/70">{sentAt}</p>
+        <p className="mt-2 text-small text-muted-foreground/70">{sentAt}</p>
       </div>
     </div>
   );

@@ -70,25 +70,27 @@ export default function ContactItem({
             <p
               data-field="last-message-at"
               data-testid="last-message-at"
-              className="shrink-0 whitespace-nowrap text-caption text-muted-foreground/70"
+              className="shrink-0 whitespace-nowrap text-small text-muted-foreground"
             >
               {lastMessageAt}
             </p>
           </div>
-          <p
-            data-field="last-message"
-            data-testid="last-message"
-            className="flex min-w-0 items-center gap-1.5 truncate text-small text-muted-foreground"
-          >
-            <MessagePreviewIcon message={lastMessage} />
-            <span className="min-w-0 truncate">{lastMessage}</span>
-          </p>
+          <div className="mt-0.5 flex min-w-0 items-center justify-between gap-2">
+            <p
+              data-field="last-message"
+              data-testid="last-message"
+              className="flex min-w-0 items-center gap-1.5 truncate text-body-sm text-muted-foreground"
+            >
+              <MessagePreviewIcon message={lastMessage} />
+              <span className="min-w-0 truncate">{lastMessage}</span>
+            </p>
+            {pending && (
+              <Badge variant="warning" className="shrink-0 whitespace-nowrap">
+                {t.messaging.pending}
+              </Badge>
+            )}
+          </div>
         </div>
-        {pending && (
-          <Badge variant="warning" className="shrink-0 whitespace-nowrap">
-            {t.messaging.pending}
-          </Badge>
-        )}
       </button>
     </div>
   );

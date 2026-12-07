@@ -26,17 +26,17 @@ export default function EmptyState({ variant, className }: EmptyStateProps) {
         <h2 id="search-empty-title" className="text-subtitle font-bold text-brand-primary">
           {copy.title}
         </h2>
-        <p className="text-base text-muted-foreground">{copy.description}</p>
+        <p className="text-body-lg text-muted-foreground">{copy.description}</p>
         <nav aria-label={searchEmpty.navigationLabel} className="flex flex-wrap gap-3 pt-2">
           <Link
             href={ROUTES.consumer.home}
-            className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-5 text-base font-semibold text-white hover:bg-brand-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-5 text-body font-semibold text-white hover:bg-brand-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
           >
             {searchEmpty.changeCategory}
           </Link>
           <Link
             href={ROUTES.consumer.aiMessages}
-            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-5 text-base font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-5 text-body font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
           >
             {searchEmpty.goToAssistant}
           </Link>

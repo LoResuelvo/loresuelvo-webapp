@@ -97,7 +97,7 @@ export function ConversionFunnel({ data, awaitingProposals = [] }: { readonly da
 
       <section aria-labelledby="conversion-funnel-title" className="space-y-3">
         <div className="flex items-center gap-1">
-          <h2 id="conversion-funnel-title" className="text-lg font-semibold">{labels.funnelTitle}</h2>
+          <h2 id="conversion-funnel-title" className="text-subtitle font-bold">{labels.funnelTitle}</h2>
           <StatisticsInfoTip id="conversion-cohort-help" text={labels.cohortHelp} />
         </div>
         <ol className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">

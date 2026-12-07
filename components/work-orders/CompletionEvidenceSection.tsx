@@ -31,7 +31,7 @@ export function CompletionEvidenceSection({ report, defaultOpen = false }: Compl
           aria-hidden="true"
         />
         <span className="min-w-0 flex-1 font-medium text-foreground">{t.workOrderDetail.completionTitle}</span>
-        {reportedOn && <span className="hidden shrink-0 text-caption text-muted-foreground sm:inline">{reportedOn}</span>}
+        {reportedOn && <span className="hidden shrink-0 text-small text-muted-foreground sm:inline">{reportedOn}</span>}
       </summary>
 
       <div className="space-y-3 pb-1 pl-6 pt-2">

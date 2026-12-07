@@ -29,14 +29,14 @@ export default async function ConsumerClaimsPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-neutral/30 font-sans text-brand-primary md:flex-row">
-      <Sidebar responsive />
+      <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <ConsumerHeader session={session} />
         <main className="flex-1 p-5 sm:p-8 lg:p-10">
           <div className="mx-auto max-w-4xl space-y-6">
             <header className="space-y-2">
-              <h1 className="text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">{t.claims.title}</h1>
-              <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">{t.claims.intro}</p>
+              <h1 className="text-3xl font-bold tracking-tight text-brand-primary">{t.claims.title}</h1>
+              <p className="max-w-2xl text-base text-muted-foreground">{t.claims.intro}</p>
             </header>
             <ParticipantClaimsWorkspace
               references={referencesResult.ok ? referencesResult.data : []}

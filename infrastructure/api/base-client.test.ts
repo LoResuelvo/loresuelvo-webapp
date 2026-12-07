@@ -21,7 +21,7 @@ describe("ApiClient private claim requests", () => {
   it("sends the submission key alongside authentication without caching", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ id: 7 }), { status: 201 }));
     const key = "550e8400-e29b-41d4-a716-446655440000";
-    await new ApiClient().post("/claims", { description: "Private testimony" }, { "Idempotency-Key": key });
+    await new ApiClient().post("/claims", { description: "Private testimony" }, { headers: { "Idempotency-Key": key } });
     expect(fetchMock).toHaveBeenCalledWith("https://api.example.test/claims", expect.objectContaining({
       method: "POST",
       cache: "no-store",
@@ -64,6 +64,20 @@ describe("ApiClient private claim requests", () => {
     expect(diagnostic?.durationMs).toBeGreaterThanOrEqual(30000);
     expect(JSON.stringify(log.mock.calls)).not.toContain(privateToken);
     expect(JSON.stringify(log.mock.calls)).not.toContain(privateId);
+  });
+
+  it("waits for slow requests up to their own timeout", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockImplementation((_input, init) => new Promise((resolve, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+      setTimeout(() => resolve(new Response(JSON.stringify({ id: 9 }), { status: 201 })), 60000);
+    }));
+
+    const request = new ApiClient().post("/chatbot/conversations", { content: "Pierde agua" }, { timeoutMs: 120000 });
+    await vi.advanceTimersByTimeAsync(60000);
+
+    await expect(request).resolves.toEqual({ id: 9 });
   });
 
   it("reports network diagnostics and safe cause metadata without logging the cause message", async () => {

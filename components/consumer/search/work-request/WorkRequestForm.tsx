@@ -37,11 +37,11 @@ export function WorkRequestForm({ provider }: WorkRequestFormProps) {
     <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5 overflow-y-auto">
       <ProviderMiniProfile provider={provider} />
 
-      <p className="text-small text-muted-foreground">{t.consumerSearch.form.description}</p>
+      <p className="text-body text-muted-foreground">{t.consumerSearch.form.description}</p>
 
       <div className="flex flex-col gap-1.5">
         <div className="flex justify-between items-center">
-          <Label htmlFor="title-input" className="text-small font-semibold text-brand-primary">
+          <Label htmlFor="title-input" className="text-base font-semibold text-brand-primary">
             {t.consumerSearch.form.titleLabel}
           </Label>
           <CharacterCounter current={title.length} max={MAX_TITLE_LENGTH} />
@@ -53,14 +53,14 @@ export function WorkRequestForm({ provider }: WorkRequestFormProps) {
           maxLength={MAX_TITLE_LENGTH}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t.consumerSearch.form.titlePlaceholder}
-          className="px-4 py-2.5 h-auto bg-muted/60 hover:bg-muted focus:bg-white border-border focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary text-brand-primary placeholder:text-muted-foreground/70 font-medium text-small rounded-md"
+          className="px-4 py-2.5 h-auto bg-muted/60 hover:bg-muted focus:bg-white border-border focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary text-brand-primary placeholder:text-muted-foreground/70 text-base md:text-base rounded-md"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <div className="flex justify-between items-center">
-          <Label htmlFor="desc-input" className="text-small font-semibold text-brand-primary">
+          <Label htmlFor="desc-input" className="text-base font-semibold text-brand-primary">
             {t.consumerSearch.form.descLabel}
           </Label>
           <CharacterCounter current={description.length} max={MAX_DESC_LENGTH} />
@@ -72,7 +72,7 @@ export function WorkRequestForm({ provider }: WorkRequestFormProps) {
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t.consumerSearch.form.descPlaceholder}
           rows={4}
-          className="px-4 py-2.5 min-h-[100px] bg-muted/60 hover:bg-muted focus:bg-white border-border focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary text-brand-primary placeholder:text-muted-foreground/70 font-medium text-small rounded-md resize-none"
+          className="px-4 py-2.5 min-h-[100px] bg-muted/60 hover:bg-muted focus:bg-white border-border focus-visible:border-brand-primary focus-visible:ring-1 focus-visible:ring-brand-primary text-brand-primary placeholder:text-muted-foreground/70 text-base md:text-base rounded-md resize-none"
           required
         />
       </div>
@@ -86,14 +86,14 @@ export function WorkRequestForm({ provider }: WorkRequestFormProps) {
       />
 
       {isUploading && (
-        <div className="text-xs text-brand-primary font-semibold bg-brand-secondary/10 border border-brand-secondary/20 p-3 rounded-md flex items-center gap-2">
+        <div className="text-body text-brand-primary font-semibold bg-brand-secondary/10 border border-brand-secondary/20 p-3 rounded-md flex items-center gap-2">
           <span className="animate-spin rounded-full h-4 w-4 border-2 border-brand-primary border-t-transparent" />
           {t.consumerSearch.form.uploadingImages}
         </div>
       )}
 
       {error && (
-        <div className="text-xs text-destructive font-semibold bg-badge-danger-bg border border-destructive/25 p-3 rounded-md">
+        <div className="text-body text-destructive font-semibold bg-badge-danger-bg border border-destructive/25 p-3 rounded-md">
           {error}
         </div>
       )}
@@ -102,6 +102,7 @@ export function WorkRequestForm({ provider }: WorkRequestFormProps) {
         variant="brand"
         size="action"
         type="submit"
+        className="text-base"
         disabled={isSubmitting}
       >
         {isSubmitting ? t.consumerSearch.form.submitLoading : t.consumerSearch.form.submit}

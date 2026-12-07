@@ -49,7 +49,7 @@ describe("Claim Server Actions", () => {
   it("normalizes testimony and returns a successful acknowledgment", async () => {
     vi.mocked(api.post).mockResolvedValue({id:7,operation_id:"jr-47",reference:{job_request_id:47},status:"open",created_on:"2026-10-19T12:00:00Z"});
     expect(await createClaimAction(input,key)).toMatchObject({ok:true,data:{id:7,status:"open"}});
-    expect(api.post).toHaveBeenCalledWith("/claims",expect.objectContaining({description:"Testimony"}),{"Idempotency-Key":key});
+    expect(api.post).toHaveBeenCalledWith("/claims",expect.objectContaining({description:"Testimony"}),{ headers: { "Idempotency-Key": key } });
   });
   it.each([
     [403,"claimant account is not enabled","forbidden"],

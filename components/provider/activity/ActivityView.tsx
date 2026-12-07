@@ -24,7 +24,7 @@ export function ActivityView({ activity }: { activity: ProviderActivity }) {
       <ActivityEvolution intervals={activity.evolution} granularity={activity.period.granularity} />
       <section aria-labelledby="activity-pending-title" className="space-y-3">
         <div className="flex items-center gap-1">
-          <h2 id="activity-pending-title" className="text-lg font-semibold">{labels.pending}</h2>
+          <h2 id="activity-pending-title" className="text-subtitle font-bold">{labels.pending}</h2>
           <StatisticsInfoTip id="activity-pending-help" text={labels.pendingHelp} />
         </div>
         <dl className="grid gap-3 sm:grid-cols-3">

@@ -5,7 +5,7 @@ import type { ClaimRepository } from "@/ports/claims/claim-repository";
 import { mapClaimAcknowledgment, mapClaimDetail, mapClaimPage, toApiClaimSubmission } from "./claim-mapper";
 export class ApiClaimRepository implements ClaimRepository {
   async submit(input: ClaimSubmission, idempotencyKey: string) {
-    const dto = await api.post<ApiClaimAcknowledgment>("/claims", toApiClaimSubmission(input), {"Idempotency-Key":idempotencyKey});
+    const dto = await api.post<ApiClaimAcknowledgment>("/claims", toApiClaimSubmission(input), { headers: { "Idempotency-Key": idempotencyKey } });
     return mapClaimAcknowledgment(dto);
   }
   async getById(id: number) {

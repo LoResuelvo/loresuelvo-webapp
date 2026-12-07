@@ -8,7 +8,6 @@ export const consumerUx = {
     distributionLevel: (stars: number, count: number) =>
       `${stars} ${stars === 1 ? "estrella" : "estrellas"}: ${count} ${count === 1 ? "reseña" : "reseñas"}`,
     showMoreJobs: (count: number) => (count === 1 ? "Ver 1 trabajo más" : `Ver ${count} trabajos más`),
-    backToSearch: "Volver a los resultados",
   },
   searchEmpty: {
     noCategory: {

@@ -4,19 +4,17 @@ import ProviderProfileView from "@/components/consumer/provider-profile/Provider
 import { getAuthService } from "@/infrastructure/auth";
 import { ApiClientError } from "@/infrastructure/api/base-client";
 import { ApiProviderProfileRepository } from "@/infrastructure/repositories/consumer/api-provider-profile-repository";
+import { parseProviderProfileOrigin, type ProviderProfileQuery } from "@/lib/provider-profile-origin";
 
 interface PageProps {
   params: Promise<{ providerID: string }>;
-  searchParams: Promise<{ category_id?: string }>;
+  searchParams: Promise<ProviderProfileQuery>;
 }
 
 export default async function ProviderProfilePage({ params, searchParams }: PageProps) {
   const session = await getAuthService().getSession();
   const [{ providerID }, query] = await Promise.all([params, searchParams]);
-  const categoryId = Number(query.category_id);
-  const returnCategoryId = Number.isSafeInteger(categoryId) && categoryId > 0
-    ? categoryId
-    : undefined;
+  const origin = parseProviderProfileOrigin(query);
   const profileRepository = new ApiProviderProfileRepository();
 
   try {
@@ -25,7 +23,7 @@ export default async function ProviderProfilePage({ params, searchParams }: Page
       <ProviderProfileView
         provider={provider}
         session={session}
-        returnCategoryId={returnCategoryId}
+        origin={origin}
       />
     );
   } catch (error) {

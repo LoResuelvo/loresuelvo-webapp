@@ -62,7 +62,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
     initialProposals,
     getServiceProposalsAction
   );
-  const { progressFor, reload: reloadProgress } = useJobProgress(proposals);
+  const { progressFor, reload: reloadProgress, isLoaded: isProgressLoaded } = useJobProgress(proposals);
   const { now } = useClock();
   const [selectedTab, setSelectedTab] = useState<JobTab | null>(requestedTab ?? null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -81,9 +81,9 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
       return { proposal, stage: progress?.stage ?? null, hasOpenClaim: progress?.hasOpenClaim ?? false };
     });
   const board = buildJobBoard(entries, isProvider, now());
-  const activeTab = selectedTab ?? initialTab(board.pendingActionsByTab);
+  const activeTab = selectedTab ?? (isProgressLoaded ? initialTab(board.pendingActionsByTab) : null);
   const query = searchQuery.trim();
-  const allSections = board.sectionsByTab[activeTab];
+  const allSections = activeTab ? board.sectionsByTab[activeTab] : [];
   const limitsHistory = activeTab === "history" && !query;
   const sections = limitsHistory ? allSections.slice(0, historyMonths) : allSections;
   const hasEarlierMonths = sections.length < allSections.length;
@@ -114,9 +114,11 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
       ? t.serviceProposals.emptyState
       : query
         ? t.serviceProposals.jobs.noResults(query)
-        : activeTab === "proposals"
-          ? t.serviceProposals.jobs.emptyTab.proposals(isProvider)
-          : t.serviceProposals.jobs.emptyTab[activeTab];
+        : activeTab === null
+          ? t.serviceProposals.jobs.loading
+          : activeTab === "proposals"
+            ? t.serviceProposals.jobs.emptyTab.proposals(isProvider)
+            : t.serviceProposals.jobs.emptyTab[activeTab];
 
   const openConversation = (proposal: ServiceProposalSummary) => {
     const counterpartId = proposal.counterpart.id;
@@ -153,10 +155,10 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1 className="text-title font-bold text-brand-primary">
+          <h1 className="text-3xl font-bold tracking-tight text-brand-primary">
             {isProvider ? t.sidebar.jobs : t.sidebar.services}
           </h1>
-          <p className="text-body text-muted-foreground">{t.serviceProposals.jobs.subtitle(isProvider)}</p>
+          <p className="text-base text-muted-foreground">{t.serviceProposals.jobs.subtitle(isProvider)}</p>
         </div>
         <ProposalSearchField value={searchQuery} onChange={search} isProvider={isProvider} />
       </header>
@@ -176,7 +178,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
           className="flex items-center justify-between p-4 rounded-xl bg-brand-accent-soft border border-brand-accent/40 text-brand-accent-fg text-body"
         >
           <span>{t.notifications.refreshError.message}</span>
-          <Button size="sm" variant="brand" onClick={retry} className="h-8 px-3 text-caption font-semibold">
+          <Button size="sm" variant="brand" onClick={retry} className="h-9 px-3 text-small font-semibold">
             {t.notifications.refreshError.retry}
           </Button>
         </div>
@@ -186,7 +188,10 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
 
       <div role="tabpanel" data-testid="proposals-list" className="flex flex-col gap-7">
         {sections.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-brand-line py-12 text-center text-body text-muted-foreground">
+          <p
+            role={activeTab === null ? "status" : undefined}
+            className="rounded-xl border border-dashed border-brand-line py-12 text-center text-body text-muted-foreground"
+          >
             {emptyMessage}
           </p>
         ) : (

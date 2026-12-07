@@ -8,7 +8,7 @@ import { CollectionTransactionTable } from "./CollectionTransactionTable";
 export function CollectionTransactions({ detail, purpose, pending, onPurpose, onNextPage }: { detail: Detail; purpose?: CollectionPurpose; pending: boolean; onPurpose: (purpose?: CollectionPurpose) => void; onNextPage?: () => void }) {
   const labels = t.providerCollections;
   return <section aria-labelledby="collection-detail-title" className="space-y-3" aria-busy={pending}>
-    <h2 id="collection-detail-title" className="text-lg font-semibold">{labels.detail}</h2>
+    <h2 id="collection-detail-title" className="text-subtitle font-bold">{labels.detail}</h2>
     <div className="flex flex-wrap items-end justify-between gap-3">
       <label className="space-y-1">
         <span className="block text-sm font-medium text-foreground">{labels.purpose}</span>

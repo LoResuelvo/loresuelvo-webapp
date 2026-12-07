@@ -52,6 +52,7 @@ export function WorkOrderSummarySection({
         address={request.jobRequest?.serviceAddress}
         isAddressLoading={request.isLoading}
         hasAddressError={request.hasError}
+        showDirections={!isConsumer}
       />
 
       <section aria-labelledby="work-order-agreement-title" className="space-y-1.5">
@@ -90,7 +91,7 @@ export function WorkOrderSummarySection({
           className="space-y-2 border-t border-brand-line pt-4"
         >
           <div className="flex items-center justify-between">
-            <h4 className="text-caption font-medium text-muted-foreground">
+            <h4 className="text-small font-medium text-muted-foreground">
               {t.workOrderDetail.reviewSectionTitle}
             </h4>
             <div className="flex items-center gap-1">

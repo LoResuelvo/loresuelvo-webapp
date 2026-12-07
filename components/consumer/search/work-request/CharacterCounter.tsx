@@ -13,12 +13,12 @@ export function CharacterCounter({ current, max, className }: CharacterCounterPr
   return (
     <span
       className={cn(
-        "text-caption font-medium transition-colors",
+        "text-small font-medium tabular-nums transition-colors",
         isAtLimit
           ? "text-destructive font-semibold"
           : isNearLimit
           ? "text-brand-accent-fg"
-          : "text-muted-foreground/70",
+          : "text-muted-foreground",
         className
       )}
       aria-live="polite"

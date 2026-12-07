@@ -55,7 +55,7 @@ export function ProposalCarousel({
       <section aria-labelledby={titleId} role="region" className={cn("w-full", className)}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 id={titleId} className="text-title font-bold text-brand-primary">
+            <h2 id={titleId} className="text-xl font-bold text-brand-primary">
               {title}
             </h2>
             {subtitle && (
@@ -70,21 +70,21 @@ export function ProposalCarousel({
               <button
                 type="button"
                 onClick={handlePrev}
-                className="w-8 h-8 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
+                className="size-10 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
                 aria-label={prevLabel}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-5" aria-hidden="true" />
               </button>
-              <span className="text-xs font-semibold text-muted-foreground px-1 text-center min-w-[34px]">
+              <span className="min-w-[34px] px-1 text-center text-small font-semibold tabular-nums text-muted-foreground">
                 {currentIndex + 1}/{total}
               </span>
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-8 h-8 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
+                className="size-10 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
                 aria-label={nextLabel}
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="size-5" aria-hidden="true" />
               </button>
             </div>
           )}

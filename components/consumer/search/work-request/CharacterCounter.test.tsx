@@ -11,7 +11,7 @@ describe("CharacterCounter", () => {
   it("applies normal style when count is low", () => {
     const { container } = render(<CharacterCounter current={10} max={100} />);
     const span = container.querySelector("span");
-    expect(span).toHaveClass("text-muted-foreground/70");
+    expect(span).toHaveClass("text-muted-foreground");
   });
 
   it("applies warning style when near limit (>=90%)", () => {

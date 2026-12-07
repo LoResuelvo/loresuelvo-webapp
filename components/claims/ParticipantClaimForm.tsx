@@ -180,7 +180,7 @@ export function ParticipantClaimForm({
         role="status"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="claim-confirmation-heading" className="text-xl font-bold text-brand-primary">
+          <h2 id="claim-confirmation-heading" className="text-subtitle font-bold text-brand-primary">
             {t.claims.confirmationTitle}
           </h2>
           <Badge variant={claimStatusVariant[confirmation.status]}>{t.claims.status[confirmation.status]}</Badge>

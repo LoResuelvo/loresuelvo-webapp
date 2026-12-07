@@ -19,6 +19,13 @@ export const messaging = {
   newMessageAlert: "↓ Mensaje nuevo",
   title: "Mensajes",
   emptyConversations: "Todavía no tenés conversaciones",
+  viewContactProfile: (name: string) => `Ver perfil de ${name}`,
+  contactSearch: {
+    label: "Buscar conversación por nombre",
+    placeholder: "Buscar por nombre",
+    clear: "Limpiar búsqueda",
+    noResults: (query: string) => `No hay conversaciones con "${query}".`,
+  },
   viewJobRequest: "Ver solicitud",
   viewJobRequestLabel: "Ver solicitud de trabajo",
   chatPanelLabel: "Detalle de conversación",

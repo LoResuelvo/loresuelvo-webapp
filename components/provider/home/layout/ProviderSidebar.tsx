@@ -18,16 +18,21 @@ const providerNavigationItems = [
   { label: t.sidebar.claims, href: ROUTES.provider.claims, activePrefix: ROUTES.provider.claims, icon: MessageSquareWarning },
 ];
 
-export default function ProviderSidebar({ responsive = false }: { responsive?: boolean } = {}) {
+interface ProviderSidebarProps {
+  responsive?: boolean;
+  onNavigate?: () => void;
+}
+
+export default function ProviderSidebar({ responsive = false, onNavigate }: ProviderSidebarProps = {}) {
   const pathname = usePathname();
 
   return (
     <aside
       aria-label={t.providerHome.sidebar.ariaLabel}
-      className={`${responsive ? "w-full md:w-[260px] md:shrink-0 md:h-screen md:sticky" : "w-[260px] h-screen sticky"} bg-brand-neutral border-r border-brand-line flex flex-col top-0`}
+      className={`${responsive ? "flex w-full md:w-[260px] md:shrink-0 md:h-screen md:sticky" : "hidden md:flex md:w-[260px] md:shrink-0 md:h-screen md:sticky"} bg-brand-neutral border-r border-brand-line flex-col top-0`}
     >
       <div className="px-6 h-14 md:h-16 flex items-center">
-        <Link href={ROUTES.home} aria-label={t.header.brandHomeLink} className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+        <Link onClick={onNavigate} href={ROUTES.home} aria-label={t.header.brandHomeLink} className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
           <BrandLogo size="md" priority />
         </Link>
       </div>
@@ -43,6 +48,7 @@ export default function ProviderSidebar({ responsive = false }: { responsive?: b
             label={item.label}
             icon={item.icon}
             isActive={isSidebarRouteActive(pathname, item.activePrefix)}
+            onNavigate={onNavigate}
           />
         ))}
       </nav>

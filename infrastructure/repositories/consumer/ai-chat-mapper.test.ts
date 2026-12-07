@@ -290,5 +290,17 @@ describe("ai-chat-mapper", () => {
       expect(result.categoryName).toBe("Electricidad");
       expect(result.profilePhotoUrl).toBe("photo.jpg");
     });
+
+    it("keeps the reason the assistant gave for recommending the provider", () => {
+      const result = mapApiToRecommendedProvider({
+        id: 1,
+        name: "Test",
+        surname: "User",
+        category_name: "Electricidad",
+        recommendation_reason: "Hizo instalaciones parecidas con buenas reseñas.",
+      });
+
+      expect(result.recommendationReason).toBe("Hizo instalaciones parecidas con buenas reseñas.");
+    });
   });
 });

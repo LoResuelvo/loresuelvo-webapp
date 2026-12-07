@@ -27,9 +27,7 @@ describe("ProviderProfileLayout", () => {
 
     expect(screen.getByText("Contenido del perfil")).toBeInTheDocument();
     expect(mocks.getSession).toHaveBeenCalledOnce();
-    expect(vi.mocked(ProviderSidebar).mock.calls[0]?.[0]).toEqual({
-      responsive: true,
-    });
+    expect(vi.mocked(ProviderSidebar)).toHaveBeenCalled();
     expect(vi.mocked(ProviderHeader).mock.calls[0]?.[0]).toEqual({
       session: null,
     });

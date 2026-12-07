@@ -82,7 +82,7 @@ export function ProposalTimelineCard({ proposal, isProvider, onClick, className 
         <div className={cn("flex items-center justify-between gap-3", isRejected ? "mt-1" : "mt-4")}>
           <ProposalTimelineActions proposal={proposal} isProvider={isProvider} onClick={onClick} />
           {proposal.createdOn && (
-            <time className="text-caption text-muted-foreground/70 tabular-nums">{formatTime(proposal.createdOn)}</time>
+            <time className="text-small text-muted-foreground/70 tabular-nums">{formatTime(proposal.createdOn)}</time>
           )}
         </div>
       </article>

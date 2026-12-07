@@ -7,7 +7,7 @@ export function CollectionResults({ results }: { results: CollectionAmounts }) {
   const labels = t.providerCollections;
   return <section aria-labelledby="collection-results-title" className="space-y-4">
     <div className="flex items-center gap-1">
-      <h2 id="collection-results-title" className="text-lg font-semibold">{labels.results}</h2>
+      <h2 id="collection-results-title" className="text-subtitle font-bold">{labels.results}</h2>
       <StatisticsInfoTip id="collection-results-help" text={labels.valueHelp} />
     </div>
     <dl className="grid gap-y-5 border-y border-brand-line py-5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-end sm:divide-x sm:divide-brand-line">

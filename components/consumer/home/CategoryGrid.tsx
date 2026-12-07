@@ -30,7 +30,7 @@ export default function CategoryGrid({ categories, availableProviders = {}, clas
   return (
     <section aria-labelledby="explore-categories-title" className={cn("w-full", className)}>
       <div className="mb-5">
-        <h2 id="explore-categories-title" className="text-title font-bold tracking-tight text-brand-primary mb-1">
+        <h2 id="explore-categories-title" className="text-xl font-bold tracking-tight text-brand-primary mb-1">
           {t.consumerHome.exploreCategories}
         </h2>
         <p className="text-body text-muted-foreground">
@@ -60,7 +60,7 @@ export default function CategoryGrid({ categories, availableProviders = {}, clas
                   <Icon className="size-6" />
                 </span>
                 <span className="min-w-0 flex-1 space-y-1">
-                  <span className="block break-words text-lg font-semibold text-brand-primary group-hover:text-brand-secondary">
+                  <span className="block break-words text-base font-semibold text-brand-primary group-hover:text-brand-secondary">
                     {category.name}
                   </span>
                   {category.description && <span className="block text-body leading-snug text-muted-foreground">{category.description}</span>}

@@ -50,7 +50,7 @@ function CoverageSection({ data }: { data: ProviderReputation }) {
   return (
     <section aria-labelledby="reputation-coverage-title" data-testid="reputation-coverage" className="space-y-3">
       <div className="flex items-center gap-1">
-        <h2 id="reputation-coverage-title" className="text-lg font-semibold">{labels.coverage}</h2>
+        <h2 id="reputation-coverage-title" className="text-subtitle font-bold">{labels.coverage}</h2>
         <StatisticsInfoTip id="reputation-coverage-help" text={labels.coverageHelp} />
       </div>
       <dl className="flex flex-col gap-1 border-y border-brand-line py-5">

@@ -66,7 +66,7 @@ describe("ProviderProfileView", () => {
       "https://example.com/juan.jpg",
     );
     expect(screen.getByText("Plomería")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /volver a los resultados/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
       "href",
       "/consumidor/buscar?category_id=2",
     );
@@ -77,13 +77,37 @@ describe("ProviderProfileView", () => {
       <ProviderProfileView
         session={null}
         provider={aProviderProfile({ categoryId: 2 })}
-        returnCategoryId={1}
+        origin={{ kind: "search", categoryId: 1 }}
       />,
     );
 
-    expect(screen.getByRole("link", { name: /volver a los resultados/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
       "href",
       "/consumidor/buscar?category_id=1",
+    );
+  });
+
+  it("returns to the chat with the provider when the profile was opened from it", () => {
+    render(<ProviderProfileView session={null} provider={aProviderProfile({ id: 7 })} origin={{ kind: "chat" }} />);
+
+    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
+      "href",
+      "/consumidor/mensajes?provider_id=7",
+    );
+  });
+
+  it("returns to the assistant consultation when the profile was opened from a recommendation", () => {
+    render(
+      <ProviderProfileView
+        session={null}
+        provider={aProviderProfile()}
+        origin={{ kind: "assistant", conversationId: "9077" }}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute(
+      "href",
+      "/consumidor/mensajes-ia?id=9077",
     );
   });
 

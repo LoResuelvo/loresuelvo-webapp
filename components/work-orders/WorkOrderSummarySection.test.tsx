@@ -33,4 +33,33 @@ describe("WorkOrderSummarySection", () => {
     expect(screen.getByTestId("work-order-review-section")).toBeInTheDocument();
     expect(screen.getByText("“Muy buen servicio”")).toBeInTheDocument();
   });
+
+  it.each([
+    { isConsumer: true, showsDirections: false },
+    { isConsumer: false, showsDirections: true },
+  ])("offers directions only to the provider (consumer: $isConsumer)", ({ isConsumer, showsDirections }) => {
+    render(
+      <WorkOrderSummarySection
+        amountCents={1500000}
+        scheduledOn="2026-08-20T10:00:00Z"
+        isConsumer={isConsumer}
+        request={{
+          jobRequest: {
+            id: 1,
+            conversationId: 2,
+            title: "Cocina",
+            description: "Pierde agua",
+            requester: { name: "Ana", surname: "Pérez" },
+            images: [],
+            serviceAddress: { street: "Avenida Rivadavia", streetNumber: "5100" },
+          },
+          isLoading: false,
+          hasError: false,
+        }}
+      />
+    );
+
+    expect(screen.getByText(/Avenida Rivadavia 5100/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /google maps/i }) !== null).toBe(showsDirections);
+  });
 });

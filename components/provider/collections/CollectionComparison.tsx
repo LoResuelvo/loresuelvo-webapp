@@ -5,7 +5,7 @@ import { statisticsLastDay, statisticsPercent, statisticsSigned, statisticsShort
 export function CollectionComparison({ comparison }: { comparison: Comparison }) {
   const labels = t.providerActivity;
   return <section aria-labelledby="collection-comparison-title" className="space-y-3">
-    <h2 id="collection-comparison-title" className="text-lg font-semibold">{labels.comparison}</h2>
+    <h2 id="collection-comparison-title" className="text-subtitle font-bold">{labels.comparison}</h2>
     <p className="text-sm text-muted-foreground">{labels.previousPeriod}: <span className="tabular-nums">{statisticsShortDay(comparison.period.from)} – {statisticsLastDay(comparison.period.to)}</span></p>
     <div tabIndex={0} role="region" aria-label={t.providerCollections.comparison} aria-describedby="collection-comparison-help" className="overflow-auto rounded-lg border border-brand-line bg-white focus-visible:outline-2 focus-visible:outline-brand-secondary">
       <table aria-label={t.providerCollections.comparison} className="w-full text-sm">

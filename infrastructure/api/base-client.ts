@@ -10,6 +10,11 @@ import { getApiUrl } from "@/infrastructure/config/server-env";
 import { usesE2EAdapters } from "@/infrastructure/config/runtime-env";
 
 const API_REQUEST_TIMEOUT_MS = 30000;
+
+export interface PostOptions {
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
 const SAFE_ERROR_NAMES = new Set(["AbortError", "TypeError", "Error", "NetworkError", "TimeoutError"]);
 const SAFE_NETWORK_ERROR_CODES = new Set([
   "ECONNRESET",
@@ -124,7 +129,7 @@ export class ApiClient {
     }
   }
 
-  private async request<T>(endpoint: string, options: RequestInit): Promise<T> {
+  private async request<T>(endpoint: string, options: RequestInit, timeoutMs = API_REQUEST_TIMEOUT_MS): Promise<T> {
     const url = `${getApiUrl()}${endpoint}`;
     const headers = await this.getHeaders();
 
@@ -147,10 +152,9 @@ export class ApiClient {
       }
     }
 
-    // Default timeout for all API calls to prevent hanging.
     const controller = new AbortController();
     const startedAt = Date.now();
-    const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     let response: Response;
     try {
@@ -226,12 +230,12 @@ export class ApiClient {
     return this.request<T>(endpoint, { method: "GET" });
   }
 
-  async post<T>(endpoint: string, body: unknown, headers?: Record<string, string>): Promise<T> {
+  async post<T>(endpoint: string, body: unknown, { headers, timeoutMs }: PostOptions = {}): Promise<T> {
     return this.request<T>(endpoint, {
       method: "POST",
       body: JSON.stringify(body),
       headers,
-    });
+    }, timeoutMs);
   }
 
   async put<T>(endpoint: string, body: unknown): Promise<T> {

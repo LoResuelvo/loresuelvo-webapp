@@ -35,17 +35,14 @@ export const aiDiagnosis = {
   backToList: "Volver a la lista de conversaciones",
   conversationsList: "Tus consultas",
   noMessages: "Sin mensajes",
-  assistantName: "Asistente LoResuelvo",
-  conversationIconLabel: "Consulta de diagnóstico",
-  highlights: {
-    reviews: (count: number) => `(${count} ${count === 1 ? "reseña" : "reseñas"})`,
-    noReviews: "Todavía sin reseñas",
-    zones: (zones: readonly string[], more: number) =>
-      `Trabaja en ${zones.join(", ")}${more > 0 ? ` y ${more} ${more === 1 ? "zona más" : "zonas más"}` : ""}`,
-  },
   noProvidersFound: "No encontramos profesionales disponibles para este rubro por el momento.",
-  professionalsCount: (count: number) =>
-    count === 1 ? "Encontramos 1 profesional para ayudarte" : `Encontramos ${count} profesionales para ayudarte`,
+  assistantRankingHint: "Los elegimos según sus reseñas y los trabajos que ya hicieron, pensando en tu problema.",
+  providersInZone: (count: number, categoryName: string) =>
+    count === 1
+      ? `1 profesional de ${categoryName} trabaja en tu zona.`
+      : `${count} profesionales de ${categoryName} trabajan en tu zona.`,
+  loadingProviders: "Buscando a los profesionales…",
+  showMoreProviders: (remaining: number) => `Ver más profesionales (quedan ${remaining})`,
   contactProvider: "Contactar",
   viewProviderProfile: (providerName: string) => `Ver perfil de ${providerName}`,
   jobRequestSent: "Solicitud enviada",

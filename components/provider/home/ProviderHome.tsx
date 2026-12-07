@@ -25,7 +25,7 @@ export default function ProviderHome({ session, categoryName, workRequests, sche
   const heading = firstName ? t.providerHome.overview.greeting(firstName) : t.providerHome.overview.title;
   return (
     <div className="min-h-screen bg-muted/70 flex flex-col md:flex-row font-sans text-brand-primary">
-      <ProviderSidebar responsive />
+      <ProviderSidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <ProviderHeader session={session} categoryName={categoryName} />
         <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-8 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

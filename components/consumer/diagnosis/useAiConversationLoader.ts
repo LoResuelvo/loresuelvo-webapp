@@ -87,6 +87,10 @@ export function useAiConversationLoader({
         });
     }
     setIsInitialized(true);
+    return () => {
+      loadRequestId.current += 1;
+      fetchedConversationId.current = null;
+    };
   }, [effectiveConversationId, chatRepository, pending.hasPendingCreation]);
 
   return {

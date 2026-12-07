@@ -10,6 +10,7 @@ import { useAiDiagnosisChat } from "./useAiDiagnosisChat";
 import { AiChatHeader } from "./AiChatHeader";
 import { AiChatMessagesArea } from "./AiChatMessagesArea";
 import { AiChatInputArea } from "./AiChatInputArea";
+import { t } from "@/infrastructure/i18n/translations";
 import { cn } from "@/lib/utils";
 
 interface AiDiagnosisChatProps {
@@ -17,6 +18,7 @@ interface AiDiagnosisChatProps {
   chatRepository?: AiChatRepository;
   simulateError?: boolean;
   conversationId?: string | null;
+  title?: string;
   className?: string;
   jobRequestFn?: (conversationId: string, providerId: number) => Promise<unknown>;
 }
@@ -26,6 +28,7 @@ export default function AiDiagnosisChat({
   chatRepository,
   simulateError = false,
   conversationId,
+  title = t.aiDiagnosis.newChat,
   className,
   jobRequestFn,
 }: AiDiagnosisChatProps = {}) {
@@ -66,7 +69,7 @@ export default function AiDiagnosisChat({
       aria-label="Chat con el asistente de diagnóstico"
       className={cn("flex-1 flex flex-col bg-brand-neutral/30 min-h-0 min-w-0", className)}
     >
-      <AiChatHeader onBack={handleBackToList} />
+      <AiChatHeader title={title} onBack={handleBackToList} />
 
       <AiChatMessagesArea
         messages={messages}
@@ -77,6 +80,7 @@ export default function AiDiagnosisChat({
         chatError={chatError}
         onRetry={handleRetry}
         onContactProvider={handleContactProvider}
+        conversationId={conversationId}
       />
 
       <AiChatInputArea

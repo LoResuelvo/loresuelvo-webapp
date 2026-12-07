@@ -17,24 +17,24 @@ export function ProviderReviewSummary({ rating, reviews, workOrders }: ProviderR
 
   return (
     <section aria-labelledby="provider-opinions-title" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-      <h2 id="provider-opinions-title" className="text-title font-bold text-brand-primary">
+      <h2 id="provider-opinions-title" className="text-subtitle font-bold text-brand-primary">
         {copy.opinionsTitle}
       </h2>
 
       {reviews > 0 ? (
         <>
           <div role="group" aria-label={profile.ratingLabel} className="mt-4 flex items-center gap-4">
-            <span className="text-5xl font-bold leading-none text-brand-primary tabular-nums">{rating.toFixed(1)}</span>
+            <span className="text-4xl font-bold leading-none text-brand-primary tabular-nums">{rating.toFixed(1)}</span>
             <div className="space-y-1">
               <RatingStars rating={rating} starClassName="size-5" />
-              <span className="block text-base text-muted-foreground">{profile.reviewsCount(reviews)}</span>
+              <span className="block text-body text-muted-foreground">{profile.reviewsCount(reviews)}</span>
             </div>
           </div>
 
           {distribution.total > 0 && (
             <ul className="mt-5 space-y-2" role="list">
               {distribution.levels.map(({ stars, count }) => (
-                <li key={stars} className="flex items-center gap-3 text-base">
+                <li key={stars} className="flex items-center gap-3 text-body">
                   <span className="sr-only">{copy.distributionLevel(stars, count)}</span>
                   <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-full bg-brand-neutral">
                     <span
@@ -52,11 +52,11 @@ export function ProviderReviewSummary({ rating, reviews, workOrders }: ProviderR
           )}
 
           {distribution.total > 0 && distribution.total !== reviews && (
-            <p className="mt-3 text-sm text-muted-foreground">{copy.distributionNote(distribution.total)}</p>
+            <p className="mt-3 text-small text-muted-foreground">{copy.distributionNote(distribution.total)}</p>
           )}
         </>
       ) : (
-        <p className="mt-3 text-base text-muted-foreground">{profile.reviewsEmpty}</p>
+        <p className="mt-3 text-body text-muted-foreground">{profile.reviewsEmpty}</p>
       )}
     </section>
   );

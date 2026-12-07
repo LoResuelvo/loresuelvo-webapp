@@ -1,5 +1,6 @@
 import { Money } from "@/domain/shared/Money";
 import { differenceInPlatformCalendarDays, formatCompactDateTime, formatTime } from "@/lib/date/date-utils";
+import { matchesSearchQuery } from "@/lib/text/text-utils";
 
 export function formatAmountCents(amountCents: number): string {
   return Money.format(Money.create(amountCents));
@@ -20,21 +21,16 @@ export function jobsFromToday<T extends { scheduledOn: string }>(items: readonly
     .sort((a, b) => time(a) - time(b));
 }
 
-const normalizeForSearch = (text: string) =>
-  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-AR");
-
 /** True when every word of the query appears in the counterpart name, category or description. */
 export function matchesProposalSearch(
   proposal: { description: string; counterpart: { name: string; surname: string; categoryName?: string | null } },
   query: string,
 ): boolean {
-  const words = normalizeForSearch(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
   const { counterpart } = proposal;
-  const haystack = normalizeForSearch(
-    [counterpart.name, counterpart.surname, counterpart.categoryName ?? "", proposal.description].join(" "),
+  return matchesSearchQuery(
+    [counterpart.name, counterpart.surname, counterpart.categoryName ?? "", proposal.description],
+    query,
   );
-  return words.every((word) => haystack.includes(word));
 }
 
 export type StatusVariant = "default" | "secondary" | "destructive" | "outline" | "success" | "warning";

@@ -84,7 +84,7 @@ export default function ProviderMessagesClient({ session, contacts = [], myUserI
               }))}
               selectedProviderId={selectedConsumerId}
               onContactClick={handleContactClick}
-              className={selectedConsumerId ? "hidden md:flex" : "flex w-full md:w-auto"}
+              className={selectedConsumerId ? "hidden md:flex" : "flex"}
             />
           }
           chat={

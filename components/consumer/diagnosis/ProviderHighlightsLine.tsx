@@ -1,39 +1,32 @@
-import { MapPin, ShieldCheck, Star } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 import type { ProviderHighlights } from "@/domain/provider/provider-highlights";
+import { RatingStars } from "@/components/ui/rating-stars";
 import { t } from "@/infrastructure/i18n/translations";
 import { reputationRating } from "@/components/provider/reputation/reputation-format";
 
-const SHOWN_ZONES = 2;
-
 export function ProviderHighlightsLine({ highlights }: { readonly highlights: ProviderHighlights }) {
-  const labels = t.aiDiagnosis.highlights;
-  const shownZones = highlights.zones.slice(0, SHOWN_ZONES);
-  const hiddenZones = highlights.zones.length - shownZones.length;
+  const copy = t.consumerSearch.providerCard;
 
   return (
-    <div data-testid="provider-highlights" className="mt-1 space-y-1 text-sm text-muted-foreground">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {highlights.rating === null ? (
-          <span>{labels.noReviews}</span>
-        ) : (
-          <span className="inline-flex items-center gap-1">
-            <Star aria-hidden="true" className="size-4 fill-brand-accent text-brand-accent" />
-            <span className="font-semibold text-foreground">{reputationRating(highlights.rating)}</span>
-            {labels.reviews(highlights.reviews)}
+    <div data-testid="provider-highlights" className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-body text-muted-foreground">
+      {highlights.rating === null ? (
+        <span className="inline-flex rounded-sm border border-border bg-muted px-2 py-0.5 text-small font-semibold text-foreground">
+          {copy.newProvider}
+        </span>
+      ) : (
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          <RatingStars rating={highlights.rating} starClassName="size-4" />
+          <span className="font-bold text-foreground">{reputationRating(highlights.rating)}</span>
+          <span className="whitespace-nowrap">
+            ({highlights.reviews} {highlights.reviews === 1 ? copy.review : copy.reviews})
           </span>
-        )}
-        {highlights.identityVerified && (
-          <span className="inline-flex items-center gap-1 font-medium text-badge-success-fg">
-            <ShieldCheck aria-hidden="true" className="size-4" />
-            {t.consumerSearch.identityVerified}
-          </span>
-        )}
-      </p>
-      {shownZones.length > 0 && (
-        <p className="flex items-start gap-1">
-          <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-secondary" />
-          {labels.zones(shownZones, hiddenZones)}
-        </p>
+        </span>
+      )}
+      {highlights.completedJobs > 0 && (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <BriefcaseBusiness className="size-4 shrink-0" aria-hidden="true" />
+          {copy.completedJobs(highlights.completedJobs)}
+        </span>
       )}
     </div>
   );

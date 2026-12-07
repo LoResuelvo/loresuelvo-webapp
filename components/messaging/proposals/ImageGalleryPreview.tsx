@@ -18,7 +18,7 @@ export function ImageGalleryPreview({ images, label }: ImageGalleryPreviewProps)
 
   return (
     <div className="space-y-2">
-      <h4 className="text-caption font-medium text-muted-foreground">
+      <h4 className="text-small font-medium text-muted-foreground">
         {label}
       </h4>
       <div className="flex gap-3 flex-wrap">

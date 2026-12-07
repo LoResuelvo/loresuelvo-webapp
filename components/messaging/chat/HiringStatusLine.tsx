@@ -20,6 +20,6 @@ function describeProposal(proposal: ServiceProposalSummary, isProvider: boolean)
 
 export function HiringStatusLine({ proposal, isProvider }: HiringStatusLineProps) {
   return (
-    <p className="truncate text-small text-foreground/75 tabular-nums">{describeProposal(proposal, isProvider)}</p>
+    <p className="truncate text-body-sm text-foreground/75 tabular-nums">{describeProposal(proposal, isProvider)}</p>
   );
 }

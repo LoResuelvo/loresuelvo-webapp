@@ -48,7 +48,7 @@ export default function ScheduledJobsSection({ jobs }: ScheduledJobsSectionProps
       >
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
-            <h2 id="scheduled-jobs-title" className="font-heading text-xl font-semibold text-brand-primary">
+            <h2 id="scheduled-jobs-title" className="text-xl font-bold text-brand-primary">
               {copy.title}
             </h2>
             <p className="mt-1 text-body leading-relaxed text-muted-foreground">{copy.description}</p>

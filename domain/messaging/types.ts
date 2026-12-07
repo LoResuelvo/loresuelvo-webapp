@@ -122,6 +122,7 @@ export interface RecommendedProvider {
   surname: string;
   categoryName: string;
   profilePhotoUrl?: string;
+  recommendationReason?: string;
 }
 
 export interface AiConversationDetail {

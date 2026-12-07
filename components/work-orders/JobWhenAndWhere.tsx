@@ -10,6 +10,7 @@ interface JobWhenAndWhereProps {
   address?: ServiceAddress;
   isAddressLoading: boolean;
   hasAddressError: boolean;
+  showDirections: boolean;
 }
 
 function SectionLabel({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
@@ -27,10 +28,11 @@ export function JobWhenAndWhere({
   address,
   isAddressLoading,
   hasAddressError,
+  showDirections,
 }: JobWhenAndWhereProps) {
   const schedule = describeJobSchedule(scheduledOn, estimatedDurationMinutes);
   const formattedAddress = formatJobRequestAddress(address);
-  const mapsUrl = jobRequestMapsUrl(address);
+  const mapsUrl = showDirections ? jobRequestMapsUrl(address) : null;
 
   return (
     <div className="grid gap-5 border-y border-brand-line py-4 sm:grid-cols-2">

@@ -83,7 +83,7 @@ export default function ConsumerHome({
                     role="alert"
                     aria-live="assertive"
                     data-testid="consumer-home-proposals-refresh-error"
-                    className="flex items-center justify-between gap-3 p-3 rounded-md bg-brand-accent-soft border border-brand-accent/40 text-brand-accent-fg text-caption"
+                    className="flex items-center justify-between gap-3 p-3 rounded-md bg-brand-accent-soft border border-brand-accent/40 text-brand-accent-fg text-small"
                   >
                     <span>{t.notifications.refreshError.message}</span>
                     <Button size="sm" variant="brand" onClick={retry}>

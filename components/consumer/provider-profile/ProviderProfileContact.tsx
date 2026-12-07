@@ -22,7 +22,7 @@ export default function ProviderProfileContact({ provider, className }: Provider
         type="button"
         variant="brand"
         onClick={() => setIsRequestOpen(true)}
-        className={cn("h-12 px-6 text-base font-semibold", className)}
+        className={cn("h-11 px-5 text-body font-semibold", className)}
       >
         <MessageCircle className="mr-2 size-5" aria-hidden="true" />
         {t.consumerUx.providerProfile.requestButton}

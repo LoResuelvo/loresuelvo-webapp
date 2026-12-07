@@ -14,7 +14,7 @@ export function CollectionPending({ pending }: { pending: ProviderCollections["c
   const labels = t.providerCollections;
   return <section aria-labelledby="collection-pending-title" className="space-y-3">
     <div className="flex items-center gap-1">
-      <h2 id="collection-pending-title" className="text-lg font-semibold">{labels.pending}</h2>
+      <h2 id="collection-pending-title" className="text-subtitle font-bold">{labels.pending}</h2>
       <StatisticsInfoTip id="collection-pending-help" text={labels.pendingHelp} />
     </div>
     <ul className="space-y-3">

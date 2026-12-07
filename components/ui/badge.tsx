@@ -6,7 +6,7 @@ const statusText =
   "gap-1.5 rounded-none border-0 bg-transparent px-0 py-0 text-small before:size-1.5 before:shrink-0 before:rounded-full before:bg-current before:content-[''] has-[svg]:before:hidden"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full px-2 py-0.5 text-caption font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-full px-2 py-0.5 text-small font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {

@@ -4,6 +4,20 @@ import type { AiChatRepository } from "@/ports/consumer/ai-chat-repository";
 import { AiConversationContact, AiConversationDetail, AiJobRequestResult } from "@/domain/messaging/types";
 import { mapApiToAiConversationContact, mapApiToAiConversationDetail } from "./ai-chat-mapper";
 
+const ASSISTANT_REPLY_TIMEOUT_MS = 120000;
+
+interface AssistantMessageBody {
+  content?: string;
+  image_file_ids?: string[];
+}
+
+function assistantMessageBody(content: string, imageFileIds?: string[]): AssistantMessageBody {
+  return {
+    ...(content ? { content } : {}),
+    ...(imageFileIds?.length ? { image_file_ids: imageFileIds } : {}),
+  };
+}
+
 export class ApiAiChatRepository implements AiChatRepository {
   async getConversations(): Promise<AiConversationContact[]> {
     const data = await api.get<ApiAiConversation[]>("/chatbot/conversations");
@@ -16,28 +30,19 @@ export class ApiAiChatRepository implements AiChatRepository {
   }
 
   async create(content: string, imageFileIds?: string[]): Promise<AiConversationDetail> {
-    const body: Record<string, any> = {};
-    if (content) {
-      body.content = content;
-    }
-    if (imageFileIds && imageFileIds.length > 0) {
-      body.image_file_ids = imageFileIds;
-    }
-    const data = await api.post<ApiAiConversationDetail>("/chatbot/conversations", body);
+    const body = assistantMessageBody(content, imageFileIds);
+    const data = await api.post<ApiAiConversationDetail>("/chatbot/conversations", body, {
+      timeoutMs: ASSISTANT_REPLY_TIMEOUT_MS,
+    });
     return mapApiToAiConversationDetail(data);
   }
 
   async sendMessage(conversationId: string, content: string, imageFileIds?: string[]): Promise<AiConversationDetail> {
-    const body: Record<string, any> = {};
-    if (content) {
-      body.content = content;
-    }
-    if (imageFileIds && imageFileIds.length > 0) {
-      body.image_file_ids = imageFileIds;
-    }
+    const body = assistantMessageBody(content, imageFileIds);
     const data = await api.post<ApiAiConversationDetail>(
       `/chatbot/conversations/${conversationId}/messages`,
-      body
+      body,
+      { timeoutMs: ASSISTANT_REPLY_TIMEOUT_MS }
     );
     return mapApiToAiConversationDetail(data);
   }

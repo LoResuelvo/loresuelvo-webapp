@@ -58,7 +58,7 @@ describe('SearchClient', () => {
         expect(screen.getByRole("heading", { level: 1, name: "Profesionales de plomería" })).toBeInTheDocument();
         expect(screen.getByText("2 profesionales trabajan en tu zona")).toBeInTheDocument();
         expect(screen.getByText("Pérdidas, canillas, destapaciones")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Volver a categorías" })).toHaveAttribute("href", "/consumidor/home");
+        expect(screen.getByRole("link", { name: "Volver" })).toHaveAttribute("href", "/consumidor/home");
         expect(screen.queryByText(/CATEGORÍA:/i)).not.toBeInTheDocument();
     });
 

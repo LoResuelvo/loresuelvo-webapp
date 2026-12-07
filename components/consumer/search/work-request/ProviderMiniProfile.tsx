@@ -1,30 +1,29 @@
-import { Provider } from "@/domain/provider/types";
+import type { Provider as ProviderType } from "@/domain/provider/types";
+import { Provider } from "@/domain/provider/Provider";
 import { Avatar } from "@/components/ui/avatar";
 import { t } from "@/infrastructure/i18n/translations";
 import { cn } from "@/lib/utils";
 
 interface ProviderMiniProfileProps {
-  provider: Provider;
+  provider: ProviderType;
   className?: string;
 }
 
 export function ProviderMiniProfile({ provider, className }: ProviderMiniProfileProps) {
-  const initials = provider.name ? provider.name.charAt(0).toUpperCase() : "";
+  const displayName = Provider.getDisplayName(provider);
 
   return (
     <div className={cn("bg-brand-neutral/50 p-3 rounded-md border border-border flex items-center gap-3", className)}>
       <Avatar
         src={provider.profilePhotoUrl}
-        alt={`${t.consumerSearch.providerCard.photoAlt} ${provider.name}`}
-        size="sm"
-        initials={initials}
-        name={`${provider.name} ${provider.surname}`}
+        alt={`${t.consumerSearch.providerCard.photoAlt} ${displayName}`}
+        size="md"
+        initials={Provider.getInitials(provider)}
+        name={displayName}
       />
-      <div>
-        <h5 className="font-bold text-brand-primary text-body">
-          {provider.name} {provider.surname}
-        </h5>
-        <p className="text-small text-muted-foreground font-medium">
+      <div className="min-w-0">
+        <p className="break-words text-base font-bold text-brand-primary">{displayName}</p>
+        <p className="text-body text-muted-foreground">
           {provider.categoryName}
         </p>
       </div>

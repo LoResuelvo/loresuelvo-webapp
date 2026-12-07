@@ -13,7 +13,7 @@ export function JobRequestDescription({ label, description, testId }: JobRequest
 
   return (
     <section className="space-y-2">
-      <h4 className="text-caption font-medium text-muted-foreground">{label}</h4>
+      <h4 className="text-small font-medium text-muted-foreground">{label}</h4>
       <div
         data-testid={testId}
         className="max-h-72 space-y-3 overflow-y-auto pr-2 text-body leading-relaxed text-foreground"

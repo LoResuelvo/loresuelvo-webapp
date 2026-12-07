@@ -68,14 +68,14 @@ export function ProposalStatusSection({
 
       <section aria-label={t.serviceProposals.chatPanel.receiptLabel} className="space-y-3">
         <div className="space-y-1">
-          <p className="text-caption font-medium text-muted-foreground">{t.serviceProposals.chatPanel.amountLabel}</p>
+          <p className="text-small font-medium text-muted-foreground">{t.serviceProposals.chatPanel.amountLabel}</p>
           <p data-testid="proposal-detail-amount" className="text-3xl font-bold leading-none text-foreground tabular-nums">
             {formatSummaryAmount(proposal.amountCents)}
           </p>
         </div>
 
         <div className="space-y-1.5 border-t border-brand-line pt-3">
-          <p className="text-caption font-medium text-muted-foreground">{t.workOrderDetail.whenLabel}</p>
+          <p className="text-small font-medium text-muted-foreground">{t.workOrderDetail.whenLabel}</p>
           <JobScheduleRows
             scheduledOn={proposal.scheduledOn}
             durationMinutes={proposal.estimatedDurationMinutes}
@@ -87,7 +87,7 @@ export function ProposalStatusSection({
 
         {proposal.description && (
           <div className="space-y-1 border-t border-brand-line pt-3">
-            <p className="text-caption font-medium text-muted-foreground">
+            <p className="text-small font-medium text-muted-foreground">
               {t.serviceProposals.chatPanel.descriptionLabel}
             </p>
             <p className="text-body leading-relaxed text-foreground whitespace-pre-wrap max-h-60 overflow-y-auto pr-1">

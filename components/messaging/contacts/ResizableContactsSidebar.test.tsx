@@ -70,7 +70,7 @@ describe("ResizableContactsSidebar", () => {
         onContactClick={vi.fn()}
       />
     );
-    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ width: "320px" });
+    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ "--contacts-width": "320px" });
   });
 
   it("increases width when the separator is dragged to the right", () => {
@@ -84,7 +84,7 @@ describe("ResizableContactsSidebar", () => {
 
     dragSeparator(420);
 
-    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ width: "420px" });
+    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ "--contacts-width": "420px" });
   });
 
   it("decreases width when the separator is dragged to the left", () => {
@@ -98,7 +98,7 @@ describe("ResizableContactsSidebar", () => {
 
     dragSeparator(250);
 
-    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ width: "250px" });
+    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ "--contacts-width": "250px" });
   });
 
   it("clamps width to the minimum of 220px when dragged below", () => {
@@ -112,7 +112,7 @@ describe("ResizableContactsSidebar", () => {
 
     dragSeparator(0);
 
-    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ width: "220px" });
+    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ "--contacts-width": "220px" });
   });
 
   it("clamps width to the maximum of 500px when dragged above", () => {
@@ -126,7 +126,7 @@ describe("ResizableContactsSidebar", () => {
 
     dragSeparator(9999);
 
-    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ width: "500px" });
+    expect(screen.getByTestId("resizable-contacts-sidebar")).toHaveStyle({ "--contacts-width": "500px" });
   });
 
   it("keeps ContactList visible after a resize (does not unmount it)", () => {

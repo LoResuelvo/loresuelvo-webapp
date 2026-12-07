@@ -4,15 +4,14 @@ import { AiChatHeader } from "./AiChatHeader";
 import { t } from "@/infrastructure/i18n/translations";
 
 describe("AiChatHeader", () => {
-  it("renders assistant name and avatar", () => {
-    render(<AiChatHeader />);
-    expect(screen.getByText(t.aiDiagnosis.assistantName)).toBeInTheDocument();
-    expect(screen.getByTestId("assistant-mark")).toBeInTheDocument();
+  it("names the conversation the consumer is reading", () => {
+    render(<AiChatHeader title="Instalación de ventilador de techo" />);
+    expect(screen.getByRole("heading", { name: "Instalación de ventilador de techo" })).toBeInTheDocument();
   });
 
   it("renders back button and triggers onBack when provided", () => {
     const handleBack = vi.fn();
-    render(<AiChatHeader onBack={handleBack} />);
+    render(<AiChatHeader title="Nueva consulta" onBack={handleBack} />);
 
     const backButton = screen.getByRole("button", { name: t.aiDiagnosis.backToList });
     expect(backButton).toBeInTheDocument();

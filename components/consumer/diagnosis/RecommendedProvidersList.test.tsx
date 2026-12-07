@@ -1,21 +1,27 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { RecommendedProvidersList } from "./RecommendedProvidersList";
 import { RecommendedProvider } from "@/domain/messaging/types";
+import type { ProviderHighlights } from "@/domain/provider/provider-highlights";
+import { getProvidersHighlightsAction } from "@/app/consumidor/mensajes-ia/actions";
 import { t } from "@/infrastructure/i18n/translations";
 
-const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock("@/app/consumidor/mensajes-ia/actions", () => ({
-  getProvidersHighlightsAction: vi.fn().mockResolvedValue({
-    1: { rating: 4.6, reviews: 12, identityVerified: true, zones: ["Palermo", "Belgrano", "Núñez"] },
-  }),
+  getProvidersHighlightsAction: vi.fn(),
 }));
+
+const highlight = (overrides: Partial<ProviderHighlights> = {}): ProviderHighlights => ({
+  rating: null,
+  reviews: 0,
+  identityVerified: false,
+  completedJobs: 0,
+  ...overrides,
+});
 
 const buildProviders = (count: number): RecommendedProvider[] =>
   Array.from({ length: count }, (_, i) => ({
@@ -25,40 +31,59 @@ const buildProviders = (count: number): RecommendedProvider[] =>
     categoryName: "Plomería",
   }));
 
+const professionalRequired = {
+  outcome: "professional_required" as const,
+  problemCategory: { id: 4, name: "Plomería" },
+};
+
+const mockProviders: RecommendedProvider[] = [
+  { id: 1, name: "Juan", surname: "Pérez", categoryName: "Plomería", profilePhotoUrl: "https://example.com/photo.jpg" },
+  { id: 2, name: "María", surname: "Gómez", categoryName: "Plomería" },
+];
+
 describe("RecommendedProvidersList", () => {
-  const mockProviders: RecommendedProvider[] = [
-    {
-      id: 1,
-      name: "Juan",
-      surname: "Pérez",
-      categoryName: "Plomería",
-      profilePhotoUrl: "https://example.com/photo.jpg",
-    },
-    {
-      id: 2,
-      name: "María",
-      surname: "Gómez",
-      categoryName: "Electricidad",
-    },
-  ];
-
-  it("shows rating, verification and zones so the client can compare providers", async () => {
-    render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted />);
-
-    const [first, second] = screen.getAllByTestId("recommended-provider");
-    const highlights = await within(first).findByTestId("provider-highlights");
-    expect(highlights).toHaveTextContent("4,6");
-    expect(highlights).toHaveTextContent("(12 reseñas)");
-    expect(highlights).toHaveTextContent(t.consumerSearch.identityVerified);
-    expect(highlights).toHaveTextContent("Trabaja en Palermo, Belgrano y 1 zona más");
-    expect(within(second).queryByTestId("provider-highlights")).not.toBeInTheDocument();
+  beforeEach(() => {
+    vi.mocked(getProvidersHighlightsAction).mockResolvedValue({
+      1: highlight({ rating: 4.6, reviews: 12, identityVerified: true, completedJobs: 9 }),
+    });
   });
 
-  it("should render provider cards when providers are present", () => {
-    render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted={true} />);
-    expect(screen.getByText(t.aiDiagnosis.recommendedProviders)).toBeInTheDocument();
-    const cards = screen.getAllByTestId("recommended-provider");
-    expect(cards).toHaveLength(2);
+  it("shows the same reputation details as the search results", async () => {
+    render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted />);
+
+    const [first, second] = await screen.findAllByTestId("recommended-provider");
+    const highlights = within(first).getByTestId("provider-highlights");
+    expect(highlights).toHaveTextContent("4,6");
+    expect(highlights).toHaveTextContent("(12 reseñas)");
+    expect(highlights).toHaveTextContent("9 trabajos realizados");
+    expect(within(first).getByText(t.consumerSearch.identityVerified)).toBeInTheDocument();
+    expect(second).not.toHaveTextContent(t.consumerSearch.identityVerified);
+  });
+
+  it("shows new providers as new instead of an empty rating", async () => {
+    vi.mocked(getProvidersHighlightsAction).mockResolvedValue({ 2: highlight() });
+
+    render(<RecommendedProvidersList providers={[mockProviders[1]]} diagnosisCompleted />);
+
+    const card = await screen.findByTestId("recommended-provider");
+    expect(within(card).getByTestId("provider-highlights")).toHaveTextContent(t.consumerSearch.providerCard.newProvider);
+  });
+
+  it("explains that providers are loading until their reputation arrives", () => {
+    vi.mocked(getProvidersHighlightsAction).mockReturnValue(new Promise(() => undefined));
+
+    render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted />);
+
+    expect(screen.getByRole("status")).toHaveTextContent(t.aiDiagnosis.loadingProviders);
+    expect(screen.queryByTestId("recommended-provider")).not.toBeInTheDocument();
+  });
+
+  it("still shows the providers when their reputation cannot be loaded", async () => {
+    vi.mocked(getProvidersHighlightsAction).mockRejectedValue(new Error("down"));
+
+    render(<RecommendedProvidersList providers={mockProviders} diagnosisCompleted />);
+
+    expect(await screen.findAllByTestId("recommended-provider")).toHaveLength(2);
   });
 
   it("should render InfoBanner when providers array is empty but diagnosis is completed", () => {
@@ -78,31 +103,70 @@ describe("RecommendedProvidersList", () => {
   });
 });
 
-describe("RecommendedProvidersList - scrollable container when many providers", () => {
-  it("renders all providers when 5 or fewer are available (no scroll container)", () => {
-    render(<RecommendedProvidersList providers={buildProviders(3)} diagnosisCompleted={true} />);
-    expect(screen.getAllByTestId("recommended-provider")).toHaveLength(3);
-    expect(screen.queryByTestId("providers-scroll-container")).not.toBeInTheDocument();
+describe("RecommendedProvidersList ranked by the assistant", () => {
+  const assistantPicks: RecommendedProvider[] = [
+    { id: 7, name: "Ana", surname: "Ruiz", categoryName: "Electricidad", recommendationReason: "Instaló ventiladores de techo con muy buenas reseñas." },
+    { id: 2, name: "Beto", surname: "Sosa", categoryName: "Electricidad", recommendationReason: "Hizo instalaciones eléctricas recientes en tu zona." },
+  ];
+
+  beforeEach(() => {
+    vi.mocked(getProvidersHighlightsAction).mockResolvedValue({
+      2: highlight({ rating: 5, reviews: 40 }),
+      7: highlight({ rating: 3, reviews: 2 }),
+    });
   });
 
-  it("renders all providers inside a scrollable container when more than 5 are available", () => {
-    render(<RecommendedProvidersList providers={buildProviders(23)} diagnosisCompleted={true} />);
-    expect(screen.getAllByTestId("recommended-provider")).toHaveLength(23);
-    expect(screen.getByTestId("providers-scroll-container")).toBeInTheDocument();
+  it("keeps the assistant's order and explains why each provider was chosen", async () => {
+    render(<RecommendedProvidersList providers={assistantPicks} assessment={professionalRequired} />);
+
+    const cards = screen.getAllByTestId("recommended-provider");
+    expect(cards.map((card) => within(card).getByRole("link").textContent)).toEqual(["Ana Ruiz", "Beto Sosa"]);
+    expect(within(cards[0]).getByTestId("recommendation-reason")).toHaveTextContent(
+      "Instaló ventiladores de techo con muy buenas reseñas.",
+    );
+    expect(screen.getByTestId("recommended-providers-hint")).toHaveTextContent(t.aiDiagnosis.assistantRankingHint);
+    expect(await within(cards[1]).findByTestId("provider-highlights")).toHaveTextContent("(40 reseñas)");
+  });
+});
+
+describe("RecommendedProvidersList without an assistant ranking", () => {
+  beforeEach(() => {
+    vi.mocked(getProvidersHighlightsAction).mockResolvedValue({
+      5: highlight({ rating: 5, reviews: 30 }),
+      2: highlight({ rating: 4.8, reviews: 15 }),
+      7: highlight({ rating: 4.5, reviews: 10 }),
+      1: highlight({ rating: 3, reviews: 2 }),
+    });
   });
 
-  it("wraps the providers in a scroll container at exactly 6 providers", () => {
-    render(<RecommendedProvidersList providers={buildProviders(6)} diagnosisCompleted={true} />);
-    expect(screen.getByTestId("providers-scroll-container")).toBeInTheDocument();
+  const shownNames = () =>
+    screen.getAllByTestId("recommended-provider").map((card) => within(card).getByRole("link").textContent);
+
+  it("shows the three providers with the best reputation first", async () => {
+    render(<RecommendedProvidersList providers={buildProviders(8)} assessment={professionalRequired} />);
+
+    await screen.findAllByTestId("recommended-provider");
+    expect(shownNames()).toEqual(["Nombre5 Apellido5", "Nombre2 Apellido2", "Nombre7 Apellido7"]);
+    expect(screen.getByTestId("recommended-providers-hint")).toHaveTextContent(
+      t.aiDiagnosis.providersInZone(8, "Plomería"),
+    );
   });
 
-  it("does not wrap providers in a scroll container at exactly 5 providers", () => {
-    render(<RecommendedProvidersList providers={buildProviders(5)} diagnosisCompleted={true} />);
-    expect(screen.queryByTestId("providers-scroll-container")).not.toBeInTheDocument();
+  it("shows more providers in the same conversation without leaving it", async () => {
+    render(<RecommendedProvidersList providers={buildProviders(8)} assessment={professionalRequired} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: t.aiDiagnosis.showMoreProviders(5) }));
+    expect(shownNames()).toHaveLength(6);
+
+    await userEvent.click(screen.getByRole("button", { name: t.aiDiagnosis.showMoreProviders(2) }));
+    expect(shownNames()).toHaveLength(8);
+    expect(screen.queryByRole("button", { name: /Ver más profesionales/ })).not.toBeInTheDocument();
   });
 
-  it("shows the total count of professionals available", () => {
-    render(<RecommendedProvidersList providers={buildProviders(23)} diagnosisCompleted={true} />);
-    expect(screen.getByText(t.aiDiagnosis.professionalsCount(23))).toBeInTheDocument();
+  it("does not offer more providers when every provider is already shown", async () => {
+    render(<RecommendedProvidersList providers={buildProviders(3)} assessment={professionalRequired} />);
+
+    expect(await screen.findAllByTestId("recommended-provider")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: /Ver más profesionales/ })).not.toBeInTheDocument();
   });
 });

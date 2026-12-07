@@ -52,7 +52,7 @@ export function ConversionAwaitingProposals({ proposals, period, uncontracted }:
   return (
     <section aria-labelledby="conversion-awaiting-title" className="space-y-3">
       <div className="flex items-center gap-1">
-        <h2 id="conversion-awaiting-title" className="text-lg font-semibold">{labels.awaitingTitle}</h2>
+        <h2 id="conversion-awaiting-title" className="text-subtitle font-bold">{labels.awaitingTitle}</h2>
         <StatisticsInfoTip id="conversion-awaiting-help" text={labels.awaitingHelp} />
       </div>
       <div className="rounded-xl border border-brand-line bg-white px-4">

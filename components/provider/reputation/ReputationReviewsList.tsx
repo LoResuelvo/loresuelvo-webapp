@@ -110,7 +110,7 @@ export function ReputationReviewsList({
   return (
     <section aria-labelledby="reputation-reviews-title" data-testid="reputation-reviews" className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="reputation-reviews-title" className="text-lg font-semibold">
+        <h2 id="reputation-reviews-title" className="text-subtitle font-bold">
           {labels.reviewsTitle}
         </h2>
         {reviews.length > 0 && totalReviews !== undefined && (

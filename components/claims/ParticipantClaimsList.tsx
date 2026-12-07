@@ -91,7 +91,7 @@ export function ParticipantClaimsList({ references = [], onListClaims, onOpenCla
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="claim-list-heading" className="text-lg font-bold text-brand-primary">
+          <h2 id="claim-list-heading" className="sr-only">
             {t.claims.list.title}
           </h2>
           {action}

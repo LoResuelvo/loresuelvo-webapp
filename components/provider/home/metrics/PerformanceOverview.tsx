@@ -27,7 +27,7 @@ export default function PerformanceOverview({ summary }: PerformanceOverviewProp
 
   return (
     <aside aria-label={copy.performanceTitle} className="rounded-lg border border-brand-line bg-white p-4 sm:p-6">
-      <h2 className="flex items-center gap-2 font-heading text-xl font-semibold text-brand-primary">
+      <h2 className="flex items-center gap-2 text-xl font-bold text-brand-primary">
         <BarChart3 className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
         {copy.performanceTitle}
       </h2>

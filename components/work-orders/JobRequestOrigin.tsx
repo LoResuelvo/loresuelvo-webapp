@@ -22,7 +22,7 @@ export function JobRequestOrigin({ jobRequest }: JobRequestOriginProps) {
         <span className="shrink-0 font-medium text-foreground">{t.workOrderDetail.requestTitle}</span>
         <span aria-hidden="true" className="text-muted-foreground group-open:invisible">·</span>
         <span className="min-w-0 flex-1 truncate text-muted-foreground group-open:invisible">{jobRequest.title}</span>
-        {requestedOn && <span className="hidden shrink-0 text-caption text-muted-foreground sm:inline">{requestedOn}</span>}
+        {requestedOn && <span className="hidden shrink-0 text-small text-muted-foreground sm:inline">{requestedOn}</span>}
       </summary>
 
       <div className="space-y-3 pb-1 pl-6 pt-2">

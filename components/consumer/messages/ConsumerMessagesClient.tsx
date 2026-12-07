@@ -8,6 +8,7 @@ import ChatPanel from "@/components/messaging/chat/ChatPanel";
 import ChatHeader from "@/components/messaging/chat/ChatHeader";
 import MessagesList from "@/components/messaging/chat/MessagesList";
 import MessageInput from "@/components/messaging/chat/MessageInput";
+import { providerProfileHref } from "@/lib/provider-profile-origin";
 import ResizableContactsSidebar from "@/components/messaging/contacts/ResizableContactsSidebar";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { AuthSession } from "@/infrastructure/auth/types";
@@ -62,7 +63,7 @@ export default function ConsumerMessagesClient({ session, contacts = [], myUserI
               contacts={contactsWithUnread}
               selectedProviderId={selectedProviderId}
               onContactClick={handleContactClick}
-              className={selectedProviderId ? "hidden md:flex" : "flex w-full md:w-auto"}
+              className={selectedProviderId ? "hidden md:flex" : "flex"}
             />
           }
           chat={
@@ -74,6 +75,7 @@ export default function ConsumerMessagesClient({ session, contacts = [], myUserI
                       name: selectedContact.providerName,
                       surname: selectedContact.providerSurname,
                       photoUrl: selectedContact.profilePhotoUrl,
+                      profileHref: providerProfileHref(selectedContact.providerId, { kind: "chat" }),
                     }}
                     conversationState={{
                       pending: isConversationPending,
@@ -109,7 +111,7 @@ export default function ConsumerMessagesClient({ session, contacts = [], myUserI
                       role="alert"
                       aria-live="assertive"
                       data-testid="related-data-refresh-error"
-                      className="flex items-center justify-between gap-3 p-3 bg-brand-accent-soft border-b border-brand-accent/40 text-brand-accent-fg text-caption"
+                      className="flex items-center justify-between gap-3 p-3 bg-brand-accent-soft border-b border-brand-accent/40 text-brand-accent-fg text-small"
                     >
                       <span>{t.notifications.refreshError.message}</span>
                       <Button size="sm" variant="brand" onClick={retryRelatedData}>

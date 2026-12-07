@@ -45,7 +45,6 @@ export const consumerSearch = {
     categoryLabel: "Rubro",
   },
   header: {
-    backToCategories: "Volver a categorías",
     title: "Prestadores",
     titleForCategory: (categoryName: string) => `Profesionales de ${categoryName.toLowerCase()}`,
     resultsCount: (count: number) =>
@@ -68,6 +67,7 @@ export const consumerSearch = {
     errorMissing: "Faltan datos obligatorios para enviar la solicitud.",
     errorUnexpected: "Ocurrió un error inesperado. Revisá tu conexión.",
     attachImages: "Adjuntar imágenes",
+    photosLabel: "Fotos del problema (opcional)",
     imageLimit: "Máximo 3 imágenes permitidas",
     imageLimitReached: "Ya alcanzaste el límite de 3 imágenes",
     uploadingImages: "Subiendo imágenes...",

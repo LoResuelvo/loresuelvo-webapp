@@ -63,8 +63,8 @@ export function ImageAttachmentSelector({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-small font-medium text-foregroundr">
-        {t.consumerSearch.form.attachImages}
+      <span className="text-base font-semibold text-brand-primary">
+        {t.consumerSearch.form.photosLabel}
       </span>
 
       <ThumbnailGrid
@@ -80,7 +80,7 @@ export function ImageAttachmentSelector({
         maxFilesReached={files.length >= maxFiles}
       />
 
-      <span className="text-caption text-muted-foreground/70">
+      <span className="text-body text-muted-foreground">
         {t.consumerSearch.form.imageLimit}
       </span>
 

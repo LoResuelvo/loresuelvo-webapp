@@ -63,7 +63,7 @@ export default function JobRequestPanel({ jobRequest, onClose }: JobRequestPanel
 
           <div className="space-y-3 rounded-md bg-brand-neutral/40 p-4">
             <div>
-              <span className="text-caption font-medium text-muted-foreground">
+              <span className="text-small font-medium text-muted-foreground">
                 {t.requestDetails.addressLabel}
               </span>
               <p
@@ -76,7 +76,7 @@ export default function JobRequestPanel({ jobRequest, onClose }: JobRequestPanel
             </div>
             {createdDate && (
               <div>
-                <span className="text-caption font-medium text-muted-foreground">
+                <span className="text-small font-medium text-muted-foreground">
                   {t.requestDetails.createdOnLabel}
                 </span>
                 <p

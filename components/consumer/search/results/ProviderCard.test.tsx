@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ProviderCard from "@/components/consumer/search/results/ProviderCard";
+import { Provider } from "@/domain/provider/Provider";
 
 describe('ProviderCard', () => {
     it("displays the provider's profile photo when profilePhotoUrl is present", () => {
@@ -20,7 +21,7 @@ describe('ProviderCard', () => {
         expect(image).toHaveAttribute("src", "https://example.com/profile.jpg");
     });
 
-    it("does not display an image and shows default icon when profilePhotoUrl is missing", () => {
+    it("shows the provider initials when profilePhotoUrl is missing", () => {
         const mockProvider = { 
             id: 1, 
             name: "Ana", 
@@ -29,11 +30,10 @@ describe('ProviderCard', () => {
             categoryName: "Electricidad",
         };
 
-        const { container } = render(<ProviderCard provider={mockProvider} />);
-        
+        render(<ProviderCard provider={mockProvider} />);
+
         expect(screen.queryByTestId("provider-profile-photo")).not.toBeInTheDocument();
-        const svgElement = container.querySelector('svg.lucide-user');
-        expect(svgElement).toBeInTheDocument();
+        expect(screen.getByText(Provider.getInitials(mockProvider))).toBeInTheDocument();
     });
 
     it("displays the provider's name, surname, description, rating, and review count correctly", () => {

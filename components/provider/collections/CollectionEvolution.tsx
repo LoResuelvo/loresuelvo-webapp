@@ -8,7 +8,7 @@ export function CollectionEvolution({ intervals, granularity }: { intervals: Pro
   const labels = t.providerCollections;
   const max = Math.max(1, ...intervals.map(interval => interval.totalCents));
   return <section className="min-w-0 space-y-3" aria-labelledby="collection-evolution-title">
-    <h2 id="collection-evolution-title" className="text-lg font-semibold">{labels.evolution}</h2>
+    <h2 id="collection-evolution-title" className="text-subtitle font-bold">{labels.evolution}</h2>
     <div className="rounded-lg border border-brand-line bg-white">
       <table className="w-full table-fixed text-sm">
         <caption className="sr-only">{labels.evolution}</caption>

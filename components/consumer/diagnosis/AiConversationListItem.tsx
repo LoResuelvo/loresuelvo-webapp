@@ -1,4 +1,3 @@
-import { Wrench } from "lucide-react";
 import { t } from "@/infrastructure/i18n/translations";
 import type { AiConversationContact } from "@/domain/messaging/types";
 import { cn } from "@/lib/utils";
@@ -18,33 +17,21 @@ export function AiConversationListItem({ conversation, isSelected, onClick }: Ai
         onClick={() => onClick(conversation.id)}
         aria-current={isSelected ? "true" : undefined}
         className={cn(
-          "chat-list-item flex w-full min-w-0 items-center gap-3 border-b border-border p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary",
+          "chat-list-item flex w-full min-w-0 flex-col items-stretch gap-1 border-b border-border p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-primary",
           isSelected && "bg-brand-secondary/10"
         )}
       >
-        <span
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-neutral text-brand-primary"
-          aria-label={t.aiDiagnosis.conversationIconLabel}
-          role="img"
-        >
-          <Wrench className="size-5" strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <p
-              data-testid="consumer-name"
-              className="min-w-0 flex-1 truncate text-body font-semibold text-brand-primary"
-            >
-              {conversation.title}
-            </p>
-            <p data-testid="last-message-at" className="shrink-0 whitespace-nowrap text-caption text-muted-foreground/70">
-              {conversation.lastMessageAt}
-            </p>
-          </div>
-          <p data-testid="last-message" className="min-w-0 truncate text-small text-muted-foreground">
-            {conversation.lastMessage || t.aiDiagnosis.noMessages}
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <p data-testid="consumer-name" className="line-clamp-2 min-w-0 flex-1 break-words text-body font-semibold text-brand-primary">
+            {conversation.title}
+          </p>
+          <p data-testid="last-message-at" className="shrink-0 whitespace-nowrap pt-0.5 text-small text-muted-foreground">
+            {conversation.lastMessageAt}
           </p>
         </div>
+        <p data-testid="last-message" className="min-w-0 truncate text-body-sm text-muted-foreground">
+          {conversation.lastMessage || t.aiDiagnosis.noMessages}
+        </p>
       </button>
     </div>
   );

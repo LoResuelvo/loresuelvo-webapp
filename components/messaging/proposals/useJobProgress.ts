@@ -29,6 +29,7 @@ export function useJobProgress(proposals: readonly ServiceProposalSummary[]) {
   const { now } = useClock();
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [claimReferences, setClaimReferences] = useState<ClaimReference[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
   const requestGenerationRef = useRef(0);
 
   const reload = useCallback(async () => {
@@ -40,10 +41,11 @@ export function useJobProgress(proposals: readonly ServiceProposalSummary[]) {
     if (generation !== requestGenerationRef.current) return;
     if (workOrdersResult.ok) setWorkOrders(workOrdersResult.workOrders);
     setClaimReferences(openClaims);
+    setIsLoaded(true);
   }, []);
 
   useEffect(() => {
-    reload().catch(() => undefined);
+    reload().catch(() => setIsLoaded(true));
     return () => {
       requestGenerationRef.current += 1;
     };
@@ -66,5 +68,5 @@ export function useJobProgress(proposals: readonly ServiceProposalSummary[]) {
     };
   };
 
-  return { progressFor, reload };
+  return { progressFor, reload, isLoaded };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import ContactList from "./ContactList";
 import { ConversationContact } from "@/domain/messaging/types";
 
@@ -61,8 +61,8 @@ export default function ResizableContactsSidebar({
     <>
       <div
         data-testid="resizable-contacts-sidebar"
-        style={{ width: `${width}px` }}
-        className={`${className ?? ""} border-r border-border bg-white flex flex-col h-full flex-shrink-0`}
+        style={{ "--contacts-width": `${width}px` } as CSSProperties}
+        className={`${className ?? ""} w-full min-w-[min(20rem,100vw)] md:min-w-0 md:w-[var(--contacts-width)] border-r border-border bg-white flex-col h-full flex-shrink-0`}
       >
         <ContactList
           contacts={contacts}

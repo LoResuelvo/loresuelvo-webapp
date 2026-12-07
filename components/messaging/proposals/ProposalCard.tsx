@@ -66,7 +66,7 @@ export function ProposalCard({ proposal, isProvider, onClick, actionLabel, class
         </div>
         <div className="flex flex-col gap-1">
           <dt className="text-sm font-medium text-muted-foreground">{copy.scheduledOn}</dt>
-          <dd className="text-foreground text-body font-medium whitespace-nowrap tabular-nums">
+          <dd className="text-foreground text-body font-medium tabular-nums">
             {formatDateTime(proposal.scheduledOn)}
           </dd>
         </div>

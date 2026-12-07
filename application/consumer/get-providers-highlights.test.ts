@@ -11,7 +11,6 @@ const profile = (id: number): ProviderProfile => ({
   identityVerified: false,
   rating: 4,
   reviews: 3,
-  coverageZones: [{ id: 1, name: "Caballito" }],
   workOrders: [],
 });
 
@@ -24,6 +23,6 @@ describe("getProvidersHighlights", () => {
     const highlights = await getProvidersHighlights(repository, [1, 2]);
 
     expect(Object.keys(highlights)).toEqual(["1"]);
-    expect(highlights[1]).toMatchObject({ rating: 4, reviews: 3, zones: ["Caballito"] });
+    expect(highlights[1]).toMatchObject({ rating: 4, reviews: 3, completedJobs: 0 });
   });
 });

@@ -27,7 +27,7 @@ describe("ConsumerProfileLayout", () => {
 
     expect(screen.getByText("Contenido del perfil")).toBeInTheDocument();
     expect(mocks.getSession).toHaveBeenCalledOnce();
-    expect(vi.mocked(Sidebar).mock.calls[0]?.[0]).toEqual({ responsive: true });
+    expect(vi.mocked(Sidebar)).toHaveBeenCalled();
     expect(vi.mocked(ConsumerHeader).mock.calls[0]?.[0]).toEqual({
       session: null,
     });

@@ -286,7 +286,7 @@ export function WorkOrderDetailModal({
                 role="alert"
                 aria-live="assertive"
                 data-testid="work-order-refresh-error"
-                className="flex items-center justify-between p-3 rounded-md bg-brand-accent-soft border border-brand-accent text-brand-accent-fg text-caption"
+                className="flex items-center justify-between p-3 rounded-md bg-brand-accent-soft border border-brand-accent text-brand-accent-fg text-small"
               >
                 <span>{t.notifications.refreshError.message}</span>
                 <Button
@@ -324,7 +324,7 @@ export function WorkOrderDetailModal({
                   size="sm"
                   variant="brand"
                   onClick={() => fetchDetail(false)}
-                  className="h-8 px-3 text-caption font-semibold"
+                  className="h-9 px-3 text-small font-semibold"
                 >
                   {t.notifications.refreshError.retry}
                 </Button>

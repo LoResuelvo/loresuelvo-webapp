@@ -86,6 +86,8 @@ export default function AiDiagnosisChatWrapper({
     []
   );
 
+  const selectedConversation = conversations.find((conversation) => conversation.id === selectedId);
+
   const handleConversationClick = (id: string) => {
     router.push(`${ROUTES.consumer.aiMessages}?id=${id}`);
   };
@@ -144,6 +146,7 @@ export default function AiDiagnosisChatWrapper({
         <AiDiagnosisChat
           chatRepository={chatRepository}
           conversationId={selectedId}
+          title={selectedConversation?.title ?? t.aiDiagnosis.newChat}
         />
       </div>
     </>

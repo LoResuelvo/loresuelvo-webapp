@@ -16,10 +16,7 @@ export const profile = {
   emailLabel: "Correo electrónico",
   addressTitle: "Tu dirección",
   addressMissing: "Todavía no cargaste una dirección.",
-  streetLabel: "Calle",
-  streetNumberLabel: "Altura",
-  floorLabel: "Piso",
-  unitLabel: "Departamento",
+  addressUsage: "Con esta dirección te mostramos profesionales de tu zona y se la compartimos a quien contrates.",
   error: {
     title: "No se pudo cargar la configuración",
     description: "No pudimos consultar tu perfil en este momento. Intentá nuevamente.",

@@ -50,40 +50,40 @@ export function JobRow({ entry, isProvider, onOpenDetail, onAction }: JobRowProp
   return (
     <article
       data-testid="proposal-card"
-      className="group relative flex gap-4 rounded-xl border border-brand-line bg-white p-3 transition-[border-color,box-shadow] hover:border-brand-primary/25 hover:shadow-sm focus-within:border-brand-primary/40 sm:p-4"
+      className="group relative grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-xl border border-brand-line bg-white p-3 transition-[border-color,box-shadow] hover:border-brand-primary/25 hover:shadow-sm focus-within:border-brand-primary/40 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:p-4"
     >
       <time
         dateTime={proposal.scheduledOn}
         className={
           isClosed
-            ? "flex w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-muted/60 py-2 text-muted-foreground"
-            : "flex w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-brand-neutral py-2 text-brand-primary"
+            ? "flex flex-col items-center justify-center rounded-lg bg-muted/60 py-2 text-muted-foreground"
+            : "flex flex-col items-center justify-center rounded-lg bg-brand-neutral py-2 text-brand-primary"
         }
       >
-        <span aria-hidden="true" className="text-caption font-medium text-muted-foreground">
+        <span aria-hidden="true" className="text-small font-medium text-muted-foreground">
           {monthFormatter.format(scheduledOn).replace(".", "")}
         </span>
         <span aria-hidden="true" className="font-amount text-title font-semibold leading-none">
           {String(scheduledOn.getDate()).padStart(2, "0")}
         </span>
-        <span aria-hidden="true" className="mt-0.5 text-caption tabular-nums text-muted-foreground">
+        <span aria-hidden="true" className="mt-0.5 text-small tabular-nums text-muted-foreground">
           {timeFormatter.format(scheduledOn)}
         </span>
         <span className="sr-only">{formatDateTime(proposal.scheduledOn)}</span>
       </time>
 
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <Avatar
             size="xs"
             src={counterpart.profilePhotoUrl}
             alt={displayName}
             initials={Provider.getInitials(counterpart)}
-            className="size-6 shrink-0 text-[10px]"
+            className="size-7 shrink-0 text-caption"
             imgTestId="proposal-card-avatar"
             fallbackTestId="proposal-card-avatar-fallback"
           />
-          <h3 className="min-w-0 truncate text-body font-semibold text-foreground">
+          <h3 className="min-w-0 break-words text-body-lg font-semibold text-foreground">
             <button
               type="button"
               onClick={onOpenDetail}
@@ -94,13 +94,13 @@ export function JobRow({ entry, isProvider, onOpenDetail, onAction }: JobRowProp
             </button>
           </h3>
           {category && (
-            <span data-testid="proposal-category" className="hidden shrink-0 text-small text-muted-foreground sm:inline">
-              · {category}
+            <span data-testid="proposal-category" className="shrink-0 text-body-sm text-muted-foreground">
+              {category}
             </span>
           )}
         </div>
         {proposal.description && (
-          <p data-testid="proposal-description" title={proposal.description} className="truncate text-body-sm text-muted-foreground">
+          <p data-testid="proposal-description" title={proposal.description} className="line-clamp-2 break-words text-body text-muted-foreground">
             {proposal.description}
           </p>
         )}
@@ -116,7 +116,7 @@ export function JobRow({ entry, isProvider, onOpenDetail, onAction }: JobRowProp
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+      <div className="col-span-2 flex items-center justify-between gap-3 border-t border-brand-line pt-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between sm:border-0 sm:pt-0">
         <span
           className={
             isClosed
@@ -127,7 +127,7 @@ export function JobRow({ entry, isProvider, onOpenDetail, onAction }: JobRowProp
           {formatAmountCents(proposal.amountCents)}
         </span>
         {action && (
-          <Button variant="brand" size="sm" className="relative z-10" onClick={() => onAction(action)}>
+          <Button variant="brand" className="relative z-10 h-10 px-4 text-body font-semibold" onClick={() => onAction(action)}>
             {actionLabel[action]}
           </Button>
         )}

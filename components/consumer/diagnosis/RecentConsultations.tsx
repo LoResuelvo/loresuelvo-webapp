@@ -18,7 +18,7 @@ export function RecentConsultations({ consultations }: RecentConsultationsProps)
       aria-labelledby="recent-consultations-title"
       className="min-w-0 space-y-3 border-t border-brand-line pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
     >
-      <h2 id="recent-consultations-title" className="text-lg font-semibold">
+      <h2 id="recent-consultations-title" className="text-subtitle font-bold">
         {hero.recentTitle}
       </h2>
       <ul className="space-y-1">

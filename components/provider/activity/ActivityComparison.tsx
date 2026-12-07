@@ -13,7 +13,7 @@ export function ActivityComparison({ comparison }: { comparison: Comparison }) {
   const labels = t.providerActivity;
   return (
     <section aria-labelledby="activity-comparison-title" className="space-y-3 min-w-0">
-      <h2 id="activity-comparison-title" className="text-lg font-semibold">{labels.comparison}</h2>
+      <h2 id="activity-comparison-title" className="text-subtitle font-bold">{labels.comparison}</h2>
       <p className="text-sm text-muted-foreground">{labels.previousPeriod}: <span className="tabular-nums">{statisticsShortDay(comparison.period.from)} – {statisticsLastDay(comparison.period.to)}</span></p>
       <details className="rounded-lg border border-brand-line bg-white">
       <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-secondary">{labels.showComparison}</summary>

@@ -21,6 +21,11 @@ describe("shouldShowExpandButton", () => {
     expect(shouldShowExpandButton(longContent)).toBe(true);
   });
 
+  it("keeps a four-line message fully visible", () => {
+    const fourLines = "Te mandé la propuesta: $312.000, incluye mano de obra y materiales detallados. Podría ir el sábado 12 a las 09:30. Fijate si te sirve y cualquier duda me escribís.";
+    expect(shouldShowExpandButton(fourLines)).toBe(false);
+  });
+
   it("accepts custom maxCharsPerLine and maxVisibleLines", () => {
     const content = "a".repeat(100);
     // With 100 chars per line and 5 max lines: 1 wrapped + 1 explicit = 2, not > 5

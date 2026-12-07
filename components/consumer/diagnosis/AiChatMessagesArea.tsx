@@ -19,6 +19,7 @@ export interface AiChatMessagesAreaProps {
   chatError?: string | null;
   onRetry?: () => void;
   onContactProvider?: (providerId: number) => Promise<void>;
+  conversationId?: string | null;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export function AiChatMessagesArea({
   chatError = null,
   onRetry,
   onContactProvider,
+  conversationId,
   className,
 }: AiChatMessagesAreaProps) {
   const { containerRef, endRef } = useSmartScroll([messages, isProcessing, chatError]);
@@ -88,6 +90,7 @@ export function AiChatMessagesArea({
                   diagnosisCompleted={msg.diagnosisCompleted}
                   assessment={msg.assessment}
                   onContactProvider={onContactProvider}
+                  conversationId={conversationId}
                   className="mt-0"
                 />
               </div>

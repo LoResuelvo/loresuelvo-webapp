@@ -1,18 +1,14 @@
-/**
- * Determines whether a text content is long enough to warrant
- * a "show more / show less" expand button.
- *
- * Uses a heuristic based on estimated line count given a
- * maximum character width per line.
- */
+export const MESSAGE_VISIBLE_LINES = 7;
+
 export function shouldShowExpandButton(
   content: string,
   maxCharsPerLine = 40,
-  maxVisibleLines = 5
+  maxVisibleLines = MESSAGE_VISIBLE_LINES
 ): boolean {
-  const explicitLines = content.split("\n").length;
-  const estimatedWrappedLines = Math.ceil(content.length / maxCharsPerLine);
-  return estimatedWrappedLines + explicitLines > maxVisibleLines;
+  const estimatedLines = content
+    .split("\n")
+    .reduce((lines, line) => lines + Math.max(1, Math.ceil(line.length / maxCharsPerLine)), 0);
+  return estimatedLines > maxVisibleLines;
 }
 
 /**
@@ -29,4 +25,13 @@ export function getInitials(name: string): string {
   if (words.length === 1) return words[0].charAt(0).toUpperCase();
   
   return (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase();
+}
+
+const normalizeForSearch = (text: string) =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-AR");
+
+export function matchesSearchQuery(texts: readonly string[], query: string): boolean {
+  const words = normalizeForSearch(query).split(/\s+/).filter(Boolean);
+  const haystack = normalizeForSearch(texts.join(" "));
+  return words.every((word) => haystack.includes(word));
 }

@@ -28,7 +28,7 @@ export function ProviderWorkHistory({ workOrders }: ProviderWorkHistoryProps) {
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-border bg-white px-5 text-base font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary"
+          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-white px-5 text-body font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary"
         >
           {t.consumerUx.providerProfile.showMoreJobs(hiddenCount)}
           <ChevronDown className="size-5" aria-hidden="true" />

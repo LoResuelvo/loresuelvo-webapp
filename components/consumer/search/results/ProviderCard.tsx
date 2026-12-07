@@ -1,11 +1,12 @@
-import { MessageCircle, User, ArrowRight, BriefcaseBusiness } from "lucide-react";
+import { MessageCircle, ArrowRight, BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
 import type { Provider as ProviderType } from "@/domain/provider/types";
 import { Provider } from "@/domain/provider/Provider";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { t } from "@/infrastructure/i18n/translations";
-import { ROUTES } from "@/lib/routes";
+import { providerProfileHref } from "@/lib/provider-profile-origin";
 import { cn } from "@/lib/utils";
 import { ProviderIdentityBadge } from "@/components/consumer/provider-profile/ProviderIdentityBadge";
 
@@ -23,9 +24,7 @@ export default function ProviderCard({ provider, className, searchCategoryId, on
   const reviewCount = provider.reviews ?? 0;
   const reviewLabel = reviewCount === 1 ? copy.review : copy.reviews;
   const completedJobs = provider.jobs ?? 0;
-  const profileHref = searchCategoryId !== undefined
-    ? `${ROUTES.consumer.providerProfile(provider.id)}?category_id=${searchCategoryId}`
-    : ROUTES.consumer.providerProfile(provider.id);
+  const profileHref = providerProfileHref(provider.id, { kind: "search", categoryId: searchCategoryId });
 
   return (
     <article
@@ -35,21 +34,14 @@ export default function ProviderCard({ provider, className, searchCategoryId, on
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
-        <div className="relative flex size-16 shrink-0 select-none items-center justify-center overflow-hidden rounded-md border border-border/60 bg-muted">
-          {provider.profilePhotoUrl ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={provider.profilePhotoUrl}
-              alt={`${copy.photoAlt} ${displayName}`}
-              className="size-full object-cover"
-              data-testid="provider-profile-photo"
-            />
-          ) : (
-            <div className="flex size-12 items-center justify-center rounded-full border-2 border-white bg-brand-neutral-strong shadow-sm">
-              <User className="size-6 text-muted-foreground" />
-            </div>
-          )}
-        </div>
+        <Avatar
+          src={provider.profilePhotoUrl}
+          alt={`${copy.photoAlt} ${displayName}`}
+          name={displayName}
+          initials={Provider.getInitials(provider)}
+          size="lg"
+          imgTestId="provider-profile-photo"
+        />
 
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -62,22 +54,22 @@ export default function ProviderCard({ provider, className, searchCategoryId, on
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {ratingSummary.hasReviews ? (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <RatingStars rating={provider.rating} starClassName="size-5" />
-                <span className="text-base font-bold leading-none text-foreground">
+                <RatingStars rating={provider.rating} starClassName="size-4" />
+                <span className="text-body font-bold leading-none text-foreground">
                   {ratingSummary.formattedRating}
                 </span>
-                <span className="whitespace-nowrap text-base leading-none text-muted-foreground">
+                <span className="whitespace-nowrap text-body leading-none text-muted-foreground">
                   ({reviewCount} {reviewLabel})
                 </span>
               </div>
             ) : (
-              <span className="inline-flex rounded-sm border border-border bg-muted px-2 py-0.5 text-sm font-semibold text-foreground">
+              <span className="inline-flex rounded-sm border border-border bg-muted px-2 py-0.5 text-small font-semibold text-foreground">
                 {copy.newProvider}
               </span>
             )}
 
             {completedJobs > 0 && (
-              <span className="flex items-center gap-1.5 whitespace-nowrap text-base text-muted-foreground">
+              <span className="flex items-center gap-1.5 whitespace-nowrap text-body text-muted-foreground">
                 <BriefcaseBusiness className="size-4 shrink-0" aria-hidden="true" />
                 {copy.completedJobs(completedJobs)}
               </span>
@@ -85,7 +77,7 @@ export default function ProviderCard({ provider, className, searchCategoryId, on
           </div>
 
           {provider.description && (
-            <p className="line-clamp-2 text-base leading-relaxed text-muted-foreground">
+            <p className="line-clamp-2 text-body leading-relaxed text-muted-foreground">
               {provider.description}
             </p>
           )}
@@ -97,16 +89,16 @@ export default function ProviderCard({ provider, className, searchCategoryId, on
           variant="brand"
           type="button"
           onClick={() => onContact?.(provider)}
-          className="relative z-10 h-11 w-full cursor-pointer px-5 text-base font-semibold sm:w-auto"
+          className="relative z-10 h-11 w-full cursor-pointer px-5 text-body font-semibold sm:w-auto"
         >
-          <MessageCircle className="mr-2 size-5" aria-hidden="true" />
+          <MessageCircle className="mr-2 size-4" aria-hidden="true" />
           {t.consumerSearch.contactBtn}
         </Button>
 
         <Link
           href={profileHref}
           aria-label={`${t.consumerSearch.profileBtn} ${displayName}`}
-          className="inline-flex min-h-10 items-center justify-center gap-1 whitespace-nowrap text-base font-bold text-brand-secondary underline-offset-4 hover:underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
+          className="inline-flex min-h-10 items-center justify-center gap-1 whitespace-nowrap text-body font-bold text-brand-secondary underline-offset-4 hover:underline focus-visible:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
         >
           {t.consumerSearch.profileBtn}
           <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

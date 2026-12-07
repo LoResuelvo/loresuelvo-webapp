@@ -88,7 +88,7 @@ export function CollectionDetailClient({ period, initialResult }: { period: Coll
     </>}
     {result && !result.success && (
       <section aria-labelledby="collection-detail-error-title" className="space-y-3">
-        <h2 id="collection-detail-error-title" className="text-lg font-semibold">{t.providerCollections.detail}</h2>
+        <h2 id="collection-detail-error-title" className="text-subtitle font-bold">{t.providerCollections.detail}</h2>
         <CollectionDetailAlert error={result.error} pending={pending} onRetry={retry} />
       </section>
     )}

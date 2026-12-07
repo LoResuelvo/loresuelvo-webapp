@@ -24,4 +24,8 @@ export const header = {
   signup: "Registrarse",
   profile: "Mi perfil",
   accountMenu: "Abrir menú de tu cuenta",
+  back: "Volver",
+  navigationMenu: "Abrir menú de navegación",
+  navigationMenuTitle: "Navegación",
+  closeNavigationMenu: "Cerrar menú",
 };

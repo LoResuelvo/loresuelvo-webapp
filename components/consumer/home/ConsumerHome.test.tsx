@@ -93,9 +93,9 @@ describe('ConsumerHome', () => {
     it("opens accessible navigation and restores focus after closing it", async () => {
         const user = userEvent.setup();
         render(<ConsumerHome session={mockSession} />);
-        const trigger = screen.getByRole("button", { name: t.consumerShell.menu });
+        const trigger = screen.getByRole("button", { name: t.header.navigationMenu });
         await user.click(trigger);
-        const dialog = screen.getByRole("dialog", { name: t.consumerShell.menuTitle });
+        const dialog = screen.getByRole("dialog", { name: t.header.navigationMenuTitle });
         expect(dialog).toHaveTextContent(t.sidebar.messages);
         await user.keyboard("{Escape}");
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());

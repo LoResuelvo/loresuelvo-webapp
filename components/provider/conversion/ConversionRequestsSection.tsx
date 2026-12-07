@@ -27,7 +27,7 @@ export function ConversionRequestsSection({ requests }: { readonly requests: Con
   return (
     <section aria-labelledby="conversion-requests-title" data-testid="conversion-requests-section" className="space-y-3">
       <div className="flex items-center gap-1">
-        <h2 id="conversion-requests-title" className="text-lg font-semibold">{labels.requestsTitle}</h2>
+        <h2 id="conversion-requests-title" className="text-subtitle font-bold">{labels.requestsTitle}</h2>
         <StatisticsInfoTip id="conversion-requests-help" text={labels.requestsHelp} />
       </div>
       <div className="grid gap-4 border-y border-brand-line py-5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-center sm:divide-x sm:divide-brand-line">

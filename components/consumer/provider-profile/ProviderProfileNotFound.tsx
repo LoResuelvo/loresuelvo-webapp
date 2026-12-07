@@ -26,13 +26,13 @@ export default function ProviderProfileNotFound() {
               <h1 id="not-found-title" className="text-title font-bold text-brand-primary">
                 {t.consumerSearch.profile.notFoundTitle}
               </h1>
-              <p className="mt-2 text-body text-muted-foreground">
+              <p className="mt-2 text-base text-muted-foreground">
                 {t.consumerSearch.profile.notFoundDescription}
               </p>
               <div className="mt-6">
                 <Link
                   href={ROUTES.consumer.buscar}
-                  className="inline-flex items-center justify-center rounded-xl bg-brand-secondary px-5 py-2.5 text-body font-semibold text-white transition-colors hover:bg-brand-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary"
+                  className="inline-flex items-center justify-center rounded-xl bg-brand-secondary px-5 py-2.5 text-base font-semibold text-white transition-colors hover:bg-brand-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary"
                 >
                   {t.consumerSearch.profile.backToSearch}
                 </Link>

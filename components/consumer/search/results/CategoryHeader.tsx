@@ -8,38 +8,25 @@ import { categoryIcon } from "@/components/icons/category-icons";
 
 interface CategoryHeaderProps {
   category: Category | null;
+  summary?: string;
+  summaryId?: string;
   className?: string;
 }
 
-export default function CategoryHeader({ category, className }: CategoryHeaderProps) {
+export default function CategoryHeader({ category, summary, summaryId, className }: CategoryHeaderProps) {
   const { header } = t.consumerSearch;
-  const categoryName = category?.name ?? null;
-  const title = categoryName ? header.titleForCategory(categoryName) : header.title;
+  const title = category ? header.titleForCategory(category.name) : header.title;
   const Icon = category ? categoryIcon(category.icon ?? "") : null;
 
   return (
-    <div className={cn("mb-8", className)}>
-      <nav aria-label={header.breadcrumbLabel} className="mb-3">
-        <ol className="flex items-center gap-1.5 text-small text-muted-foreground">
-          <li>
-            <Link
-              href={ROUTES.consumer.home}
-              className="inline-flex items-center gap-1.5 rounded-sm font-medium hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              {header.categoriesLink}
-            </Link>
-          </li>
-          {categoryName && (
-            <>
-              <li aria-hidden="true">/</li>
-              <li aria-current="page" className="font-medium text-brand-primary">
-                {categoryName}
-              </li>
-            </>
-          )}
-        </ol>
-      </nav>
+    <div className={cn("mb-6", className)}>
+      <Link
+        href={ROUTES.consumer.home}
+        className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-base font-semibold text-brand-secondary hover:bg-brand-secondary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary"
+      >
+        <ArrowLeft className="size-5" aria-hidden="true" />
+        {header.backToCategories}
+      </Link>
 
       <div className="flex items-start gap-4">
         {Icon && (
@@ -47,9 +34,14 @@ export default function CategoryHeader({ category, className }: CategoryHeaderPr
             <Icon className="size-6" />
           </span>
         )}
-        <div className="min-w-0">
-          <h2 className="text-3xl font-extrabold tracking-tight text-brand-primary">{title}</h2>
-          {category?.description && <p className="mt-1 text-body text-muted-foreground">{category.description}</p>}
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-3xl font-extrabold tracking-tight text-brand-primary">{title}</h1>
+          {category?.description && <p className="text-base text-muted-foreground">{category.description}</p>}
+          {summary && (
+            <p id={summaryId} className="pt-2 text-base font-semibold text-brand-primary">
+              {summary}
+            </p>
+          )}
         </div>
       </div>
     </div>

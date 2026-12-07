@@ -88,6 +88,7 @@ export interface ApiProvider {
   description?: string;
   rating_average: number;
   rating_count: number;
+  completed_jobs?: number;
   profile_photo_url?: string;
 }
 

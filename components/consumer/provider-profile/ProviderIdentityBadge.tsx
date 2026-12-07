@@ -6,8 +6,8 @@ export function ProviderIdentityBadge({ identityVerified }: { identityVerified: 
   if (identityVerified !== true) return null;
 
   return (
-    <Badge variant="success" className="max-w-full gap-1">
-      <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+    <Badge variant="success" className="max-w-full gap-1.5 text-sm">
+      <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
       <span>{t.consumerSearch.identityVerified}</span>
     </Badge>
   );

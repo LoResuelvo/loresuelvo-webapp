@@ -241,6 +241,7 @@ interface ProviderSearchResultStub {
   profile_photo_url?: string;
   rating_average: number;
   rating_count: number;
+  completed_jobs: number;
 }
 
 export function aProviderSearchResult(
@@ -255,6 +256,7 @@ export function aProviderSearchResult(
     profile_photo_url: "http://localhost:3001/mock-avatar.png",
     rating_average: 0,
     rating_count: 0,
+    completed_jobs: 0,
     ...overrides,
   };
 }

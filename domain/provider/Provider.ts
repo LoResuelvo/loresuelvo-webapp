@@ -1,4 +1,4 @@
-import type { Provider as ProviderType } from "./types";
+import type { Provider as ProviderType, ProviderProfileWorkOrder } from "./types";
 import { Rating } from "../shared/Rating";
 
 function getDisplayName(provider: Pick<ProviderType, "name" | "surname">): string {
@@ -45,10 +45,50 @@ function getRatingSummary(provider: Pick<ProviderType, "rating" | "reviews">): {
   };
 }
 
+const STAR_LEVELS = [5, 4, 3, 2, 1] as const;
+
+interface RatingDistribution {
+  total: number;
+  levels: { stars: number; count: number }[];
+}
+
+function getRatingDistribution(workOrders: readonly ProviderProfileWorkOrder[]): RatingDistribution {
+  const ratings = workOrders.flatMap((workOrder) => (workOrder.review ? [Math.round(workOrder.review.rating)] : []));
+  return {
+    total: ratings.length,
+    levels: STAR_LEVELS.map((stars) => ({ stars, count: ratings.filter((rating) => rating === stars).length })),
+  };
+}
+
+const NEUTRAL_RATING = 3;
+const REVIEWS_TO_TRUST_AVERAGE = 5;
+
+function reputationScore(provider: Pick<ProviderType, "rating" | "reviews">): number {
+  const reviews = provider.reviews ?? 0;
+  const rating = reviews > 0 ? (provider.rating ?? 0) : 0;
+  return (rating * reviews + NEUTRAL_RATING * REVIEWS_TO_TRUST_AVERAGE) / (reviews + REVIEWS_TO_TRUST_AVERAGE);
+}
+
+function compareByReputation(a: ProviderType, b: ProviderType): number {
+  return (
+    reputationScore(b) - reputationScore(a) ||
+    (b.reviews ?? 0) - (a.reviews ?? 0) ||
+    (b.jobs ?? 0) - (a.jobs ?? 0) ||
+    Number(b.identityVerified) - Number(a.identityVerified) ||
+    getDisplayName(a).localeCompare(getDisplayName(b), "es")
+  );
+}
+
+function sortByReputation(providers: readonly ProviderType[]): ProviderType[] {
+  return [...providers].sort(compareByReputation);
+}
+
 export const ProviderModule = {
   getDisplayName,
   getInitials,
   getRatingSummary,
+  getRatingDistribution,
+  sortByReputation,
 };
 
 export const Provider = ProviderModule;

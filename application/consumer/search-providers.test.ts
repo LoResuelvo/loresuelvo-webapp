@@ -53,19 +53,19 @@ describe("searchProviders", () => {
 
     resolveCategories(categories);
     await expect(resultPromise).resolves.toEqual({
-      providers,
+      providers: [providers[1], providers[0]],
       selectedCategory: categories[1],
     });
   });
 
-  it("returns providers in repository order and selects the matching category", async () => {
+  it("returns providers sorted by reputation and selects the matching category", async () => {
     const { categoryRepository, providerRepository } = createRepositoryMocks();
     categoryRepository.getAll.mockResolvedValueOnce(categories);
     providerRepository.findByCategory.mockResolvedValueOnce(providers);
 
     const result = await searchProviders(categoryRepository, providerRepository, 2);
 
-    expect(result).toEqual({ providers, selectedCategory: categories[1] });
+    expect(result).toEqual({ providers: [providers[1], providers[0]], selectedCategory: categories[1] });
     expect(categoryRepository.getAll).toHaveBeenCalledTimes(1);
     expect(categoryRepository.getAll).toHaveBeenCalledWith();
     expect(providerRepository.findByCategory).toHaveBeenCalledTimes(1);
@@ -96,7 +96,7 @@ describe("searchProviders", () => {
 
     const result = await searchProviders(categoryRepository, providerRepository, categoryId);
 
-    expect(result).toEqual({ providers, selectedCategory: null });
+    expect(result).toEqual({ providers: [providers[1], providers[0]], selectedCategory: null });
     expect(categoryRepository.getAll).toHaveBeenCalledTimes(1);
     expect(providerRepository.findByCategory).toHaveBeenCalledTimes(1);
     expect(providerRepository.findByCategory).toHaveBeenCalledWith(categoryId);

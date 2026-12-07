@@ -55,9 +55,10 @@ describe('SearchClient', () => {
             />
         );
         expect(screen.getAllByText("LoResuelvo").length).toBeGreaterThan(0);
-        expect(screen.getByRole("heading", { name: "Profesionales de plomería" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 1, name: "Profesionales de plomería" })).toBeInTheDocument();
+        expect(screen.getByText("2 profesionales trabajan en tu zona")).toBeInTheDocument();
         expect(screen.getByText("Pérdidas, canillas, destapaciones")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Categorías" })).toHaveAttribute("href", "/consumidor/home");
+        expect(screen.getByRole("link", { name: "Volver a categorías" })).toHaveAttribute("href", "/consumidor/home");
         expect(screen.queryByText(/CATEGORÍA:/i)).not.toBeInTheDocument();
     });
 
@@ -86,9 +87,10 @@ describe('SearchClient', () => {
                 selectedCategory={mockCategories[0]} 
             />
         );
-        expect(screen.getByRole("heading", { name: "No encontramos profesionales para este rubro" })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Cambiar rubro" })).toHaveAttribute("href", "/consumidor/home");
-        expect(screen.getByRole("link", { name: "Probar diagnóstico" })).toHaveAttribute("href", "/consumidor/diagnostico");
+        expect(screen.getByRole("heading", { name: "Todavía no hay profesionales de este rubro en tu zona" })).toBeInTheDocument();
+        expect(screen.queryByText(/profesionales trabajan en tu zona/)).not.toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Elegir otro rubro" })).toHaveAttribute("href", "/consumidor/home");
+        expect(screen.getByRole("link", { name: "Consultar al asistente" })).toHaveAttribute("href", "/consumidor/mensajes-ia");
     });
 
     it("shows a distinct empty state when no category has been selected", () => {
@@ -102,8 +104,8 @@ describe('SearchClient', () => {
 
         expect(screen.getByRole("heading", { name: "Elegí un rubro para empezar" })).toBeInTheDocument();
         expect(screen.getByRole("heading", { name: "Prestadores" })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Cambiar rubro" })).toHaveAttribute("href", "/consumidor/home");
-        expect(screen.getByRole("link", { name: "Probar diagnóstico" })).toHaveAttribute("href", "/consumidor/diagnostico");
+        expect(screen.getByRole("link", { name: "Elegir otro rubro" })).toHaveAttribute("href", "/consumidor/home");
+        expect(screen.getByRole("link", { name: "Consultar al asistente" })).toHaveAttribute("href", "/consumidor/mensajes-ia");
     });
 
     it("opens the contact modal when the contact button is clicked", () => {

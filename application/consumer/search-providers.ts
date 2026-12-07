@@ -1,10 +1,11 @@
 import { CategoryRepository } from "@/ports/consumer/category-repository";
 import { ProviderRepository } from "@/ports/consumer/provider-repository";
 import { Category } from "@/domain/shared/types";
-import { Provider } from "@/domain/provider/types";
+import type { Provider as ProviderType } from "@/domain/provider/types";
+import { Provider } from "@/domain/provider/Provider";
 
 interface SearchProvidersResult {
-  providers: Provider[];
+  providers: ProviderType[];
   selectedCategory: Category | null;
 }
 
@@ -23,5 +24,5 @@ export async function searchProviders(
   ]);
   const selectedCategory = categories.find(c => c.id === categoryId) || null;
 
-  return { providers, selectedCategory };
+  return { providers: Provider.sortByReputation(providers), selectedCategory };
 }

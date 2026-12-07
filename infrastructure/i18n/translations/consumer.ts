@@ -12,8 +12,6 @@ export const consumerHome = {
 
 export const consumerSearch = {
   identityVerified: "Identidad verificada",
-  searchPlaceholder: "Buscar profesionales...",
-  noResults: "No se encontraron profesionales para esta categoría.",
   contactBtn: "Contactar",
   profileBtn: "Ver perfil",
   profile: {
@@ -42,19 +40,16 @@ export const consumerSearch = {
     review: "reseña",
     reviews: "reseñas",
     newProvider: "Nuevo en LoResuelvo",
-    jobs: "trabajos",
+    completedJobs: (count: number) => (count === 1 ? "1 trabajo realizado" : `${count} trabajos realizados`),
     photoAlt: "Foto de",
     categoryLabel: "Rubro",
   },
   header: {
-    breadcrumbLabel: "Ruta de navegación",
-    categoriesLink: "Categorías",
+    backToCategories: "Volver a categorías",
     title: "Prestadores",
     titleForCategory: (categoryName: string) => `Profesionales de ${categoryName.toLowerCase()}`,
-  },
-  emptyState: {
-    title: "Sin profesionales disponibles",
-    subtitle: "No se encontraron profesionales especializados en esta categoría actualmente.",
+    resultsCount: (count: number) =>
+      count === 1 ? "1 profesional trabaja en tu zona" : `${count} profesionales trabajan en tu zona`,
   },
   form: {
     title: "Solicitud de trabajo",

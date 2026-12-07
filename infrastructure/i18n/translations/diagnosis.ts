@@ -1,12 +1,11 @@
 export const consumerDiagnosis = {
   hero: {
     ariaLabel: "Asistente de diagnóstico",
-    badge: "Asistente LoResuelvo",
     title: "¿Qué está pasando en tu hogar?",
     label: "Describí el problema",
     placeholder: "Contanos qué pasa en tu casa. Por ejemplo: gotea la canilla de la cocina desde ayer.",
     buttonText: "Consultar",
-    infoText: "Te orientamos gratis y, si hace falta, te recomendamos profesionales de tu zona.",
+    infoText: "Nuestro asistente te orienta gratis y, si hace falta, te recomienda profesionales de tu zona.",
     submitting: "Consultando…",
     attachPhotos: "Adjuntar fotos",
     recentTitle: "Tus consultas anteriores",

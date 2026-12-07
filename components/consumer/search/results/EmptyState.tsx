@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { LayoutGrid, MapPinOff } from "lucide-react";
 import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
 import { t } from "@/infrastructure/i18n/translations";
@@ -10,38 +10,38 @@ interface EmptyStateProps {
 }
 
 export default function EmptyState({ variant, className }: EmptyStateProps) {
-  const copy = variant === "no-category"
-    ? t.consumerUx.searchEmpty.noCategory
-    : t.consumerUx.searchEmpty.noResults;
+  const searchEmpty = t.consumerUx.searchEmpty;
+  const copy = variant === "no-category" ? searchEmpty.noCategory : searchEmpty.noResults;
+  const Icon = variant === "no-category" ? LayoutGrid : MapPinOff;
 
   return (
     <section
       aria-labelledby="search-empty-title"
-      className={cn("bg-white rounded-2xl p-8 border border-border shadow-sm flex flex-col items-center justify-center text-center", className)}
+      className={cn("flex flex-col items-start gap-4 rounded-lg border border-border bg-white p-6 sm:flex-row sm:gap-5", className)}
     >
-      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4 text-muted-foreground/70">
-        <Info className="w-6 h-6" aria-hidden="true" />
+      <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <Icon className="size-6" />
+      </span>
+      <div className="min-w-0 space-y-2">
+        <h2 id="search-empty-title" className="text-subtitle font-bold text-brand-primary">
+          {copy.title}
+        </h2>
+        <p className="text-base text-muted-foreground">{copy.description}</p>
+        <nav aria-label={searchEmpty.navigationLabel} className="flex flex-wrap gap-3 pt-2">
+          <Link
+            href={ROUTES.consumer.home}
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand-primary px-5 text-base font-semibold text-white hover:bg-brand-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+          >
+            {searchEmpty.changeCategory}
+          </Link>
+          <Link
+            href={ROUTES.consumer.aiMessages}
+            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-white px-5 text-base font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
+          >
+            {searchEmpty.goToAssistant}
+          </Link>
+        </nav>
       </div>
-      <h3 id="search-empty-title" className="text-subtitle font-bold text-brand-primary mb-2">
-        {copy.title}
-      </h3>
-      <p className="text-muted-foreground font-medium max-w-md">
-        {copy.description}
-      </p>
-      <nav aria-label={t.consumerUx.searchEmpty.navigationLabel} className="mt-6 flex flex-wrap justify-center gap-3">
-        <Link
-          href={ROUTES.consumer.home}
-          className="rounded-lg bg-brand-primary px-4 py-2 text-small font-semibold text-white hover:bg-brand-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
-        >
-          {t.consumerUx.searchEmpty.changeCategory}
-        </Link>
-        <Link
-          href={ROUTES.consumer.diagnostico}
-          className="rounded-lg border border-border bg-white px-4 py-2 text-small font-semibold text-brand-secondary hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2"
-        >
-          {t.consumerUx.searchEmpty.goToDiagnosis}
-        </Link>
-      </nav>
     </section>
   );
 }

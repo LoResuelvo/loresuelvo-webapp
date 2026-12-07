@@ -12,6 +12,7 @@ export function mapApiToProvider(api: ApiProvider): Provider {
     description: api.description,
     rating: api.rating_average,
     reviews: api.rating_count,
+    jobs: api.completed_jobs ?? 0,
     profilePhotoUrl: api.profile_photo_url,
   };
 }

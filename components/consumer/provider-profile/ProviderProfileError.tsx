@@ -31,7 +31,7 @@ export default function ProviderProfileError({ reset }: ProviderProfileErrorProp
               <h1 id="profile-error-title" className="text-title font-bold text-brand-primary">
                 {t.consumerSearch.profile.errorTitle}
               </h1>
-              <p className="mt-2 text-body text-muted-foreground">
+              <p className="mt-2 text-base text-muted-foreground">
                 {t.consumerSearch.profile.errorDescription}
               </p>
               {reset && (
@@ -39,7 +39,7 @@ export default function ProviderProfileError({ reset }: ProviderProfileErrorProp
                   <button
                     type="button"
                     onClick={reset}
-                    className="inline-flex items-center justify-center rounded-xl bg-brand-secondary px-5 py-2.5 text-body font-semibold text-white transition-colors hover:bg-brand-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary cursor-pointer"
+                    className="inline-flex items-center justify-center rounded-xl bg-brand-secondary px-5 py-2.5 text-base font-semibold text-white transition-colors hover:bg-brand-secondary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary cursor-pointer"
                   >
                     {t.consumerSearch.profile.retry}
                   </button>

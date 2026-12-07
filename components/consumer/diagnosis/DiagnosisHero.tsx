@@ -10,7 +10,6 @@ import { DiagnosisTextInput } from "./DiagnosisTextInput";
 import { DiagnosisImageUploader } from "./DiagnosisImageUploader";
 import { RecentConsultations } from "./RecentConsultations";
 import { useInitialDiagnosis } from "./useInitialDiagnosis";
-import { AssistantMark } from "./AssistantMark";
 import { cn } from "@/lib/utils";
 
 const MAX_ATTACHMENTS = 5;
@@ -47,13 +46,9 @@ export default function DiagnosisHero({ className, recentConsultations = [] }: D
       )}
     >
       <div className="min-w-0 space-y-5 lg:space-y-4">
-        <div className="flex items-start gap-3">
-          <AssistantMark className="size-11" />
-          <div className="min-w-0 space-y-1">
-            <p className="text-body font-semibold text-brand-secondary">{hero.badge}</p>
-            <h1 className="text-title font-bold tracking-tight md:text-3xl">{hero.title}</h1>
-            <p className="text-body text-muted-foreground">{hero.infoText}</p>
-          </div>
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-title font-bold tracking-tight md:text-3xl">{hero.title}</h1>
+          <p className="text-body text-muted-foreground">{hero.infoText}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-3">

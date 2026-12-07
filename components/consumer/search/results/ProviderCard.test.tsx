@@ -55,7 +55,25 @@ describe('ProviderCard', () => {
         expect(screen.getByText("Plomero experto con 20 años de experiencia.")).toBeInTheDocument();
         expect(screen.getByText("4.8")).toBeInTheDocument();
         expect(screen.getByText("(150 reseñas)")).toBeInTheDocument();
-        expect(screen.queryByText(/trabajos/i)).not.toBeInTheDocument();
+        expect(screen.getByText("200 trabajos realizados")).toBeInTheDocument();
+    });
+
+    it("displays the singular completed job label", () => {
+        render(<ProviderCard provider={{ id: 1, name: "Pedro", surname: "González", identityVerified: false, categoryName: "Plomería", jobs: 1 }} />);
+
+        expect(screen.getByText("1 trabajo realizado")).toBeInTheDocument();
+    });
+
+    it("hides the completed jobs line when the provider has no completed jobs", () => {
+        render(<ProviderCard provider={{ id: 1, name: "Pedro", surname: "González", identityVerified: false, categoryName: "Plomería", jobs: 0 }} />);
+
+        expect(screen.queryByText(/trabajos? realizados?/i)).not.toBeInTheDocument();
+    });
+
+    it("shows the provider name as a heading", () => {
+        render(<ProviderCard provider={{ id: 1, name: "Pedro", surname: "González", identityVerified: false, categoryName: "Plomería" }} />);
+
+        expect(screen.getByRole("heading", { level: 2, name: "Pedro González" })).toBeInTheDocument();
     });
 
     it("displays the 'Nuevo en LoResuelvo' badge and no review count when the provider has no reviews", () => {

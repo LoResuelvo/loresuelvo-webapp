@@ -32,4 +32,4 @@ Feature: Buscar técnicos por rubro
             Given que no existen prestadores registrados para el rubro "Gasista"
             When hago clic en la tarjeta del rubro "Gasista"
             Then soy redirigido al listado de técnicos del rubro "Gasista"
-            And veo el mensaje "No se encontraron profesionales especializados en esta categoría"
+            And veo el mensaje "Todavía no hay profesionales de este rubro en tu zona"

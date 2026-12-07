@@ -10,6 +10,7 @@ import CategoryHeader from "./results/CategoryHeader";
 import EmptyState from "./results/EmptyState";
 import ProviderCard from "./results/ProviderCard";
 import WorkRequestModal from "./work-request/WorkRequestModal";
+import { t } from "@/infrastructure/i18n/translations";
 
 interface SearchClientProps {
   session: AuthSession | null;
@@ -31,17 +32,18 @@ export default function SearchClient({
         <ConsumerHeader session={session} />
         
         <main className="flex-1 p-4 sm:p-8 lg:p-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-3xl mx-auto">
             
-            <CategoryHeader category={selectedCategory} />
+            <CategoryHeader
+              category={selectedCategory}
+              summary={providers.length > 0 ? t.consumerSearch.header.resultsCount(providers.length) : undefined}
+              summaryId="search-results-count"
+            />
 
             {providers.length === 0 ? (
-              <EmptyState
-                variant={selectedCategory ? "no-results" : "no-category"}
-                className="max-w-2xl mx-auto mt-8"
-              />
+              <EmptyState variant={selectedCategory ? "no-results" : "no-category"} />
             ) : (
-              <div className="flex flex-col gap-4">
+              <section aria-labelledby="search-results-count" className="flex flex-col gap-3">
                 {providers.map((provider) => {
                   return (
                     <ProviderCard
@@ -52,7 +54,7 @@ export default function SearchClient({
                     />
                   );
                 })}
-              </div>
+              </section>
             )}
 
           </div>

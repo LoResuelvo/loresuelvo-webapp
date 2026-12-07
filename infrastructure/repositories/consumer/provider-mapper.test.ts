@@ -73,9 +73,15 @@ describe("mapApiToProvider", () => {
     });
   });
 
-  it("does not invent a jobs count in the mapped provider", () => {
+  it("maps the API completed jobs to the provider jobs", () => {
+    const provider = mapApiToProvider(aSearchApiProvider({ completed_jobs: 7 }));
+
+    expect(provider.jobs).toBe(7);
+  });
+
+  it("treats a missing completed jobs count as no jobs", () => {
     const provider = mapApiToProvider(aSearchApiProvider());
 
-    expect(provider).not.toHaveProperty("jobs");
+    expect(provider.jobs).toBe(0);
   });
 });

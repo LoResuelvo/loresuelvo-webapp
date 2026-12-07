@@ -17,7 +17,7 @@ Given("estoy en el listado de técnicos del rubro {string}", async function (thi
 When(
   "hago clic en el botón {string} del prestador {string}",
   async function (this: CustomWorld, buttonText: string, providerName: string) {
-    const card = this.page.locator("div.bg-white").filter({ hasText: providerName }).first();
+    const card = this.page.locator(".provider-card").filter({ hasText: providerName }).first();
     await card.waitFor({ state: "visible" });
     const button = card.getByRole("button", { name: buttonText }).or(card.getByRole("link", { name: buttonText }));
     await button.waitFor({ state: "visible" });
@@ -85,7 +85,7 @@ Given(
     await this.page.goto(APP_URL + ROUTES.consumer.buscar + "?category_id=1");
     await this.page.waitForLoadState("networkidle");
 
-    const card = this.page.locator("div.bg-white").filter({ hasText: providerName }).first();
+    const card = this.page.locator(".provider-card").filter({ hasText: providerName }).first();
     await card.waitFor({ state: "visible" });
     const button = card.getByRole("button", { name: "Contactar" });
     await button.waitFor({ state: "visible" });

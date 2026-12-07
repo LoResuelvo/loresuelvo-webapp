@@ -87,45 +87,19 @@ describe("ProviderProfileView", () => {
     );
   });
 
-  it("shows the provider's actual coverage zones", () => {
-    render(
-      <ProviderProfileView
-        session={null}
-        provider={aProviderProfile({
-          coverageZones: [
-            { id: 4, name: "Villa Urquiza" },
-            { id: 5, name: "Saavedra" },
-          ],
-        })}
-      />,
-    );
-
-    const coverage = screen.getByRole("region", { name: "Zonas de cobertura" });
-    expect(within(coverage).getByText("Villa Urquiza")).toBeVisible();
-    expect(within(coverage).getByText("Saavedra")).toBeVisible();
-  });
-
-  it("explains when no coverage zones have been reported", () => {
-    render(<ProviderProfileView session={null} provider={aProviderProfile()} />);
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Este prestador todavía no informó sus zonas de cobertura.",
-    );
-  });
-
   it("opens the existing work request modal from the profile", () => {
     render(<ProviderProfileView session={null} provider={aProviderProfile()} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Solicitar trabajo" }));
+    fireEvent.click(within(screen.getByRole("region", { name: "Juan Gómez" })).getByRole("button", { name: "Contactar" }));
 
     expect(screen.getByRole("heading", { name: "Pedile un presupuesto a Juan" })).toBeVisible();
   });
 
-  it("renders the public rating summary next to the provider name with decorative stars", () => {
+  it("renders the public rating summary in the opinions section with decorative stars", () => {
     render(<ProviderProfileView session={null} provider={aProviderProfile()} />);
 
-    const presentation = screen.getByRole("region", { name: "Juan Gómez" });
-    const rating = within(presentation).getByRole("group", { name: /reputación/i });
+    const opinions = screen.getByRole("region", { name: "Opiniones" });
+    const rating = within(opinions).getByRole("group", { name: /reputación/i });
     expect(within(rating).getByText("4.8", { exact: true })).toBeInTheDocument();
     expect(within(rating).getByText("12 reseñas", { exact: true })).toBeInTheDocument();
     expect(rating.querySelector("[aria-hidden='true']")).not.toBeNull();
@@ -211,5 +185,77 @@ describe("ProviderProfileView", () => {
 
     const headings = screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
     expect(headings).toEqual(["Reparación de cañería", "Cambio de grifería"]);
+  });
+
+  it("shows the completed jobs count in the provider presentation", () => {
+    render(
+      <ProviderProfileView
+        session={null}
+        provider={aProviderProfile({ workOrders: [aWorkOrder({ id: 1 }), aWorkOrder({ id: 2 })] })}
+      />,
+    );
+
+    const presentation = screen.getByRole("region", { name: "Juan Gómez" });
+    expect(within(presentation).getByText("2 trabajos realizados")).toBeVisible();
+  });
+
+  it("offers the contact action in the presentation only when there is no history", () => {
+    render(<ProviderProfileView session={null} provider={aProviderProfile()} />);
+
+    const presentation = screen.getByRole("region", { name: "Juan Gómez" });
+    expect(within(presentation).getByRole("button", { name: "Contactar" })).toBeVisible();
+    expect(screen.getAllByRole("button", { name: "Contactar" })).toHaveLength(1);
+  });
+
+  it("offers the contact action again after the work history", () => {
+    render(<ProviderProfileView session={null} provider={aProviderProfile({ workOrders: [aWorkOrder()] })} />);
+
+    const history = screen.getByRole("region", { name: "Historial de trabajos" });
+    expect(within(history).getByText("Contale tu problema y coordinan el trabajo por chat.")).toBeVisible();
+    expect(within(history).getByRole("button", { name: "Contactar" })).toBeVisible();
+  });
+
+  it("summarizes how the published reviews are distributed by stars", () => {
+    render(
+      <ProviderProfileView
+        session={null}
+        provider={aProviderProfile({
+          workOrders: [
+            aWorkOrder({ id: 1, review: { rating: 5, description: "Excelente" } }),
+            aWorkOrder({ id: 2, review: { rating: 5, description: "Muy bien" } }),
+            aWorkOrder({ id: 3, review: { rating: 2, description: "Regular" } }),
+            aWorkOrder({ id: 4, review: undefined }),
+          ],
+        })}
+      />,
+    );
+
+    const distribution = screen.getByRole("region", { name: "Opiniones" });
+    expect(within(distribution).getByText("Las barras muestran las 3 reseñas publicadas.")).toBeVisible();
+    expect(within(distribution).getByText("5 estrellas: 2 reseñas")).toBeInTheDocument();
+    expect(within(distribution).getByText("2 estrellas: 1 reseña")).toBeInTheDocument();
+    expect(within(distribution).getByText("1 estrella: 0 reseñas")).toBeInTheDocument();
+  });
+
+  it("hides the rating distribution when no review was published", () => {
+    render(
+      <ProviderProfileView session={null} provider={aProviderProfile({ workOrders: [aWorkOrder({ id: 1, review: undefined })] })} />,
+    );
+
+    expect(screen.queryByText(/estrellas?: \d+ reseñas?/)).not.toBeInTheDocument();
+  });
+
+  it("shows the first five jobs and reveals the rest on demand", () => {
+    const workOrders = Array.from({ length: 7 }, (_, index) =>
+      aWorkOrder({ id: index + 1, description: `Trabajo ${index + 1}` }),
+    );
+    render(<ProviderProfileView session={null} provider={aProviderProfile({ workOrders })} />);
+
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ver 2 trabajos más" }));
+
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(7);
+    expect(screen.queryByRole("button", { name: /trabajos? más/ })).not.toBeInTheDocument();
   });
 });

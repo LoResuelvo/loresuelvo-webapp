@@ -38,7 +38,7 @@ describe("ConversionRequestsSection", () => {
     const rate = screen.getByTestId("requests-acceptance-rate");
     expect(rate).toHaveTextContent(t.providerConversion.acceptanceRate);
     expect(rate).toHaveTextContent("75 %");
-    expect(rate).toHaveTextContent("6 de 8 recibidas");
+    expect(rate).toHaveTextContent("6 de 8 recibidos");
   });
 
   it("does not refer to acceptance as contracting or hire", () => {
@@ -62,7 +62,7 @@ describe("ConversionRequestsSection", () => {
     render(<ConversionRequestsSection requests={emptyRequests} />);
     const rate = screen.getByTestId("requests-acceptance-rate");
     expect(rate).toHaveTextContent(t.providerConversion.unavailable);
-    expect(rate).toHaveTextContent("0 de 0 recibidas");
+    expect(rate).toHaveTextContent("0 de 0 recibidos");
   });
 
   it("renders 0 % when accepted is zero but received is positive", () => {
@@ -75,6 +75,6 @@ describe("ConversionRequestsSection", () => {
     render(<ConversionRequestsSection requests={zeroRequests} />);
     const rate = screen.getByTestId("requests-acceptance-rate");
     expect(rate).toHaveTextContent("0 %");
-    expect(rate).toHaveTextContent("0 de 5 recibidas");
+    expect(rate).toHaveTextContent("0 de 5 recibidos");
   });
 });

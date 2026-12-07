@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatConversionPercentage, formatConversionRatio } from "./conversion-format";
+import { contractedHeadline, formatConversionPercentage, formatConversionRatio, sentAgo } from "./conversion-format";
 import { t } from "@/infrastructure/i18n/translations";
 
 describe("conversion-format", () => {
@@ -39,6 +39,29 @@ describe("conversion-format", () => {
       expect(
         formatConversionRatio({ numerator: 0, denominator: 5, percentage: 0 }, "recibidas")
       ).toBe("0 de 5 recibidas (0 %)");
+    });
+  });
+
+  describe("contractedHeadline", () => {
+    it("rounds the contracted share to proposals out of ten", () => {
+      expect(contractedHeadline(83.3)).toBe("De cada 10 presupuestos que enviás, te contratan 8.");
+      expect(contractedHeadline(0)).toBe("De cada 10 presupuestos que enviás, te contratan 0.");
+    });
+
+    it("does not round a small share down to zero", () => {
+      expect(contractedHeadline(4)).toBe(t.providerConversion.contractedLessThanOnePerTen);
+    });
+
+    it("has no headline without a rate", () => {
+      expect(contractedHeadline(null)).toBeNull();
+    });
+  });
+
+  describe("sentAgo", () => {
+    it("describes how long ago a proposal was sent", () => {
+      expect(sentAgo(0)).toBe("enviado hoy");
+      expect(sentAgo(1)).toBe("enviado ayer");
+      expect(sentAgo(9)).toBe("enviado hace 9 días");
     });
   });
 });

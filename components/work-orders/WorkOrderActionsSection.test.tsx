@@ -69,7 +69,7 @@ describe("WorkOrderActionsSection", () => {
       />
     );
 
-    const button = screen.getByRole("button", { name: "Reportar reseña" });
+    const button = screen.getByRole("button", { name: "Pedí que revisemos esta reseña" });
     await user.click(button);
 
     expect(handleReportReview).toHaveBeenCalledTimes(1);

@@ -92,8 +92,9 @@ export const workOrderReview = {
 };
 
 export const workOrderReviewReport = {
-  reportButton: "Reportar reseña",
-  modalTitle: "Reportar reseña",
+  reportHint: "¿Es ofensiva o tiene datos personales?",
+  reportButton: "Pedí que revisemos esta reseña",
+  modalTitle: "Pedir revisión de la reseña",
   reasonLabel: "Motivo",
   reasonPlaceholder: "Seleccioná un motivo",
   reasonRequired: "Seleccioná un motivo para enviar el reporte.",

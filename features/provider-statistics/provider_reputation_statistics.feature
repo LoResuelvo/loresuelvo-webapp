@@ -16,11 +16,11 @@ Feature: [WEB] US-72 - Consultar mi reputación y cobertura de reseñas
     Then visualizo su calificación sin un comentario inventado
     And esa reseña permanece incluida en los indicadores informados por la API
 
-  Scenario: 72.3-REP Avanzar a otra página de reseñas
+  Scenario: 72.3-REP Ver más reseñas
     Given que estoy viendo una página de mis reseñas con una continuación disponible
     And la API dispone de otra página con indicadores globales
-    When selecciono Siguiente página
-    Then visualizo la nueva página en el orden informado por la API
+    When pido ver más reseñas
+    Then veo las reseñas siguientes debajo de las que ya veía, en el orden informado por la API
     And los indicadores corresponden a la respuesta global de esa página
     And no se calculan a partir de las reseñas visibles ni se presenta el orden como recencia
 
@@ -28,7 +28,7 @@ Feature: [WEB] US-72 - Consultar mi reputación y cobertura de reseñas
     Given que la API informa una página de mis reseñas sin continuación
     When consulto esa página
     Then visualizo sus reseñas
-    And no puedo solicitar una siguiente página
+    And no puedo pedir más reseñas
 
   Scenario Outline: 72.5-REP Distinguir reputación vacía de una calificación cero
     Given que soy un prestador autenticado con <situacion>
@@ -61,7 +61,7 @@ Feature: [WEB] US-72 - Consultar mi reputación y cobertura de reseñas
   Scenario: 72.8-REP Conservar información ante un error de paginación
     Given que visualizo una página válida de mi reputación
     And la consulta de la siguiente página falla
-    When selecciono Siguiente página
+    When pido ver más reseñas
     Then conservo los indicadores y las reseñas de la última respuesta válida
     And visualizo un error seguro que permite reintentar la página solicitada
 

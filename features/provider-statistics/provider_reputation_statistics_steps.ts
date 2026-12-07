@@ -57,7 +57,7 @@ Then("se explica qué trabajos forman el denominador de la cobertura", async fun
 Then("no dispongo de filtros temporales ni comparación entre períodos", async function (this: CustomWorld) {
   assert.equal(await this.page.getByLabel("Desde").count(), 0);
   assert.equal(await this.page.getByLabel("Hasta (incluido)").count(), 0);
-  assert.equal(await this.page.getByLabel("Agrupación").count(), 0);
+  assert.equal(await this.page.getByLabel("Ver por").count(), 0);
   assert.equal(await this.page.getByRole("checkbox", { name: /comparar/i }).count(), 0);
   assert.equal(await this.page.getByRole("table", { name: /comparación/i }).count(), 0);
 });
@@ -98,25 +98,21 @@ Given("la API dispone de otra página con indicadores globales", async function 
   await this.stubGet("/providers/me/statistics/reputation?cursor=page-2", aPaginatedReputationSecondPage());
 });
 
-When("selecciono Siguiente página", async function (this: CustomWorld) {
+When("pido ver más reseñas", async function (this: CustomWorld) {
   const nextButton = this.page.getByRole("button", { name: t.providerReputation.nextPage });
   await nextButton.waitFor({ state: "visible" });
   await nextButton.click();
 });
 
-Then("visualizo la nueva página en el orden informado por la API", async function (this: CustomWorld) {
+Then("veo las reseñas siguientes debajo de las que ya veía, en el orden informado por la API", async function (this: CustomWorld) {
   const card108 = this.page.locator('[data-testid="review-card"][data-work-order-id="108"]');
   const card107 = this.page.locator('[data-testid="review-card"][data-work-order-id="107"]');
   await card108.waitFor({ state: "visible" });
   await card107.waitFor({ state: "visible" });
 
-  assert.equal(await this.page.locator('[data-testid="review-card"][data-work-order-id="110"]').count(), 0);
-  assert.equal(await this.page.locator('[data-testid="review-card"][data-work-order-id="109"]').count(), 0);
-
   const cards = this.page.getByTestId("review-card");
-  assert.equal(await cards.count(), 2);
-  assert.equal(await cards.nth(0).getAttribute("data-work-order-id"), "108");
-  assert.equal(await cards.nth(1).getAttribute("data-work-order-id"), "107");
+  const order = await cards.evaluateAll(elements => elements.map(element => element.getAttribute("data-work-order-id")));
+  assert.deepEqual(order, ["110", "109", "108", "107"]);
 });
 
 Then("los indicadores corresponden a la respuesta global de esa página", async function (this: CustomWorld) {
@@ -148,7 +144,7 @@ Then("visualizo sus reseñas", async function (this: CustomWorld) {
   assert.ok((await cards.count()) > 0);
 });
 
-Then("no puedo solicitar una siguiente página", async function (this: CustomWorld) {
+Then("no puedo pedir más reseñas", async function (this: CustomWorld) {
   assert.equal(await this.page.getByRole("button", { name: t.providerReputation.nextPage }).count(), 0);
 });
 
@@ -174,7 +170,7 @@ Then("visualizo cantidad de reseñas y distribución en cero", async function (t
 
   const distribution = this.page.getByTestId("rating-distribution");
   await distribution.waitFor({ state: "visible" });
-  const counts = await distribution.locator("li span:last-child").allInnerTexts();
+  const counts = await distribution.getByTestId("rating-count").allInnerTexts();
   assert.deepEqual(counts, ["0", "0", "0", "0", "0"]);
 });
 

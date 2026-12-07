@@ -13,7 +13,7 @@ describe("CollectionClient", () => {
     vi.mocked(getProviderCollectionsAction).mockResolvedValue({ success: true, data: mapProviderCollections(aComparedCollectionResponse()) });
     const initial = mapProviderCollections(aCollectionResponse());
     render(<CollectionClient initialResult={{ success: true, data: initial }} />);
-    await userEvent.selectOptions(screen.getByLabelText("Agrupación"), "month");
+    await userEvent.selectOptions(screen.getByLabelText("Ver por"), "month");
     await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     await waitFor(() => expect(getProviderCollectionsAction).toHaveBeenCalledWith({ from: initial.period.from, to: initial.period.to, granularity: "month", comparePrevious: true }));
@@ -39,7 +39,7 @@ describe("CollectionClient", () => {
 
     const initial = mapProviderCollections(aCollectionResponse());
     render(<CollectionClient initialResult={{ success: true, data: initial }} />);
-    await userEvent.selectOptions(screen.getByLabelText("Agrupación"), "month");
+    await userEvent.selectOptions(screen.getByLabelText("Ver por"), "month");
     await userEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     const errorText = await screen.findByText("No pudimos consultar tus cobros.");
 

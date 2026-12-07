@@ -23,4 +23,5 @@ describe("reputation-format", () => {
   it("formats null coverage as unavailable", () => {
     expect(reputationCoverage(null)).toBe(t.providerReputation.unavailable);
   });
+
 });

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { ProviderConversion } from "@/domain/provider/conversion";
 import type { ConversionQuery } from "@/domain/provider/conversion-query";
+import type { AwaitingProposal } from "@/domain/provider/awaiting-proposal";
 import { getProviderConversionAction } from "@/app/prestador/mi-desempeno/conversion/actions";
 import { t } from "@/infrastructure/i18n/translations";
 import { StatisticsError } from "../statistics/StatisticsError";
 import { StatisticsLoading } from "../statistics/StatisticsLoading";
 import { ConversionFilters } from "./ConversionFilters";
 import { ConversionFunnel } from "./ConversionFunnel";
-import { statisticsRange } from "../statistics/statistics-format";
+import { statisticsLastDay, statisticsShortDay } from "../statistics/statistics-format";
 
 export type ConversionActionResult =
   | { success: true; data: ProviderConversion }
@@ -19,6 +20,7 @@ interface ConversionClientProps {
   readonly initialResult?: ConversionActionResult;
   readonly initialPending?: boolean;
   readonly getConversionAction?: (query?: ConversionQuery) => Promise<ConversionActionResult>;
+  readonly awaitingProposals?: readonly AwaitingProposal[];
 }
 
 export function ConversionLoading() {
@@ -49,7 +51,7 @@ function ConversionErrorView({
     >
       {query?.from && query?.to && (
         <p data-testid="conversion-failed-range" className="text-muted-foreground">
-          {statisticsRange(query.from, query.to)}
+          {statisticsShortDay(query.from)} – {statisticsLastDay(query.to)}
         </p>
       )}
     </StatisticsError>
@@ -134,7 +136,7 @@ export function ConversionClient(props: ConversionClientProps) {
         pending={false}
         onApply={handleApply}
       />
-      <ConversionFunnel data={result.data} />
+      <ConversionFunnel data={result.data} awaitingProposals={props.awaitingProposals ?? []} />
     </div>
   );
 }

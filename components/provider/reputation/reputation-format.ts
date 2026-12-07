@@ -10,3 +10,4 @@ export function reputationCoverage(percentage: number | null): string {
   if (percentage === null) return t.providerReputation.unavailable;
   return `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(Math.round(percentage))} %`;
 }
+

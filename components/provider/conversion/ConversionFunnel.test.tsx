@@ -1,8 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ConversionFunnel } from "./ConversionFunnel";
 import type { ProviderConversion } from "@/domain/provider/conversion";
 import { t } from "@/infrastructure/i18n/translations";
+import { ROUTES } from "@/lib/routes";
 
 const mockConversion: ProviderConversion = {
   period: {
@@ -57,20 +58,20 @@ describe("ConversionFunnel", () => {
     const contractedStage = screen.getByTestId("funnel-stage-contracted");
     expect(contractedStage).toHaveTextContent(t.providerConversion.contracted);
     expect(contractedStage).toHaveTextContent("6");
-    expect(contractedStage).toHaveTextContent("60 % del total");
-    expect(within(contractedStage).getByRole("img")).toHaveAccessibleName("Contratadas: 6. 6 de 10 emitidas (60 %) del total. 6 de 10 emitidas (60 %) desde la etapa anterior");
+    expect(contractedStage).toHaveTextContent("60 % de los enviados");
+    expect(within(contractedStage).getByRole("img")).toHaveAccessibleName("Contratados: 6. 6 de 10 enviados (60 %). Respecto del paso anterior: 6 de 10 enviados (60 %)");
 
     const reportedStage = screen.getByTestId("funnel-stage-reported");
     expect(reportedStage).toHaveTextContent(t.providerConversion.reported);
     expect(reportedStage).toHaveTextContent("4");
-    expect(reportedStage).toHaveTextContent("40 % del total");
-    expect(reportedStage).toHaveTextContent("67 % desde la etapa anterior");
+    expect(reportedStage).toHaveTextContent("40 % de los enviados");
+    expect(reportedStage).toHaveTextContent("Respecto del paso anterior: 4 de 6 contratados (67 %)");
 
     const paidStage = screen.getByTestId("funnel-stage-paid");
     expect(paidStage).toHaveTextContent(t.providerConversion.paid);
     expect(paidStage).toHaveTextContent("2");
-    expect(paidStage).toHaveTextContent("20 % del total");
-    expect(paidStage).toHaveTextContent("50 % desde la etapa anterior");
+    expect(paidStage).toHaveTextContent("20 % de los enviados");
+    expect(paidStage).toHaveTextContent("Respecto del paso anterior: 2 de 4 terminados (50 %)");
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
 
@@ -85,7 +86,7 @@ describe("ConversionFunnel", () => {
     expect(/rechazada|rechazadas|perdida|perdidas/i.test(text)).toBe(false);
   });
 
-  it("shows a concise period and update line before the funnel", () => {
+  it("shows a concise period without an update time before the funnel", () => {
     render(<ConversionFunnel data={mockConversion} />);
 
     const period = screen.getByTestId("conversion-period");
@@ -93,12 +94,53 @@ describe("ConversionFunnel", () => {
     expect(period.compareDocumentPosition(firstStage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(period).toBeInTheDocument();
     expect(period).toHaveTextContent("1/8/26");
-    expect(period).toHaveTextContent("31/8/26");
+    expect(period).toHaveTextContent("30/8/26");
 
-    const observed = screen.getByTestId("conversion-observed-at");
-    expect(observed).toHaveTextContent(t.providerConversion.observedAt);
-    expect(observed).toHaveTextContent("15/9/26");
+    expect(screen.queryByText(/15\/9\/26/)).toBeNull();
 
     expect(screen.getByText(t.providerConversion.cohortHelp)).toBeInTheDocument();
+  });
+
+  it("links pending proposals and requests to where they are handled, after the funnel", () => {
+    render(<ConversionFunnel data={mockConversion} />);
+
+    expect(screen.getByRole("link", { name: t.providerConversion.viewAllProposals })).toHaveAttribute("href", "/prestador/trabajos?tab=proposals");
+    expect(screen.getByRole("link", { name: `Ver: ${t.providerConversion.requestsPending}` })).toHaveAttribute("href", ROUTES.provider.home);
+    const requests = screen.getByTestId("conversion-requests-section");
+    expect(screen.getByTestId("funnel-stage-issued").compareDocumentPosition(requests) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("answers how many of every 10 proposals get contracted", () => {
+    render(<ConversionFunnel data={mockConversion} />);
+
+    const headline = screen.getByTestId("conversion-headline");
+    expect(headline).toHaveTextContent("De cada 10 presupuestos que enviás, te contratan 6.");
+    expect(headline).toHaveTextContent("6 de 10 presupuestos enviados en estas fechas.");
+  });
+
+  it("says no proposals were sent instead of a rate when the cohort is empty", () => {
+    const empty = { ...mockConversion, proposals: { ...mockConversion.proposals, stages: { issued: 0, contracted: 0, reported: 0, paid: 0 } } };
+    render(<ConversionFunnel data={empty} />);
+
+    expect(screen.getByTestId("conversion-headline")).toHaveTextContent(t.providerConversion.noProposalsSent);
+  });
+
+  it("lists the proposals of the period still waiting for the client", () => {
+    vi.useFakeTimers({ now: new Date("2026-08-20T12:00:00-03:00"), toFake: ["Date"] });
+    const awaiting = [
+      { id: 1, clientId: 9, client: "Juan Pérez", amountCents: 4500000, sentOn: "2026-08-05T10:00:00-03:00" },
+      { id: 2, clientId: 8, client: "Ana Gómez", amountCents: 1800000, sentOn: "2026-08-19T10:00:00-03:00" },
+      { id: 3, clientId: 7, client: "Fuera del período", amountCents: 1000000, sentOn: "2026-07-20T10:00:00-03:00" },
+    ];
+    render(<ConversionFunnel data={mockConversion} awaitingProposals={awaiting} />);
+
+    const rows = screen.getAllByTestId("awaiting-proposal");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("Juan Pérez");
+    expect(rows[0]).toHaveTextContent("$ 45.000");
+    expect(rows[0]).toHaveTextContent("enviado hace 15 días");
+    expect(rows[1]).toHaveTextContent("enviado ayer");
+    expect(within(rows[0]).getByRole("link", { name: "Escribirle" })).toHaveAttribute("href", "/prestador/mensajes?consumer_id=9");
+    vi.useRealTimers();
   });
 });

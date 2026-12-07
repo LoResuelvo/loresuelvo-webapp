@@ -14,8 +14,8 @@ const providerNavigationItems = [
   { label: t.sidebar.home, href: ROUTES.provider.home, activePrefix: ROUTES.provider.home, icon: Home },
   { label: t.sidebar.messages, href: ROUTES.provider.messages, activePrefix: ROUTES.provider.messages, icon: MessageSquare },
   { label: t.sidebar.jobs, href: ROUTES.provider.jobs, activePrefix: ROUTES.provider.jobs, icon: BriefcaseBusiness },
-  { label: t.sidebar.claims, href: ROUTES.provider.claims, activePrefix: ROUTES.provider.claims, icon: MessageSquareWarning },
   { label: t.sidebar.performance, href: ROUTES.provider.activity, activePrefix: PERFORMANCE_SECTION, icon: BarChart3 },
+  { label: t.sidebar.claims, href: ROUTES.provider.claims, activePrefix: ROUTES.provider.claims, icon: MessageSquareWarning },
 ];
 
 export default function ProviderSidebar({ responsive = false }: { responsive?: boolean } = {}) {

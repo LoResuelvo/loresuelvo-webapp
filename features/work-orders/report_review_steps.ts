@@ -1,6 +1,7 @@
 import { Given, When, Then } from "@cucumber/cucumber";
 import assert from "assert";
 import { CustomWorld } from "../support/world";
+import { t } from "@/infrastructure/i18n/translations";
 import {
   aCategory,
   aCompletionReport,
@@ -48,7 +49,7 @@ Given(
     await openWorkOrderDetailModal(this);
 
     const detail = this.page.getByTestId("work-order-detail-modal");
-    await detail.getByRole("button", { name: /reportar reseña/i }).click();
+    await detail.getByTestId("report-review-button").click();
     await this.page.getByTestId("report-review-modal").waitFor({ state: "visible" });
   }
 );
@@ -60,7 +61,7 @@ Given(
     await openWorkOrderDetailModal(this);
 
     const detail = this.page.getByTestId("work-order-detail-modal");
-    await detail.getByRole("button", { name: /reportar reseña/i }).click();
+    await detail.getByTestId("report-review-button").click();
     const modal = this.page.getByTestId("report-review-modal");
     await modal.waitFor({ state: "visible" });
     await modal.getByLabel(/motivo/i).selectOption({ label: "Datos personales" });
@@ -75,7 +76,7 @@ Given(
     await openWorkOrderDetailModal(this);
 
     const detail = this.page.getByTestId("work-order-detail-modal");
-    await detail.getByRole("button", { name: /reportar reseña/i }).click();
+    await detail.getByTestId("report-review-button").click();
     const modal = this.page.getByTestId("report-review-modal");
     await modal.waitFor({ state: "visible" });
     await modal.getByLabel(/motivo/i).selectOption({ label: reason });
@@ -117,9 +118,7 @@ Given(
     await openWorkOrderDetailModal(this);
 
     const detail = this.page.getByTestId("work-order-detail-modal");
-    const reportButton = detail
-      .getByRole("button", { name: /reportar reseña/i })
-      .or(detail.getByTestId("report-review-button"));
+    const reportButton = detail.getByTestId("report-review-button");
     await reportButton.waitFor({ state: "visible", timeout: 5000 });
     await reportButton.click();
     await this.page.getByTestId("report-review-modal").waitFor({ state: "visible" });
@@ -241,9 +240,7 @@ Given(
     await openWorkOrderDetailModal(this);
 
     const detail = this.page.getByTestId("work-order-detail-modal");
-    const reportButton = detail
-      .getByRole("button", { name: /reportar reseña/i })
-      .or(detail.getByTestId("report-review-button"));
+    const reportButton = detail.getByTestId("report-review-button");
     await reportButton.waitFor({ state: "visible", timeout: 5000 });
     await reportButton.click();
     await this.page.getByTestId("report-review-modal").waitFor({ state: "visible" });
@@ -324,7 +321,7 @@ Then(
     assert.doesNotMatch(await notice.innerText(), /pendiente|recibido para revisión/i);
     assert.strictEqual(await this.page.getByTestId("work-order-step-notice").count(), 0);
     await this.page
-      .getByRole("dialog", { name: /reportar reseña/i })
+      .getByRole("dialog", { name: t.workOrderReviewReport.modalTitle })
       .getByRole("button", { name: /^Volver a/ })
       .click();
   }
@@ -337,7 +334,7 @@ Then(
     await this.page.getByTestId("work-order-detail-modal").waitFor({ state: "visible" });
     await this.page
       .getByTestId("work-order-detail-modal")
-      .getByRole("button", { name: "Reportar reseña" })
+      .getByTestId("report-review-button")
       .waitFor({ state: "visible" });
   }
 );

@@ -10,6 +10,7 @@ Feature: Consultar mis cobros verificados
     And veo su evolución cronológica y el período efectivo
     And veo por separado cantidades e importes pendientes de trabajos programados y finalizados
     And la pantalla distingue los cobros verificados del saldo bancario
+    And el detalle sin filtrar no repite el total del período
 
   Scenario: 02-COB Cambiar período y comparar cobros
     Given estoy viendo mis cobros
@@ -27,10 +28,10 @@ Feature: Consultar mis cobros verificados
     And veo sus referencias comerciales informadas por la API
     And la cantidad y el importe total corresponden a todas las señas del período y no sólo a la página visible
 
-  Scenario: 04-COB Continuar el detalle sin cambiar la consulta
+  Scenario: 04-COB Ver más cobros sin cambiar la consulta
     Given estoy viendo una página de transacciones con más resultados
-    When solicito la siguiente página
-    Then veo la siguiente página en el orden informado por la API
+    When pido ver más cobros
+    Then veo los cobros siguientes debajo de los que ya veía, en el orden informado por la API
     And se conservan el período efectivo y el filtro de propósito
     And no se recalcula una ventana móvil de últimos 30 días
 
@@ -49,3 +50,10 @@ Feature: Consultar mis cobros verificados
     When reintento consultar el detalle
     Then veo las transacciones de la misma consulta solicitada
     And el fallo anterior no se representa como un detalle vacío o un total cero
+
+  Scenario: 07-COB Conservar los cobros cargados si falla ver más
+    Given estoy viendo una página de transacciones con más resultados
+    And la consulta de más cobros falla
+    When pido ver más cobros
+    Then sigo viendo los cobros que ya había cargado
+    And visualizo un error que permite reintentar o cargar la lista desde el principio

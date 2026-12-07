@@ -25,6 +25,7 @@ import { useJobProgress } from "./useJobProgress";
 interface ProposalHistoryViewProps {
   proposals: ServiceProposalSummary[];
   isProvider: boolean;
+  initialTab?: JobTab;
 }
 
 type OpenJob = { proposal: ServiceProposalSummary; workOrderId: number; step: WorkOrderCardStep };
@@ -56,14 +57,14 @@ function initialTab(pendingActions: Record<JobTab, number>): JobTab {
   return "agenda";
 }
 
-export function ProposalHistoryView({ proposals: initialProposals, isProvider }: ProposalHistoryViewProps) {
+export function ProposalHistoryView({ proposals: initialProposals, isProvider, initialTab: requestedTab }: ProposalHistoryViewProps) {
   const { items: proposals, refreshError, retry } = useRealtimeProposalList(
     initialProposals,
     getServiceProposalsAction
   );
   const { progressFor, reload: reloadProgress } = useJobProgress(proposals);
   const { now } = useClock();
-  const [selectedTab, setSelectedTab] = useState<JobTab | null>(null);
+  const [selectedTab, setSelectedTab] = useState<JobTab | null>(requestedTab ?? null);
   const [searchQuery, setSearchQuery] = useState("");
   const [historyMonths, setHistoryMonths] = useState(HISTORY_MONTHS_STEP);
   const [focusSectionId, setFocusSectionId] = useState<string | null>(null);

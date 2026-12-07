@@ -62,7 +62,7 @@ export async function assertFailedRangeError(page: Page) {
   await assertText(alert, t.providerConversion.error);
   const failedRange = page.getByTestId("conversion-failed-range");
   await failedRange.waitFor({ state: "visible" });
-  await assertText(failedRange, "1/6/26", "1/7/26");
+  await assertText(failedRange, "1/6/26", "30/6/26");
 }
 
 export async function assertErrorNotZeroConversion(page: Page) {

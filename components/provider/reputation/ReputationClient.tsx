@@ -7,7 +7,6 @@ import { getProviderReputationAction } from "@/app/prestador/mi-desempeno/reputa
 import { t } from "@/infrastructure/i18n/translations";
 import { StatisticsError } from "../statistics/StatisticsError";
 import { StatisticsLoading } from "../statistics/StatisticsLoading";
-import { statisticsDate } from "../statistics/statistics-format";
 import { ReputationIndicators } from "./ReputationIndicators";
 import { ReputationReviewsList } from "./ReputationReviewsList";
 
@@ -29,17 +28,18 @@ export function ReputationLoading() {
   );
 }
 
-function ReputationScope({ data }: { readonly data: ProviderReputation }) {
+function ReputationScope() {
   return (
     <section aria-labelledby="reputation-scope-title" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
       <h2 id="reputation-scope-title" className="sr-only">{t.providerReputation.scope}</h2>
       <p>{t.providerReputation.scopeHelp}</p>
-      <span aria-hidden="true">·</span>
-      <p className="tabular-nums text-muted-foreground">
-        {t.providerActivity.updatedAt} {statisticsDate(data.calculatedAt)}
-      </p>
     </section>
   );
+}
+
+function withMoreReviews(current: ReputationActionResult | undefined, next: ProviderReputation): ReputationActionResult {
+  if (!current?.success) return { success: true, data: next };
+  return { success: true, data: { ...next, reviews: [...current.data.reviews, ...next.reviews] } };
 }
 
 function useReputationState(
@@ -93,7 +93,7 @@ function useReputationState(
       const nextResult = await getAction(query);
       if (request !== requestSequence.current) return;
       if (nextResult.success) {
-        setResult(nextResult);
+        setResult(current => withMoreReviews(current, nextResult.data));
       } else {
         setPaginationError(nextResult.error || t.providerReputation.error);
       }
@@ -159,10 +159,11 @@ export function ReputationClient({
   return (
     <div className="space-y-6" aria-busy={pending}>
       {loading}
-      <ReputationScope data={result.data} />
+      <ReputationScope />
       <ReputationIndicators data={result.data} />
       <ReputationReviewsList
         reviews={result.data.reviews}
+        totalReviews={result.data.visibleReviewCount}
         hasNextPage={Boolean(result.data.nextCursor)}
         onNextPage={handleNextPage}
         isLoadingNextPage={isLoadingPage}

@@ -73,3 +73,47 @@ export function statisticsQueryForDays(fromDay: string, throughDay: string, gran
 export function statisticsQueryForPeriod(period: StatisticsPeriod): StatisticsQuery {
   return { from: period.from, to: period.to, granularity: period.granularity };
 }
+
+export type StatisticsPreset = "last30" | "thisMonth" | "lastMonth" | "thisYear";
+
+export const STATISTICS_PRESETS: readonly StatisticsPreset[] = ["last30", "thisMonth", "lastMonth", "thisYear"];
+
+function shiftDays(day: string, days: number): string {
+  const date = calendarDay(day);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function statisticsPresetDays(preset: StatisticsPreset, now = new Date()): { fromDay: string; throughDay: string } {
+  const today = buenosAiresToday(now);
+  const [year, month] = today.split("-");
+  const firstOfMonth = `${year}-${month}-01`;
+  switch (preset) {
+    case "last30":
+      return { fromDay: shiftDays(today, -30), throughDay: today };
+    case "thisMonth":
+      return { fromDay: firstOfMonth, throughDay: today };
+    case "lastMonth": {
+      const lastDay = shiftDays(firstOfMonth, -1);
+      return { fromDay: `${lastDay.slice(0, 7)}-01`, throughDay: lastDay };
+    }
+    case "thisYear":
+      return { fromDay: `${year}-01-01`, throughDay: today };
+  }
+}
+
+export function statisticsPresetGranularity(preset: StatisticsPreset): StatisticsGranularity {
+  return preset === "thisYear" ? "month" : "week";
+}
+
+export function statisticsQueryForPreset(preset: StatisticsPreset, now = new Date()): StatisticsQuery {
+  const { fromDay, throughDay } = statisticsPresetDays(preset, now);
+  return statisticsQueryForDays(fromDay, throughDay, statisticsPresetGranularity(preset), now);
+}
+
+export function matchingStatisticsPreset(fromDay: string, throughDay: string, now = new Date()): StatisticsPreset | null {
+  return (["thisMonth", "lastMonth", "thisYear", "last30"] as const).find(preset => {
+    const days = statisticsPresetDays(preset, now);
+    return days.fromDay === fromDay && days.throughDay === throughDay;
+  }) ?? null;
+}

@@ -27,12 +27,15 @@ function RatingDistributionList({
         {sorted.map(({ rating, count }) => {
           const percentage = reviewCount > 0 ? (count / reviewCount) * 100 : 0;
           return (
-            <li key={rating} className="flex items-center gap-3 text-sm">
-              <span className="w-20 shrink-0 text-foreground">{starLabel(rating)}</span>
+            <li key={rating} className="flex items-center gap-3 text-base">
+              <span className="w-24 shrink-0 text-foreground">{starLabel(rating)}</span>
               <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-brand-neutral" aria-hidden="true">
                 <div className="h-full rounded-full bg-brand-accent" style={{ width: `${percentage}%` }} />
               </div>
-              <span className="min-w-8 shrink-0 text-right font-semibold tabular-nums text-foreground">{count}</span>
+              <span className="flex w-24 shrink-0 items-baseline justify-end gap-1.5 tabular-nums">
+                <span data-testid="rating-count" className="font-semibold text-foreground">{count}</span>
+                {reviewCount > 0 && <span className="text-sm text-muted-foreground">({reputationCoverage(percentage)})</span>}
+              </span>
             </li>
           );
         })}
@@ -45,22 +48,24 @@ function CoverageSection({ data }: { data: ProviderReputation }) {
   const labels = t.providerReputation;
 
   return (
-    <section aria-labelledby="reputation-coverage-title" data-testid="reputation-coverage" className="space-y-2">
+    <section aria-labelledby="reputation-coverage-title" data-testid="reputation-coverage" className="space-y-3">
       <div className="flex items-center gap-1">
         <h2 id="reputation-coverage-title" className="text-lg font-semibold">{labels.coverage}</h2>
         <StatisticsInfoTip id="reputation-coverage-help" text={labels.coverageHelp} />
       </div>
-      <p className="text-sm text-muted-foreground">
-        <span className="font-semibold tabular-nums text-brand-primary">{data.reviewedPaidOrders}</span>{" "}
-        {labels.coverageOf}{" "}
-        <span className="font-semibold tabular-nums text-brand-primary">{data.eligiblePaidOrders}</span>{" "}
-        {labels.coverageSentence}
-        <span aria-hidden="true"> · </span>
-        <span className="sr-only">. {labels.coveragePercentage}: </span>
-        <span data-testid="reputation-coverage-percentage" className="font-semibold tabular-nums text-brand-primary">
+      <dl className="flex flex-col gap-1 border-y border-brand-line py-5">
+        <dt className="sr-only">{labels.coveragePercentage}</dt>
+        <dd data-testid="reputation-coverage-percentage" className="font-heading text-3xl font-bold leading-tight tabular-nums text-brand-primary">
           {reputationCoverage(data.coveragePercentage)}
-        </span>
-      </p>
+        </dd>
+        <dt className="sr-only">{labels.eligiblePaidOrders}</dt>
+        <dd className="text-base text-muted-foreground">
+          <span className="font-semibold tabular-nums text-foreground">{data.reviewedPaidOrders}</span>{" "}
+          {labels.coverageOf}{" "}
+          <span className="font-semibold tabular-nums text-foreground">{data.eligiblePaidOrders}</span>{" "}
+          {labels.coverageSentence}
+        </dd>
+      </dl>
     </section>
   );
 }

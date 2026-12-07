@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayStatisticsDay, parseStatisticsDay, statisticsDate, statisticsDay, statisticsPercent, statisticsRoundedMoney, statisticsShortDay, statisticsSummaryMoney } from "./statistics-format";
+import { displayStatisticsDay, parseStatisticsDay, statisticsDate, statisticsDay, statisticsIntervalLabel, statisticsPercent, statisticsRoundedMoney, statisticsShortDay, statisticsSummaryMoney } from "./statistics-format";
 
 describe("statistics date presentation", () => {
   it("uses explicit separators and 24-hour time in Buenos Aires", () => {
@@ -33,5 +33,11 @@ describe("statistics date presentation", () => {
     expect(statisticsRoundedMoney(6216667)).toBe("$\u00a062.167");
     expect(statisticsPercent(88.89)).toBe("89 %");
     expect(statisticsShortDay("2026-08-31T00:00:00-03:00")).toBe("31/8/26");
+  });
+
+  it("names each interval by its days or month", () => {
+    expect(statisticsIntervalLabel("2026-08-04T00:00:00-03:00", "2026-08-10T00:00:00-03:00", "week")).toBe("Del 4/8 al 9/8");
+    expect(statisticsIntervalLabel("2026-09-01T00:00:00-03:00", "2026-10-01T00:00:00-03:00", "month")).toBe("Septiembre 2026");
+    expect(statisticsIntervalLabel("2026-08-04T00:00:00-03:00", "2026-08-05T00:00:00-03:00", "day")).toBe("Mar 04/08");
   });
 });

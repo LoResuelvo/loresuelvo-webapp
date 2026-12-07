@@ -17,18 +17,18 @@ describe("CollectionDetailClient", () => {
     let resolveOld!: (result: CollectionTransactionsActionResult) => void;
     vi.mocked(getProviderCollectionTransactionsAction).mockReturnValue(new Promise(resolve => { resolveOld = resolve; }));
     const view = render(<CollectionDetailClient key="old" period={detail.period} initialResult={{ success: true, data: detail }} />);
-    await userEvent.selectOptions(screen.getByLabelText("Propósito"), "booking_deposit");
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cobro"), "booking_deposit");
     const newer = { ...detail, totalCount: 99, period: { ...detail.period, from: "2026-08-02T00:00:00-03:00" } };
     view.rerender(<CollectionDetailClient key="new" period={newer.period} initialResult={{ success: true, data: newer }} />);
     await act(async () => resolveOld({ success: true, data: mapCollectionTransactions(aCollectionTransactionsResponse("booking_deposit")) }));
-    expect(screen.getByTestId("collection-detail-count")).toHaveTextContent("99");
-    expect(screen.getByLabelText("Propósito")).toHaveValue("");
+    expect(screen.queryByTestId("collection-detail-count")).toBeNull();
+    expect(screen.getByLabelText("Tipo de cobro")).toHaveValue("");
   });
   it("requests only effective bounds and selected purpose", async () => {
     const detail = mapCollectionTransactions(aCollectionTransactionsResponse());
     vi.mocked(getProviderCollectionTransactionsAction).mockResolvedValue({ success: true, data: mapCollectionTransactions(aCollectionTransactionsResponse("booking_deposit")) });
     render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
-    await userEvent.selectOptions(screen.getByLabelText("Propósito"), "booking_deposit");
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cobro"), "booking_deposit");
     await waitFor(() => expect(getProviderCollectionTransactionsAction).toHaveBeenCalledWith({ from: detail.period.from, to: detail.period.to, purpose: "booking_deposit" }));
     expect(screen.getByTestId("collection-detail-count")).toHaveTextContent("23");
   });
@@ -41,12 +41,27 @@ describe("CollectionDetailClient", () => {
     };
     vi.mocked(getProviderCollectionTransactionsAction).mockResolvedValue({ success: true, data: nextPageData });
     render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
-    await userEvent.click(screen.getByRole("button", { name: "Siguiente página" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver más cobros" }));
     await waitFor(() => expect(getProviderCollectionTransactionsAction).toHaveBeenCalledWith({
       from: detail.period.from,
       to: detail.period.to,
       cursor: "opaque-signed-cursor",
     }));
+    const table = await screen.findByRole("table", { name: "Cobros del período" });
+    await waitFor(() => expect(table).toHaveTextContent("18/8/26"));
+    expect(table).toHaveTextContent("20/8/26");
+    expect(screen.queryByRole("button", { name: "Ver más cobros" })).toBeNull();
+  });
+  it("keeps the loaded collections when loading more fails", async () => {
+    const detail = mapCollectionTransactions(aCollectionTransactionsResponse());
+    vi.mocked(getProviderCollectionTransactionsAction).mockResolvedValueOnce({ success: false, error: "No pudimos cargar más cobros." });
+    render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Ver más cobros" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar más cobros.");
+    expect(screen.getByRole("table", { name: "Cobros del período" })).toHaveTextContent("20/8/26");
+    expect(screen.queryByRole("button", { name: "Ver más cobros" })).toBeNull();
   });
   it("shows error and retries the failed query when clicking retry", async () => {
     const detail = mapCollectionTransactions(aCollectionTransactionsResponse());
@@ -56,7 +71,8 @@ describe("CollectionDetailClient", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Error al cargar");
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     await waitFor(() => expect(getProviderCollectionTransactionsAction).toHaveBeenCalledWith({ from: detail.period.from, to: detail.period.to }));
-    expect(screen.getByTestId("collection-detail-count")).toHaveTextContent("30");
+    expect(await screen.findByRole("table", { name: "Cobros del período" })).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
   it("clears the purpose before requesting the next page of all transactions", async () => {
     const detail = mapCollectionTransactions(aCollectionTransactionsResponse());
@@ -66,12 +82,12 @@ describe("CollectionDetailClient", () => {
       .mockResolvedValue({ success: true, data: detail });
     render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
 
-    await userEvent.selectOptions(screen.getByLabelText("Propósito"), "booking_deposit");
-    await waitFor(() => expect(screen.getByLabelText("Propósito")).toHaveValue("booking_deposit"));
-    await userEvent.selectOptions(screen.getByLabelText("Propósito"), "");
-    await waitFor(() => expect(screen.getByTestId("collection-detail-count")).toHaveTextContent("30"));
-    expect(screen.getByLabelText("Propósito")).toHaveValue("");
-    await userEvent.click(screen.getByRole("button", { name: "Siguiente página" }));
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cobro"), "booking_deposit");
+    await waitFor(() => expect(screen.getByLabelText("Tipo de cobro")).toHaveValue("booking_deposit"));
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cobro"), "");
+    await waitFor(() => expect(screen.queryByTestId("collection-detail-count")).toBeNull());
+    expect(screen.getByLabelText("Tipo de cobro")).toHaveValue("");
+    await userEvent.click(screen.getByRole("button", { name: "Ver más cobros" }));
 
     expect(getProviderCollectionTransactionsAction).toHaveBeenLastCalledWith({
       from: detail.period.from,
@@ -87,16 +103,16 @@ describe("CollectionDetailClient", () => {
       .mockResolvedValue({ success: true, data: depositDetail });
     render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
 
-    await userEvent.selectOptions(screen.getByLabelText("Propósito"), "booking_deposit");
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cobro"), "booking_deposit");
     await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-    await waitFor(() => expect(screen.getByLabelText("Propósito")).toHaveValue("booking_deposit"));
+    await waitFor(() => expect(screen.getByLabelText("Tipo de cobro")).toHaveValue("booking_deposit"));
     expect(getProviderCollectionTransactionsAction).toHaveBeenNthCalledWith(2, {
       from: detail.period.from,
       to: detail.period.to,
       purpose: "booking_deposit",
     });
-    await userEvent.click(screen.getByRole("button", { name: "Siguiente página" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver más cobros" }));
 
     expect(getProviderCollectionTransactionsAction).toHaveBeenLastCalledWith({
       from: detail.period.from,
@@ -114,13 +130,13 @@ describe("CollectionDetailClient", () => {
       .mockResolvedValueOnce({ success: true, data: depositDetail });
     render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
 
-    await userEvent.selectOptions(screen.getByLabelText("Propósito"), "booking_deposit");
-    await waitFor(() => expect(screen.getByLabelText("Propósito")).toHaveValue("booking_deposit"));
-    await userEvent.click(screen.getByRole("button", { name: "Siguiente página" }));
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cobro"), "booking_deposit");
+    await waitFor(() => expect(screen.getByLabelText("Tipo de cobro")).toHaveValue("booking_deposit"));
+    await userEvent.click(screen.getByRole("button", { name: "Ver más cobros" }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
-    await userEvent.click(screen.getByRole("button", { name: "Volver a la primera página" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cargar desde el principio" }));
 
-    await waitFor(() => expect(screen.getByLabelText("Propósito")).toHaveValue("booking_deposit"));
+    await waitFor(() => expect(screen.getByLabelText("Tipo de cobro")).toHaveValue("booking_deposit"));
     expect(getProviderCollectionTransactionsAction).toHaveBeenLastCalledWith({
       from: detail.period.from,
       to: detail.period.to,
@@ -134,12 +150,12 @@ describe("CollectionDetailClient", () => {
       .mockResolvedValueOnce({ success: true, data: detail });
 
     render(<CollectionDetailClient period={detail.period} initialResult={{ success: true, data: detail }} />);
-    await userEvent.click(screen.getByRole("button", { name: "Siguiente página" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ver más cobros" }));
 
     await waitFor(() => expect(screen.getByRole("alert")).toBeVisible());
-    expect(screen.getByRole("button", { name: "Volver a la primera página" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Cargar desde el principio" })).toBeVisible();
 
-    await userEvent.click(screen.getByRole("button", { name: "Volver a la primera página" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cargar desde el principio" }));
     await waitFor(() => expect(getProviderCollectionTransactionsAction).toHaveBeenLastCalledWith({
       from: detail.period.from,
       to: detail.period.to,

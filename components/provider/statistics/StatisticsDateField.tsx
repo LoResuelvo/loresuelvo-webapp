@@ -44,7 +44,7 @@ export function StatisticsDateField({ label, value, onChange, helpId, required }
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-xs font-medium text-muted-foreground">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-foreground">{label}</label>
       <div className="relative">
         <Input
           id={id}
@@ -54,7 +54,7 @@ export function StatisticsDateField({ label, value, onChange, helpId, required }
           autoComplete="off"
           placeholder={t.providerActivity.datePlaceholder}
           aria-describedby={helpId}
-          className="w-36 bg-white pr-8 tabular-nums"
+          className="h-11 w-44 bg-white pr-11 text-base tabular-nums md:text-base"
           onChange={event => {
             const raw = event.target.value;
             setText(raw);
@@ -70,9 +70,9 @@ export function StatisticsDateField({ label, value, onChange, helpId, required }
             <button
               type="button"
               aria-label={t.providerActivity.openCalendar}
-              className="absolute right-1 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-secondary disabled:opacity-50"
+              className="absolute right-1 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-brand-primary focus-visible:outline-2 focus-visible:outline-brand-secondary disabled:opacity-50"
             >
-              <CalendarDays aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <CalendarDays aria-hidden="true" className="size-5" strokeWidth={1.75} />
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="start">

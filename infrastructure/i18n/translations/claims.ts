@@ -8,7 +8,7 @@ export const claims = {
   proposalReference: "Propuesta",
   orderReference: "Orden de trabajo",
   paymentReference: "Pago",
-  startClaim: "Presentar un reclamo",
+  startClaim: "Tengo un problema con este trabajo",
   openClaimOnJob: "Hay un reclamo abierto sobre este trabajo.",
   viewClaim: "Ver reclamo",
   openForm: "Iniciar reclamo",

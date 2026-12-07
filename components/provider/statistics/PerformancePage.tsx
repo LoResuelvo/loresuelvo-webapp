@@ -3,15 +3,18 @@ import type { AuthSession } from "@/infrastructure/auth/types";
 import ProviderSidebar from "@/components/provider/home/layout/ProviderSidebar";
 import ProviderHeader from "@/components/provider/home/layout/ProviderHeader";
 import { t } from "@/infrastructure/i18n/translations";
+import type { PerformanceJobs } from "@/domain/provider/performance-job";
 import { PerformanceNavigation } from "./PerformanceNavigation";
+import { PerformanceJobsProvider } from "./PerformanceJobs";
 
 interface PerformancePageProps {
   readonly session: AuthSession | null;
   readonly active: "activity" | "collections" | "reputation" | "conversion";
   readonly children: ReactNode;
+  readonly jobs?: PerformanceJobs;
 }
 
-export function PerformancePage({ session, active, children }: PerformancePageProps) {
+export function PerformancePage({ session, active, children, jobs = {} }: PerformancePageProps) {
   return (
     <div className="min-h-screen bg-brand-neutral/30 flex flex-col md:flex-row text-brand-primary">
       <ProviderSidebar responsive />
@@ -22,7 +25,7 @@ export function PerformancePage({ session, active, children }: PerformancePagePr
             <h1 className="font-heading text-3xl font-bold tracking-tight">{t.providerActivity.title}</h1>
             <PerformanceNavigation active={active} />
           </header>
-          {children}
+          <PerformanceJobsProvider jobs={jobs}>{children}</PerformanceJobsProvider>
         </main>
       </div>
     </div>

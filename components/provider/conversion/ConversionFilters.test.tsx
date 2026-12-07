@@ -95,4 +95,16 @@ describe("ConversionFilters", () => {
     expect(screen.queryByLabelText(/agrupación/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
+
+  it("applies a period button right away", async () => {
+    const user = userEvent.setup();
+    const handleApply = vi.fn();
+    render(<ConversionFilters period={period} pending={false} onApply={handleApply} />);
+
+    await user.click(screen.getByRole("button", { name: t.providerActivity.presets.thisMonth }));
+
+    expect(handleApply).toHaveBeenCalledTimes(1);
+    expect(handleApply.mock.calls[0][0].from).toMatch(/-01T00:00:00-03:00$/);
+    expect(screen.queryByLabelText(t.providerConversion.from)).not.toBeInTheDocument();
+  });
 });

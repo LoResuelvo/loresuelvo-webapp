@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ProviderActivityPage() {
   const session = await getAuthService().getSession();
-  const result = await getProviderActivityAction();
+  const result = await getProviderActivityAction({ granularity: "week" });
   return (
     <PerformancePage session={session} active="activity">
       <ActivityClient initialResult={result} />

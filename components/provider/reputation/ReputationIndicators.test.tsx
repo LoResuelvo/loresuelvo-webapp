@@ -39,11 +39,18 @@ describe("ReputationIndicators", () => {
 
     const coverage = screen.getByTestId("reputation-coverage");
     expect(coverage).toBeInTheDocument();
-    expect(coverage).toHaveTextContent("5 de 6 trabajos pagados tienen reseña");
+    expect(coverage).toHaveTextContent("5 de 6 trabajos cobrados tienen reseña");
     expect(screen.getByTestId("reputation-coverage-percentage")).toHaveTextContent("83 %");
     expect(coverage).toHaveTextContent("6");
     expect(coverage).toHaveTextContent("5");
 
     expect(screen.getByText(t.providerReputation.coverageHelp)).toBeInTheDocument();
+  });
+
+  it("shows the share of reviews for each star level", () => {
+    render(<ReputationIndicators data={mockReputation} />);
+
+    const counts = screen.getAllByTestId("rating-count").map(count => count.parentElement?.textContent);
+    expect(counts[0]).toMatch(/^\d+\(\d+ %\)$/);
   });
 });

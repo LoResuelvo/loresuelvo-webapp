@@ -1,4 +1,6 @@
+import type { StatisticsGranularity } from "@/domain/provider/statistics-period";
 import { t } from "@/infrastructure/i18n/translations";
+import { formatCompactDate } from "@/lib/date/date-utils";
 
 export function statisticsMoney(cents: number | null): string {
   if (cents === null) return t.providerActivity.unavailable;
@@ -58,6 +60,14 @@ export function statisticsShortDay(instant: string): string {
   return statisticsDate(instant).split(",")[0];
 }
 
+export function statisticsSigned(text: string, value: number | null): string {
+  return value !== null && value > 0 ? `+${text}` : text;
+}
+
+export function statisticsLastDay(exclusiveEnd: string): string {
+  return statisticsShortDay(new Date(Date.parse(exclusiveEnd) - 1).toISOString());
+}
+
 /** Time of an instant in Buenos Aires, as HH:mm. */
 export function statisticsTime(instant: string): string {
   return statisticsDate(instant).split(", ")[1];
@@ -79,4 +89,21 @@ export function parseStatisticsDay(text: string): string | null {
 export function displayStatisticsDay(value: string): string {
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : value;
+}
+
+function dayAndMonth(instant: string): string {
+  return statisticsShortDay(instant).split("/").slice(0, 2).join("/");
+}
+
+const monthName = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", month: "long", year: "numeric" });
+
+export function statisticsIntervalParts(from: string, to: string, granularity: StatisticsGranularity): readonly string[] {
+  const lastInstant = new Date(Date.parse(to) - 1).toISOString();
+  if (granularity === "week") return [t.providerActivity.intervalWeekStart(dayAndMonth(from)), t.providerActivity.intervalWeekEnd(dayAndMonth(lastInstant))];
+  const label = granularity === "month" ? monthName.format(new Date(from)).replace(" de ", " ") : formatCompactDate(from);
+  return [label.charAt(0).toUpperCase() + label.slice(1)];
+}
+
+export function statisticsIntervalLabel(from: string, to: string, granularity: StatisticsGranularity): string {
+  return statisticsIntervalParts(from, to, granularity).join(" ");
 }

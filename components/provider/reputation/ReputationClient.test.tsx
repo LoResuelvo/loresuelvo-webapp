@@ -105,15 +105,16 @@ describe("ReputationClient", () => {
       />
     );
 
-    const button = screen.getByRole("button", { name: "Siguiente página" });
+    const button = screen.getByRole("button", { name: "Ver más reseñas" });
     expect(button).toBeInTheDocument();
 
     await userEvent.click(button);
 
     expect(mockGetAction).toHaveBeenCalledWith({ cursor: "cursor-page-2" });
     expect(await screen.findByText("Trabajo #202")).toBeInTheDocument();
-    expect(screen.queryByText("Trabajo #201")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Siguiente página" })).not.toBeInTheDocument();
+    expect(screen.getByText("Trabajo #201")).toBeInTheDocument();
+    expect(screen.getAllByTestId("review-card").map(card => card.dataset.workOrderId)).toEqual(["201", "202"]);
+    expect(screen.queryByRole("button", { name: "Ver más reseñas" })).not.toBeInTheDocument();
   });
 
   it("preserves indicators and existing reviews when next page query fails and shows error alert with retry", async () => {
@@ -135,7 +136,7 @@ describe("ReputationClient", () => {
       />
     );
 
-    const button = screen.getByRole("button", { name: "Siguiente página" });
+    const button = screen.getByRole("button", { name: "Ver más reseñas" });
     await userEvent.click(button);
 
     expect(mockGetAction).toHaveBeenCalledWith({ cursor: "cursor-page-2" });
@@ -147,7 +148,7 @@ describe("ReputationClient", () => {
     expect(alert).toHaveTextContent("Error al cargar la página");
     expect(alert.querySelector("button")).toHaveTextContent("Reintentar");
     // Next page button is also still available with same cursor
-    expect(screen.getByRole("button", { name: "Siguiente página" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver más reseñas" })).toBeInTheDocument();
   });
 
   it("recovers from pagination error when retry button is clicked", async () => {
@@ -181,7 +182,7 @@ describe("ReputationClient", () => {
       />
     );
 
-    const nextButton = screen.getByRole("button", { name: "Siguiente página" });
+    const nextButton = screen.getByRole("button", { name: "Ver más reseñas" });
     await userEvent.click(nextButton);
 
     const alert = screen.getByRole("alert");

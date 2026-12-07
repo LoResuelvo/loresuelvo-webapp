@@ -76,7 +76,7 @@ describe("ServiceProposalDetailModal", () => {
     expect(screen.getByText("Plomería")).toBeInTheDocument();
     expect(screen.getByText("Falta pagar la seña")).toBeInTheDocument();
     expect(screen.getByText("Reparación de cañería de agua en cocina")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Presentar un reclamo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Tengo un problema con este trabajo" })).not.toBeInTheDocument();
     expect(screen.getByText("Dura aproximadamente 1 h 30 min")).toBeInTheDocument();
   });
 

@@ -11,6 +11,7 @@ import {
   CONVERSION_TEST_RANGES,
 } from "../support/conversion-factory";
 import { t } from "../../infrastructure/i18n/translations";
+import { aProposal } from "../support/factories";
 
 Given("que soy un prestador autenticado con propuestas y avances informados por la API", async function (this: CustomWorld) {
   await this.setSession("provider");
@@ -21,11 +22,11 @@ Given(/^algunas propuestas del período alcanzaron etapas después de su fecha d
   assert.ok(await this.hasApiStub("GET", "/providers/me/statistics/conversion"));
 });
 
-When(/^accedo a Conversión desde Mi desempeño|consulto Conversión$/, async function (this: CustomWorld) {
+When(/^accedo a Presupuestos desde Mi desempeño|consulto Presupuestos$/, async function (this: CustomWorld) {
   await this.page.goto(`${this.appUrl}${ROUTES.provider.conversion}`);
 });
 
-When("intento acceder a Conversión", async function (this: CustomWorld) {
+When("intento acceder a Presupuestos", async function (this: CustomWorld) {
   await this.page.goto(`${this.appUrl}${ROUTES.provider.conversion}`);
 });
 
@@ -36,11 +37,15 @@ Then("visualizo emitidas, contratadas, con finalización informada y con pago co
   await assertText(this.page.getByTestId("funnel-stage-paid"), t.providerConversion.paid, "2");
 });
 
+Then("visualizo de cada 10 presupuestos enviados cuántos me contrataron", async function (this: CustomWorld) {
+  await assertText(this.page.getByTestId("conversion-headline"), t.providerConversion.contractedPerTen(6), t.providerConversion.headlineDetail(6, 10));
+});
+
 Then("visualizo las tasas sobre la cohorte y la etapa anterior con sus denominadores", async function (this: CustomWorld) {
-  await assertText(this.page.getByTestId("funnel-stage-contracted"), `60 % ${t.providerConversion.cohortRate}`, `60 % ${t.providerConversion.previousStageRate}`);
-  await assertText(this.page.getByTestId("funnel-stage-reported"), `40 % ${t.providerConversion.cohortRate}`, `67 % ${t.providerConversion.previousStageRate}`);
-  await assertText(this.page.getByTestId("funnel-stage-paid"), `20 % ${t.providerConversion.cohortRate}`, `50 % ${t.providerConversion.previousStageRate}`);
-  assert.equal(await this.page.getByRole("img", { name: "Contratadas: 6. 6 de 10 emitidas (60 %) del total. 6 de 10 emitidas (60 %) desde la etapa anterior" }).count(), 1);
+  await assertText(this.page.getByTestId("funnel-stage-contracted"), `60 % ${t.providerConversion.cohortRate}`);
+  await assertText(this.page.getByTestId("funnel-stage-reported"), `40 % ${t.providerConversion.cohortRate}`, `${t.providerConversion.previousStageRate} 4 de 6 contratados (67 %)`);
+  await assertText(this.page.getByTestId("funnel-stage-paid"), `20 % ${t.providerConversion.cohortRate}`, `${t.providerConversion.previousStageRate} 2 de 4 terminados (50 %)`);
+  assert.equal(await this.page.getByRole("img", { name: `Contratados: 6. 6 de 10 enviados (60 %). ${t.providerConversion.previousStageRate} 6 de 10 enviados (60 %)` }).count(), 1);
 });
 
 Then("visualizo las propuestas sin contratación observada sin llamarlas rechazadas o perdidas", async function (this: CustomWorld) {
@@ -48,20 +53,21 @@ Then("visualizo las propuestas sin contratación observada sin llamarlas rechaza
   assert.equal(/rechazada|rechazadas|perdida|perdidas/i.test(await this.page.locator("main").innerText()), false);
 });
 
-Then("visualizo el período efectivo y el instante de observación informados", async function (this: CustomWorld) {
-  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "31/8/26");
-  await assertText(this.page.getByTestId("conversion-observed-at"), t.providerConversion.observedAt, "15/9/26");
+Then("visualizo el período efectivo informado sin la hora de actualización", async function (this: CustomWorld) {
+  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "30/8/26");
+  assert.equal(await this.page.getByText("15/9/26").count(), 0);
+  assert.equal(await this.page.getByRole("link", { name: t.providerConversion.conversion, exact: true }).getAttribute("aria-current"), "page");
 });
 
 Then("se explica que los resultados pueden cambiar cuando las propuestas avanzan", async function (this: CustomWorld) {
   assert.equal(await this.page.locator('[role="tooltip"]').filter({ hasText: t.providerConversion.cohortHelp }).count(), 1);
 });
 
-Given("que estoy consultando Conversión con un rango inicial", async function (this: CustomWorld) {
+Given("que estoy consultando Presupuestos con un rango inicial", async function (this: CustomWorld) {
   await this.setSession("provider");
   await this.stubGet("/providers/me/statistics/conversion", aConversionResponse());
   await this.page.goto(`${this.appUrl}${ROUTES.provider.conversion}`);
-  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "31/8/26");
+  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "30/8/26");
 });
 
 Given("seleccioné un rango válido de fechas de creación", async function (this: CustomWorld) {
@@ -87,18 +93,18 @@ Then("visualizo el embudo informado para ese nuevo conjunto de propuestas", asyn
 Then("el período visible corresponde a la respuesta consultada", async function (this: CustomWorld) {
   const period = this.page.getByTestId("conversion-period");
   await period.getByText("1/6/26").waitFor({ state: "visible" });
-  await assertText(period, "1/6/26", "1/7/26");
+  await assertText(period, "1/6/26", "30/6/26");
 });
 
 Then("no dispongo de agrupación, comparación ni evolución temporal", async function (this: CustomWorld) {
   await assertNoTemporalEvolution(this.page);
 });
 
-Given("que estoy consultando Conversión", async function (this: CustomWorld) {
+Given("que estoy consultando Presupuestos", async function (this: CustomWorld) {
   await this.setSession("provider");
   await this.stubGet("/providers/me/statistics/conversion", aConversionResponse());
   await this.page.goto(`${this.appUrl}${ROUTES.provider.conversion}`);
-  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "31/8/26");
+  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "30/8/26");
 });
 
 Given(/^seleccioné un rango (incompleto|invertido|mayor a 365 días|con una fecha futura)$/, async function (this: CustomWorld, rango: string) {
@@ -114,7 +120,7 @@ Then("visualizo un mensaje accesible de rango inválido", async function (this: 
 });
 
 Then("conservo la última consulta válida sin presentarla como resultado del rango rechazado", async function (this: CustomWorld) {
-  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "31/8/26");
+  await assertText(this.page.getByTestId("conversion-period"), "1/8/26", "30/8/26");
   await assertText(this.page.getByTestId("funnel-stage-issued"), "10");
   await assertText(this.page.getByTestId("funnel-stage-contracted"), "6");
 });
@@ -129,7 +135,7 @@ Then("visualizo el bloque de solicitudes con su porcentaje de aceptación", asyn
   await assertText(this.page.getByTestId("requests-received"), "8");
   await assertText(this.page.getByTestId("requests-accepted"), "6");
   await assertText(this.page.getByTestId("requests-pending"), "2");
-  await assertText(this.page.getByTestId("requests-acceptance-rate"), t.providerConversion.acceptanceRate, "75 %", "6 de 8 recibidas");
+  await assertText(this.page.getByTestId("requests-acceptance-rate"), t.providerConversion.acceptanceRate, "75 %", "6 de 8 recibidos");
 });
 
 Then("ese bloque permanece visible aunque el embudo esté vacío", async function (this: CustomWorld) {
@@ -168,7 +174,7 @@ Then(
   }
 );
 
-Given("que la consulta inicial de Conversión permanece pendiente", async function (this: CustomWorld) {
+Given("que la consulta inicial de Presupuestos permanece pendiente", async function (this: CustomWorld) {
   await this.setSession("provider");
   await this.addApiStub({
     method: "GET",
@@ -179,7 +185,7 @@ Given("que la consulta inicial de Conversión permanece pendiente", async functi
   });
 });
 
-When("accedo a Conversión", async function (this: CustomWorld) {
+When("accedo a Presupuestos", async function (this: CustomWorld) {
   await this.page.goto(`${this.appUrl}${ROUTES.provider.conversion}`, { waitUntil: "commit" });
 });
 
@@ -206,7 +212,7 @@ Then(/^visualizo la respuesta (?:del mismo rango solicitado|y los límites efect
   await issued.getByText("20", { exact: true }).waitFor({ state: "visible" });
   await assertText(issued, "20");
   await assertText(this.page.getByTestId("funnel-stage-contracted"), "12");
-  await assertText(this.page.getByTestId("conversion-period"), "1/6/26", "1/7/26");
+  await assertText(this.page.getByTestId("conversion-period"), "1/6/26", "30/6/26");
 });
 
 Then("el error no se presenta como conversión cero", async function (this: CustomWorld) {
@@ -237,7 +243,32 @@ Given("seleccioné un rango nuevo cuya respuesta llega primero", async function 
 
 Then("una respuesta tardía del rango anterior no reemplaza esa información", async function (this: CustomWorld) {
   await this.page.waitForTimeout(3200);
-  await assertText(this.page.getByTestId("conversion-period"), "1/6/26", "1/7/26");
+  await assertText(this.page.getByTestId("conversion-period"), "1/6/26", "30/6/26");
   await assertText(this.page.getByTestId("funnel-stage-issued"), "20");
   assert.equal((await this.page.getByTestId("conversion-period").innerText()).includes("1/5/26"), false);
+});
+
+Given("que envié presupuestos en el período que el cliente todavía no respondió", async function (this: CustomWorld) {
+  await this.setSession("provider");
+  await this.stubGet("/providers/me/statistics/conversion", aConversionResponse());
+  await this.stubGet("/service-proposals", [
+    aProposal("provider", { id: 501, status: "pending", amount_cents: 4500000, created_on: "2026-08-05T13:00:00Z" }),
+    aProposal("provider", { id: 502, status: "accepted", created_on: "2026-08-06T13:00:00Z" }),
+    aProposal("provider", { id: 503, status: "pending", created_on: "2026-07-20T13:00:00Z" }),
+  ]);
+});
+
+Then("visualizo cada presupuesto pendiente con el cliente, el monto y hace cuánto lo envié", async function (this: CustomWorld) {
+  const rows = this.page.getByTestId("awaiting-proposal");
+  await rows.first().waitFor({ state: "visible" });
+  assert.equal(await rows.count(), 1);
+  const text = await rows.first().innerText();
+  assert.match(text, /Ana Pérez/);
+  assert.match(text, /\$\s45\.000/);
+  assert.match(text, /enviado hace \d+ días/);
+});
+
+Then("puedo abrir la conversación con ese cliente", async function (this: CustomWorld) {
+  const link = this.page.getByTestId("awaiting-proposal").getByRole("link", { name: t.providerConversion.writeClient });
+  assert.equal(await link.getAttribute("href"), `${ROUTES.provider.messages}?consumer_id=10`);
 });

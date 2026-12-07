@@ -12,6 +12,6 @@ describe("CollectionComparison", () => {
     const table = screen.getByRole("table", { name: "Comparación de cobros" });
     expect(within(table).getByText("No disponible")).toBeVisible();
     expect(within(table).getByText("-50 %")).toBeVisible();
-    expect(within(table).getByText(/-.*20\.000,00/)).toBeVisible();
+    expect(within(table).getByText(/^-\$\s20\.000$/)).toBeVisible();
   });
 });

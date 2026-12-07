@@ -53,10 +53,11 @@ export function WorkOrderActionsSection({
       )}
 
       {canReportReview && (
-        <div className="-mt-2 flex justify-end">
+        <p className="-mt-2 flex flex-wrap items-baseline gap-x-1.5 text-sm text-muted-foreground">
+          <span>{t.workOrderReviewReport.reportHint}</span>
           <button
             type="button"
-            className="rounded-sm text-small font-medium text-muted-foreground underline underline-offset-2 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary disabled:opacity-60"
+            className="rounded-sm font-medium text-brand-primary underline underline-offset-2 hover:text-brand-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary disabled:opacity-60"
             data-testid="report-review-button"
             onClick={onReportReview}
             disabled={isReportSubmitting}
@@ -66,7 +67,7 @@ export function WorkOrderActionsSection({
               ? t.workOrderReviewReport.submittingButton
               : t.workOrderReviewReport.reportButton}
           </button>
-        </div>
+        </p>
       )}
     </>
   );

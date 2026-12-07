@@ -16,7 +16,7 @@ describe("activity interaction", () => {
     render(<ActivityClient initialResult={{ success: true, data: mapProviderActivity(anActivityResponse()) }} />);
     fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-08-04" } });
     fireEvent.change(screen.getByLabelText("Hasta (incluido)"), { target: { value: "2026-08-12" } });
-    fireEvent.change(screen.getByLabelText("Agrupación"), { target: { value: "week" } });
+    fireEvent.change(screen.getByLabelText("Ver por"), { target: { value: "week" } });
     fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos consultar");
     expect(screen.queryByRole("region", { name: "Resultados del período" })).not.toBeInTheDocument();
@@ -42,7 +42,7 @@ describe("activity interaction", () => {
     render(<ActivityClient initialResult={{ success: true, data: mapProviderActivity(anActivityResponse()) }} />);
     fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-08-04" } });
     fireEvent.change(screen.getByLabelText("Hasta (incluido)"), { target: { value: "2026-08-12" } });
-    fireEvent.change(screen.getByLabelText("Agrupación"), { target: { value: "week" } });
+    fireEvent.change(screen.getByLabelText("Ver por"), { target: { value: "week" } });
     expect(getProviderActivityAction).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     expect(screen.getByRole("status")).toHaveTextContent("Consultando actividad");
@@ -76,7 +76,7 @@ describe("activity interaction", () => {
     response.evolution[response.evolution.length - 1].to = response.period.to;
     vi.mocked(getProviderActivityAction).mockReturnValue(new Promise(() => {}));
     render(<ActivityClient initialResult={{ success: true, data: mapProviderActivity(response) }} />);
-    fireEvent.change(screen.getByLabelText("Agrupación"), { target: { value: "month" } });
+    fireEvent.change(screen.getByLabelText("Ver por"), { target: { value: "month" } });
     fireEvent.click(screen.getByRole("button", { name: "Aplicar filtros" }));
     expect(getProviderActivityAction).toHaveBeenCalledWith({ from: response.period.from, to: response.period.to, granularity: "month", comparePrevious: false });
   });

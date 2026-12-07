@@ -258,7 +258,7 @@ describe("WorkOrderDetailModal", () => {
 
     expect(await screen.findByRole("link", { name: "Ver reclamo" })).toHaveAttribute("href", `${ROUTES.provider.claims}?claim=5`);
     expect(screen.getByTestId("work-order-open-claim")).toHaveTextContent("Hay un reclamo abierto sobre este trabajo.");
-    expect(screen.queryByRole("link", { name: "Presentar un reclamo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Tengo un problema con este trabajo" })).not.toBeInTheDocument();
   });
 
   it("should render paid status badge and payment date when order is paid", async () => {
@@ -468,9 +468,9 @@ describe("WorkOrderDetailModal", () => {
 
     render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={110} isConsumer={false} />);
 
-    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    await user.click(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    const step = screen.getByRole("dialog", { name: "Reportar reseña" });
+    const step = screen.getByRole("dialog", { name: "Pedir revisión de la reseña" });
     await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "personal_data");
     await user.type(
       within(step).getByRole("textbox", { name: "Explicación (opcional)" }),
@@ -486,7 +486,7 @@ describe("WorkOrderDetailModal", () => {
       "Reporte recibido para revisión."
     );
     expect(screen.getByRole("dialog", { name: "Orden de trabajo" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Reportar reseña" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pedí que revisemos esta reseña" })).not.toBeInTheDocument();
     expect(screen.getByText("“La reseña original se conserva.”")).toBeInTheDocument();
     expect(screen.getAllByTestId("star-filled")).toHaveLength(4);
     await waitFor(() => {
@@ -501,7 +501,7 @@ describe("WorkOrderDetailModal", () => {
 
     render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={111} isConsumer={false} />);
 
-    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    await user.click(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" }));
     const step = screen.getByTestId("report-review-modal");
     await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "spam_advertising");
     await user.click(within(step).getByRole("button", { name: "Enviar reporte" }));
@@ -512,7 +512,7 @@ describe("WorkOrderDetailModal", () => {
     await user.click(screen.getByRole("button", { name: "Volver a Orden de trabajo" }));
 
     expect(screen.queryByTestId("work-order-step-notice")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Reportar reseña" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pedí que revisemos esta reseña" })).not.toBeInTheDocument();
     expect(screen.getByText("“La reseña original se conserva.”")).toBeInTheDocument();
   });
 
@@ -522,14 +522,14 @@ describe("WorkOrderDetailModal", () => {
 
     render(<WorkOrderDetailModal open onClose={vi.fn()} workOrderId={112} isConsumer={false} />);
 
-    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    await user.click(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" }));
     const step = screen.getByTestId("report-review-modal");
     await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "personal_data");
     await user.click(within(step).getByRole("button", { name: "Cancelar" }));
 
     expect(reportWorkOrderReviewAction).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog", { name: "Orden de trabajo" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reportar reseña" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pedí que revisemos esta reseña" })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByTestId("work-order-detail-modal")).toHaveFocus();
     });
@@ -548,7 +548,7 @@ describe("WorkOrderDetailModal", () => {
 
     render(<WorkOrderDetailModal open onClose={onClose} workOrderId={113} isConsumer={false} />);
 
-    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    await user.click(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" }));
     const step = screen.getByTestId("report-review-modal");
     await user.selectOptions(within(step).getByRole("combobox", { name: "Motivo" }), "personal_data");
     await user.click(within(step).getByRole("button", { name: "Enviar reporte" }));
@@ -565,7 +565,7 @@ describe("WorkOrderDetailModal", () => {
     resolveReport?.({ ok: true, receipt: { id: 71, status: "pending" } });
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Enviando reporte..." })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Reportar reseña" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Pedí que revisemos esta reseña" })).not.toBeInTheDocument();
     });
   });
 
@@ -599,7 +599,7 @@ describe("WorkOrderDetailModal", () => {
       <WorkOrderDetailModal open onClose={onClose} workOrderId={114} isConsumer={false} />
     );
 
-    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    await user.click(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" }));
     const modal = screen.getByTestId("report-review-modal");
     await user.selectOptions(within(modal).getByRole("combobox", { name: "Motivo" }), "spam_advertising");
     await user.click(within(modal).getByRole("button", { name: "Enviar reporte" }));
@@ -608,10 +608,10 @@ describe("WorkOrderDetailModal", () => {
       <WorkOrderDetailModal open onClose={onClose} workOrderId={115} isConsumer={false} />
     );
     await waitFor(() => expect(getWorkOrderDetailAction).toHaveBeenLastCalledWith(115));
-    expect(await screen.findByRole("button", { name: "Reportar reseña" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" })).toBeInTheDocument();
 
     resolveReport?.({ ok: true, receipt: { id: 71, status: "pending" } });
-    expect(await screen.findByRole("button", { name: "Reportar reseña" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" })).toBeInTheDocument();
   });
 
   it("returns to the job of a different order opened while a step was showing", async () => {
@@ -637,7 +637,7 @@ describe("WorkOrderDetailModal", () => {
       <WorkOrderDetailModal open onClose={onClose} workOrderId={116} isConsumer={false} />
     );
 
-    await user.click(await screen.findByRole("button", { name: "Reportar reseña" }));
+    await user.click(await screen.findByRole("button", { name: "Pedí que revisemos esta reseña" }));
     rerender(<WorkOrderDetailModal open onClose={onClose} workOrderId={117} isConsumer={false} />);
 
     await waitFor(() => expect(getWorkOrderDetailAction).toHaveBeenLastCalledWith(117));

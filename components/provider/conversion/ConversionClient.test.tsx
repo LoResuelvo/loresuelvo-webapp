@@ -165,7 +165,7 @@ describe("ConversionClient", () => {
     const failedRange = screen.getByTestId("conversion-failed-range");
     expect(failedRange).toBeInTheDocument();
     expect(failedRange).toHaveTextContent("1/6/26");
-    expect(failedRange).toHaveTextContent("1/7/26");
+    expect(failedRange).toHaveTextContent("30/6/26");
 
     const retryBtn = screen.getByRole("button", { name: t.providerConversion.retry });
     await user.click(retryBtn);

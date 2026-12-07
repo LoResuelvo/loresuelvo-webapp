@@ -7,9 +7,9 @@ import { CollectionPending } from "./CollectionPending";
 
 export function CollectionView({ collections }: { collections: ProviderCollections }) {
   return <div className="min-w-0 space-y-8">
-    <StatisticsPeriodLine from={collections.period.from} to={collections.period.to} updatedAt={collections.calculatedAt} periodTestId="collection-period" />
+    <StatisticsPeriodLine from={collections.period.from} to={collections.period.to} periodTestId="collection-period" />
     <CollectionResults results={collections.results} />
-    <CollectionEvolution intervals={collections.evolution} />
+    <CollectionEvolution intervals={collections.evolution} granularity={collections.period.granularity} />
     {collections.comparison && <CollectionComparison comparison={collections.comparison} />}
     <CollectionPending pending={collections.currentPending} />
   </div>;

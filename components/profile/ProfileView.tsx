@@ -1,6 +1,9 @@
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import type { CurrentUser } from "@/domain/user/types";
+import { ShieldCheck } from "lucide-react";
+import { isProviderUser, type CurrentUser, type ProviderCurrentUser } from "@/domain/user/types";
+import type { ProviderProfile } from "@/domain/provider/types";
+import { formatDate } from "@/lib/date/date-utils";
 import type { PaymentAccountConnection } from "@/domain/payment-account/types";
 import { t } from "@/infrastructure/i18n/translations";
 import type { MercadoPagoCallbackResult } from "@/app/profile/mercado-pago-result";
@@ -8,12 +11,31 @@ import type { CalendarCallbackResult } from "@/app/profile/calendar-result";
 import CalendarConnectionFeedback from "./CalendarConnectionFeedback";
 import GoogleCalendarConnectionCard from "./GoogleCalendarConnectionCard";
 import MercadoPagoConnectionCard from "./MercadoPagoConnectionCard";
+import ProviderProfileDetails from "./ProviderProfileDetails";
 
 interface ProfileViewProps {
   user: CurrentUser;
   calendarResult?: CalendarCallbackResult | null;
   paymentAccountConnection: PaymentAccountConnection | null;
   mercadoPagoResult?: MercadoPagoCallbackResult | null;
+  publicProfile?: ProviderProfile | null;
+}
+
+function ProviderIdentity({ user }: { readonly user: ProviderCurrentUser }) {
+  const verified = user.identityVerificationStatus === "approved" && user.identityVerifiedOn;
+  return (
+    <div className="space-y-1">
+      <p className="text-body font-medium text-foreground">{user.category.name}</p>
+      {verified ? (
+        <p data-testid="profile-identity-verified" className="inline-flex items-center gap-1.5 text-body font-medium text-badge-success-fg">
+          <ShieldCheck aria-hidden="true" className="size-4" />
+          {t.profile.identityVerifiedOn(formatDate(user.identityVerifiedOn as string))}
+        </p>
+      ) : (
+        <p className="text-body text-muted-foreground">{t.profile.identityNotVerified}</p>
+      )}
+    </div>
+  );
 }
 
 export default function ProfileView({
@@ -21,7 +43,9 @@ export default function ProfileView({
   calendarResult,
   paymentAccountConnection,
   mercadoPagoResult,
+  publicProfile,
 }: ProfileViewProps) {
+  const providerDetails = isProviderUser(user) ? user : null;
   const fullName = `${user.firstName} ${user.lastName}`.trim();
   const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 
@@ -39,18 +63,22 @@ export default function ProfileView({
         />
 
         <Card>
-          <CardContent className="flex items-center gap-4">
-            <Avatar
-              src={user.profilePhoto?.url}
-              alt={`${t.profile.photoAlt} ${fullName}`}
-              name={fullName}
-              size="lg"
-              initials={initials}
-            />
-            <div className="min-w-0">
-              <h2 className="break-words font-heading text-xl font-semibold">{fullName}</h2>
-              <p className="break-all text-body text-muted-foreground">{user.email}</p>
+          <CardContent className="space-y-5">
+            <div className="flex items-center gap-4">
+              <Avatar
+                src={user.profilePhoto?.url}
+                alt={`${t.profile.photoAlt} ${fullName}`}
+                name={fullName}
+                size="lg"
+                initials={initials}
+              />
+              <div className="min-w-0">
+                <h2 className="break-words font-heading text-xl font-semibold">{fullName}</h2>
+                <p className="break-all text-body text-muted-foreground">{user.email}</p>
+                {providerDetails && <div className="mt-2"><ProviderIdentity user={providerDetails} /></div>}
+              </div>
             </div>
+            {publicProfile && <ProviderProfileDetails profile={publicProfile} />}
           </CardContent>
         </Card>
 
@@ -104,14 +132,15 @@ export default function ProfileView({
           <h2 id="profile-integrations-title" className="font-heading text-xl font-semibold">
             {t.profile.integrationsTitle}
           </h2>
-          <GoogleCalendarConnectionCard status={user.calendarConnectionStatus} />
           {user.role === "provider" && (
             <MercadoPagoConnectionCard
               connection={paymentAccountConnection}
               callbackResult={mercadoPagoResult}
             />
           )}
+          <GoogleCalendarConnectionCard status={user.calendarConnectionStatus} />
         </section>
+
       </div>
     </main>
   );

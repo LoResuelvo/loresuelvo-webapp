@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { CurrentUser } from "@/domain/user/types";
+import type { CurrentUser, ProviderCurrentUser } from "@/domain/user/types";
+import type { ProviderProfile } from "@/domain/provider/types";
 import ProfileView from "./ProfileView";
 
 const consumerProfile: CurrentUser = {
@@ -69,5 +70,35 @@ describe("ProfileView", () => {
     expect(
       screen.queryByRole("region", { name: "Tu dirección" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the provider trade, verified identity, rating and work zones", () => {
+    const provider: ProviderCurrentUser = {
+      ...consumerProfile,
+      role: "provider",
+      category: { id: 3, name: "Aire acondicionado" },
+      identityVerificationStatus: "approved",
+      identityVerifiedOn: "2026-05-03T15:00:00Z",
+    };
+    const publicProfile: ProviderProfile = {
+      id: 1,
+      name: "Ana",
+      surname: "Pérez",
+      categoryName: "Aire acondicionado",
+      identityVerified: true,
+      rating: 3.9,
+      reviews: 14,
+      coverageZones: [{ id: 1, name: "Palermo" }, { id: 2, name: "Belgrano" }],
+      workOrders: [],
+    };
+
+    render(<ProfileView user={provider} paymentAccountConnection={null} publicProfile={publicProfile} />);
+
+    expect(screen.getByText("Aire acondicionado")).toBeInTheDocument();
+    expect(screen.getByTestId("profile-identity-verified")).toHaveTextContent("Identidad verificada el 03/05/2026");
+    expect(screen.getByTestId("profile-rating")).toHaveTextContent("3,9");
+    expect(screen.getByTestId("profile-rating")).toHaveTextContent("14 reseñas");
+    expect(screen.getByTestId("profile-zones")).toHaveTextContent("Palermo");
+    expect(screen.getByRole("link", { name: "Ver mis reseñas" })).toHaveAttribute("href", "/prestador/mi-desempeno/reputacion");
   });
 });

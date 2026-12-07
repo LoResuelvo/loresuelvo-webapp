@@ -41,3 +41,7 @@ export interface ProviderCurrentUser extends CurrentUser {
   identityVerificationStatus: IdentityVerificationStatus;
   identityVerifiedOn: string | null;
 }
+
+export function isProviderUser(user: CurrentUser): user is ProviderCurrentUser {
+  return user.role === "provider" && "category" in user;
+}

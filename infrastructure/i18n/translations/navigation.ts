@@ -28,4 +28,5 @@ export const header = {
   navigationMenu: "Abrir menú de navegación",
   navigationMenuTitle: "Navegación",
   closeNavigationMenu: "Cerrar menú",
+  pageLoading: "Cargando página",
 };

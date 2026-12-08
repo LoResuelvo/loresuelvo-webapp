@@ -4,6 +4,7 @@ import type { CalendarConnectionStatus } from "../../domain/user/types";
 import { ROUTES } from "../../lib/routes";
 import { APP_URL, CustomWorld, visibleTimeout, waitTimeout } from "../support/world";
 import { aCurrentUser, anApiError } from "../support/factories";
+import { t } from "../../infrastructure/i18n/translations";
 
 const calendarStatuses: readonly CalendarConnectionStatus[] = [
   "disconnected",
@@ -273,7 +274,8 @@ When("abro mi perfil de LoResuelvo", async function (this: CustomWorld) {
     this.calendarProfileRole === "consumer"
       ? ROUTES.consumer.profile
       : ROUTES.provider.profile;
-  const avatarButton = this.page.locator('header button[aria-haspopup="true"]');
+  await this.page.getByTestId("page-content-skeleton").waitFor({ state: "detached", ...waitTimeout });
+  const avatarButton = this.page.locator("header").getByRole("button", { name: t.header.accountMenu });
   await avatarButton.waitFor(visibleTimeout);
   await avatarButton.click();
   await this.page.getByRole("link", { name: "Mi perfil", exact: true }).click();

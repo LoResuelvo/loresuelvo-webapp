@@ -90,6 +90,7 @@ export const onboarding = {
     verifyNow: "Verificar ahora",
     later: "Más tarde",
     continueOnboarding: "Seguir con el registro",
+    goToProfile: "Ir a Mi perfil",
     continuing: "Continuando…",
     starting: "Iniciando verificación…",
     errorSessionExpired: "Tu sesión venció. Iniciá sesión nuevamente para verificar tu identidad.",

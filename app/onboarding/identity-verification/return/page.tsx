@@ -3,6 +3,10 @@
 import { IdentityVerificationResult } from "@/components/onboarding/IdentityVerificationResult";
 import { useIdentityVerificationStatus } from "@/components/onboarding/useIdentityVerificationStatus";
 import { readIdentityVerificationStatusAction } from "@/app/onboarding/identity-status-actions";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/lib/routes";
+import { t } from "@/infrastructure/i18n/translations";
 
 export default function IdentityVerificationReturnPage() {
   const identity = useIdentityVerificationStatus({
@@ -21,6 +25,9 @@ export default function IdentityVerificationReturnPage() {
           error={identity.error}
           onRefresh={identity.refresh}
         />
+        <Button asChild variant="ghost" size="full" className="mt-3">
+          <Link href={ROUTES.provider.profile}>{t.onboarding.identityVerification.goToProfile}</Link>
+        </Button>
       </div>
     </main>
   );

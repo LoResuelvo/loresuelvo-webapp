@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, ShieldCheck } from "lucide-react";
 import { isProviderUser, type CurrentUser, type ProviderCurrentUser } from "@/domain/user/types";
 import type { ProviderProfile } from "@/domain/provider/types";
-import { formatDate } from "@/lib/date/date-utils";
 import { formatJobRequestAddress } from "@/components/messaging/job-request-formatters";
 import type { PaymentAccountConnection } from "@/domain/payment-account/types";
 import { t } from "@/infrastructure/i18n/translations";
@@ -13,6 +12,7 @@ import CalendarConnectionFeedback from "./CalendarConnectionFeedback";
 import GoogleCalendarConnectionCard from "./GoogleCalendarConnectionCard";
 import MercadoPagoConnectionCard from "./MercadoPagoConnectionCard";
 import ProviderProfileDetails from "./ProviderProfileDetails";
+import ProviderIdentityVerification from "./ProviderIdentityVerification";
 
 interface ProfileViewProps {
   user: CurrentUser;
@@ -23,17 +23,17 @@ interface ProfileViewProps {
 }
 
 function ProviderIdentity({ user }: { readonly user: ProviderCurrentUser }) {
-  const verified = user.identityVerificationStatus === "approved" && user.identityVerifiedOn;
+  const verified = user.identityVerificationStatus === "approved";
   return (
     <div className="space-y-1">
       <p className="text-body font-medium text-foreground">{user.category.name}</p>
       {verified ? (
         <p data-testid="profile-identity-verified" className="inline-flex items-center gap-1.5 text-body font-medium text-badge-success-fg">
           <ShieldCheck aria-hidden="true" className="size-4" />
-          {t.profile.identityVerifiedOn(formatDate(user.identityVerifiedOn as string))}
+          {t.profile.identityVerifiedWithDidit}
         </p>
       ) : (
-        <p className="text-body text-muted-foreground">{t.profile.identityNotVerified}</p>
+        <ProviderIdentityVerification status={user.identityVerificationStatus} />
       )}
     </div>
   );

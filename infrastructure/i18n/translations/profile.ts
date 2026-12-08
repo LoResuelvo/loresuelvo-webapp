@@ -2,8 +2,16 @@ export const profile = {
   title: "Mi perfil",
   description: "Tus datos y las cuentas que vinculaste a LoResuelvo.",
   integrationsTitle: "Cuentas vinculadas",
-  identityVerifiedOn: (day: string) => `Identidad verificada el ${day}`,
+  identityVerifiedWithDidit: "Identidad verificada con Didit",
   identityNotVerified: "Tu identidad todavía no está verificada",
+  identityVerification: {
+    pending: "Estamos revisando tu identidad. Te avisamos cuando termine.",
+    declined: "No pudimos aprobar tu identidad. Podés intentarlo de nuevo.",
+    incomplete: "La verificación anterior no se completó.",
+    benefit: "Los clientes ven el distintivo de identidad verificada en tu perfil.",
+    verify: "Verificar mi identidad",
+    verifyAgain: "Volver a verificar",
+  },
   providerDetails: {
     ratingTitle: "Tu calificación",
     reviews: (count: number) => `${count} ${count === 1 ? "reseña" : "reseñas"}`,

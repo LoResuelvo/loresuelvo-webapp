@@ -94,7 +94,7 @@ describe("ProfileView", () => {
     render(<ProfileView user={provider} paymentAccountConnection={null} publicProfile={publicProfile} />);
 
     expect(screen.getByText("Aire acondicionado")).toBeInTheDocument();
-    expect(screen.getByTestId("profile-identity-verified")).toHaveTextContent("Identidad verificada el 03/05/2026");
+    expect(screen.getByTestId("profile-identity-verified")).toHaveTextContent("Identidad verificada con Didit");
     expect(screen.getByTestId("profile-rating")).toHaveTextContent("3,9");
     expect(screen.getByTestId("profile-rating")).toHaveTextContent("14 reseñas");
     expect(screen.getByTestId("profile-zones")).toHaveTextContent("Palermo");

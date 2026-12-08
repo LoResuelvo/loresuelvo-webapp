@@ -5,7 +5,7 @@ vi.mock("@/infrastructure/auth", () => ({
   getAuthService: () => ({ getSession: async () => ({ accessToken: "test-token" }) }),
 }));
 vi.mock("@/infrastructure/config/runtime-env", () => ({ usesE2EAdapters: () => false }));
-vi.mock("@/infrastructure/config/server-env", () => ({ getApiUrl: () => "https://api.example.test" }));
+vi.mock("@/infrastructure/config/server-env", () => ({ getServerApiUrl: () => "https://api.example.test" }));
 
 describe("ApiClient private claim requests", () => {
   const fetchMock = vi.fn<typeof fetch>();

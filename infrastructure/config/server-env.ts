@@ -34,6 +34,12 @@ export function getApiUrl(env: EnvSource = process.env): string {
   throw new Error("API_URL is required in staging and production");
 }
 
+export function getServerApiUrl(env: EnvSource = process.env): string {
+  const internalUrl = optionalTrimmedValue(env.API_INTERNAL_URL);
+  if (internalUrl) return absoluteUrlSchema.parse(internalUrl).replace(/\/$/, "");
+  return getApiUrl(env);
+}
+
 export function getAuth0RuntimeConfig(
   env: EnvSource = process.env
 ): Auth0RuntimeConfig {

@@ -12,7 +12,7 @@ vi.mock("@auth0/nextjs-auth0/server", () => ({
 }));
 
 vi.mock("@/infrastructure/config/server-env", () => ({
-  getApiUrl: mockGetApiUrl,
+  getServerApiUrl: mockGetApiUrl,
   getAuth0RuntimeConfig: mockGetAuth0RuntimeConfig,
 }));
 

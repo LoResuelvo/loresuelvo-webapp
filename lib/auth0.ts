@@ -1,5 +1,5 @@
 import { Auth0Client } from "@auth0/nextjs-auth0/server";
-import { getApiUrl, getAuth0RuntimeConfig } from "@/infrastructure/config/server-env";
+import { getServerApiUrl, getAuth0RuntimeConfig } from "@/infrastructure/config/server-env";
 
 let auth0Client: Auth0Client | undefined;
 
@@ -59,7 +59,7 @@ export function getAuth0Client(): Auth0Client {
       audience: config.audience,
     },
     async beforeSessionSaved(session) {
-      const apiUrl = getApiUrl();
+      const apiUrl = getServerApiUrl();
       const token = session.tokenSet?.accessToken;
       session.user.isOnboarded = false;
 

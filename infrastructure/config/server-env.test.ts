@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getApiUrl,
+  getServerApiUrl,
   getAuth0RuntimeConfig,
   getGoogleMapsRuntimeConfig,
 } from "./server-env";
@@ -21,6 +22,32 @@ describe("server environment", () => {
     expect(() =>
       getApiUrl({ APP_ENV: "production", API_URL: "not-a-url" })
     ).toThrow();
+  });
+
+  it("prefers API_INTERNAL_URL for server-side API calls", () => {
+    expect(
+      getServerApiUrl({
+        APP_ENV: "production",
+        API_URL: "https://api.example.com",
+        API_INTERNAL_URL: "http://api:8080/",
+      })
+    ).toBe("http://api:8080");
+    expect(() =>
+      getServerApiUrl({
+        APP_ENV: "production",
+        API_URL: "https://api.example.com",
+        API_INTERNAL_URL: "not-a-url",
+      })
+    ).toThrow();
+  });
+
+  it("falls back to API_URL when API_INTERNAL_URL is not configured", () => {
+    expect(
+      getServerApiUrl({ APP_ENV: "production", API_URL: "https://api.example.com/", API_INTERNAL_URL: " " })
+    ).toBe("https://api.example.com");
+    expect(() => getServerApiUrl({ APP_ENV: "production" })).toThrow(
+      "API_URL is required"
+    );
   });
 
   it("requires a 32-byte hexadecimal Auth0 secret in production", () => {

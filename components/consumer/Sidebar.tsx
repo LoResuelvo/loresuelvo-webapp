@@ -26,7 +26,7 @@ export default function Sidebar({ responsive = false, onNavigate }: SidebarProps
 
   return (
     <aside
-      className={`${responsive ? "flex w-full md:w-[260px] md:shrink-0 md:h-screen md:sticky" : "hidden md:flex md:w-[260px] md:shrink-0 md:h-screen md:sticky"} bg-brand-sidebar border-r border-brand-line flex-col top-0`}
+      className={`${responsive ? "flex w-full md:w-56 xl:w-[260px] md:shrink-0 md:h-screen md:sticky" : "hidden md:flex md:w-56 xl:w-[260px] md:shrink-0 md:h-screen md:sticky"} bg-brand-sidebar border-r border-brand-line flex-col top-0`}
     >
       <div className="px-6 h-14 md:h-16 flex items-center">
         <Link

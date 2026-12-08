@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ServiceProposalSummary } from "@/domain/messaging/types";
 import { ProposalCard } from "@/components/messaging/proposals/ProposalCard";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { useCarouselNavigation } from "@/hooks/useCarouselNavigation";
 import { cn } from "@/lib/utils";
+import { CarouselControls } from "@/components/shared/CarouselControls";
+import { CarouselDots } from "@/components/shared/CarouselDots";
 import { t } from "@/infrastructure/i18n/translations";
 
 export interface CarouselConfig {
@@ -66,27 +67,14 @@ export function ProposalCarousel({
           </div>
 
           {hasNavigation && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handlePrev}
-                className="size-10 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
-                aria-label={prevLabel}
-              >
-                <ChevronLeft className="size-5" aria-hidden="true" />
-              </button>
-              <span className="min-w-[34px] px-1 text-center text-small font-semibold tabular-nums text-muted-foreground">
-                {currentIndex + 1}/{total}
-              </span>
-              <button
-                type="button"
-                onClick={handleNext}
-                className="size-10 rounded-full border border-border bg-white flex items-center justify-center text-muted-foreground hover:bg-muted/60 hover:text-brand-primary transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
-                aria-label={nextLabel}
-              >
-                <ChevronRight className="size-5" aria-hidden="true" />
-              </button>
-            </div>
+            <CarouselControls
+              currentIndex={currentIndex}
+              total={total}
+              prevLabel={prevLabel}
+              nextLabel={nextLabel}
+              onPrev={handlePrev}
+              onNext={handleNext}
+            />
           )}
         </div>
 
@@ -117,20 +105,7 @@ export function ProposalCarousel({
             </div>
 
             {hasNavigation && (
-              <div className="flex justify-center items-center gap-1.5 pt-1">
-                {proposals.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => goToIndex(idx)}
-                    aria-label={t.serviceProposals.consumerHome.goToCard(idx + 1)}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all duration-300 cursor-pointer",
-                      currentIndex === idx ? cn("w-5", activeDotClass) : "w-1.5 bg-brand-neutral-strong hover:bg-brand-primary"
-                    )}
-                  />
-                ))}
-              </div>
+              <CarouselDots currentIndex={currentIndex} total={total} onSelect={goToIndex} dotLabel={t.serviceProposals.consumerHome.goToCard} activeDotClass={activeDotClass} />
             )}
           </div>
         )}

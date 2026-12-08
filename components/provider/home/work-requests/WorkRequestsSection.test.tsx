@@ -171,4 +171,24 @@ describe("WorkRequestsSection handleAccept redirect", () => {
     expect(screen.getByText("Presupuesto de pintura")).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
+
+  it("shows one request at a time and moves between them with the carousel controls", () => {
+    const requests: ProviderWorkRequest[] = [
+      mockWorkRequests[0],
+      { ...mockWorkRequests[0], id: "8", conversationId: "11", problemTitle: "Pérdida de agua" },
+    ];
+
+    render(<WorkRequestsSection requests={requests} />);
+
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente solicitud" }));
+    expect(screen.getByText("2/2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ir a la solicitud 1" }));
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+  });
+
+  it("hides the carousel controls when there is a single request", () => {
+    render(<WorkRequestsSection requests={mockWorkRequests} />);
+    expect(screen.queryByRole("button", { name: "Siguiente solicitud" })).not.toBeInTheDocument();
+  });
 });

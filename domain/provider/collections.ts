@@ -1,4 +1,5 @@
 import type { StatisticsPeriod } from "./statistics-period";
+import { withShortEdgeWeeksMerged } from "./statistics-intervals";
 
 export interface CollectionAmounts {
   readonly bookingDepositCents: number;
@@ -22,4 +23,20 @@ export interface CollectionComparison {
   readonly period: StatisticsPeriod;
   readonly results: CollectionAmounts;
   readonly changes: { readonly [K in keyof CollectionAmounts]: { readonly absolute: number; readonly percentage: number | null } };
+}
+
+export type CollectionInterval = ProviderCollections["evolution"][number];
+
+function combineCollectionIntervals(earlier: CollectionInterval, later: CollectionInterval): CollectionInterval {
+  return {
+    from: earlier.from,
+    to: later.to,
+    bookingDepositCents: earlier.bookingDepositCents + later.bookingDepositCents,
+    serviceBalanceCents: earlier.serviceBalanceCents + later.serviceBalanceCents,
+    totalCents: earlier.totalCents + later.totalCents,
+  };
+}
+
+export function collectionEvolution(collections: Pick<ProviderCollections, "evolution" | "period">): readonly CollectionInterval[] {
+  return withShortEdgeWeeksMerged(collections.evolution, collections.period.granularity, combineCollectionIntervals);
 }

@@ -90,7 +90,7 @@ export function statisticsPresetDays(preset: StatisticsPreset, now = new Date())
   const firstOfMonth = `${year}-${month}-01`;
   switch (preset) {
     case "last30":
-      return { fromDay: shiftDays(today, -30), throughDay: today };
+      return { fromDay: shiftDays(today, -29), throughDay: today };
     case "thisMonth":
       return { fromDay: firstOfMonth, throughDay: today };
     case "lastMonth": {

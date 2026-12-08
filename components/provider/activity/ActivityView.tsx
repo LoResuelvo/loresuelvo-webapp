@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ProviderActivity } from "@/domain/provider/activity";
+import { activityEvolution, type ProviderActivity } from "@/domain/provider/activity";
 import { t } from "@/infrastructure/i18n/translations";
 import { ROUTES } from "@/lib/routes";
 import { StatisticsInfoTip } from "../statistics/StatisticsInfoTip";
@@ -21,7 +21,7 @@ export function ActivityView({ activity }: { activity: ProviderActivity }) {
       <StatisticsPeriodLine from={activity.period.from} to={activity.period.to} periodTestId="activity-period" />
       <ActivityResults results={activity.results} comparison={activity.comparison} />
       {activity.comparison && <ActivityComparison comparison={activity.comparison} />}
-      <ActivityEvolution intervals={activity.evolution} granularity={activity.period.granularity} />
+      <ActivityEvolution intervals={activityEvolution(activity)} granularity={activity.period.granularity} />
       <section aria-labelledby="activity-pending-title" className="space-y-3">
         <div className="flex items-center gap-1">
           <h2 id="activity-pending-title" className="text-subtitle font-bold">{labels.pending}</h2>

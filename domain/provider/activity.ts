@@ -1,4 +1,5 @@
 import type { StatisticsPeriod } from "./statistics-period";
+import { withShortEdgeWeeksMerged } from "./statistics-intervals";
 export type { StatisticsGranularity as ActivityGranularity, StatisticsPeriod as ActivityPeriod } from "./statistics-period";
 type ActivityPeriod = StatisticsPeriod;
 
@@ -44,4 +45,18 @@ export interface ActivityComparison {
   readonly period: ActivityPeriod;
   readonly results: ActivityResults;
   readonly changes: Record<ActivityMetric, ActivityChange>;
+}
+
+function combineActivityIntervals(earlier: ActivityInterval, later: ActivityInterval): ActivityInterval {
+  return {
+    from: earlier.from,
+    to: later.to,
+    confirmedBookings: earlier.confirmedBookings + later.confirmedBookings,
+    reportedCompletions: earlier.reportedCompletions + later.reportedCompletions,
+    fullyPaidWorkOrders: earlier.fullyPaidWorkOrders + later.fullyPaidWorkOrders,
+  };
+}
+
+export function activityEvolution(activity: Pick<ProviderActivity, "evolution" | "period">): readonly ActivityInterval[] {
+  return withShortEdgeWeeksMerged(activity.evolution, activity.period.granularity, combineActivityIntervals);
 }

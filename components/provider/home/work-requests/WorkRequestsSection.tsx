@@ -11,6 +11,9 @@ import { t } from "@/infrastructure/i18n/translations";
 
 import WorkRequestCard from "./WorkRequestCard";
 import { useResourceUpdate } from "@/infrastructure/notifications/NotificationContext";
+import { useCarouselNavigation } from "@/hooks/useCarouselNavigation";
+import { CarouselControls } from "@/components/shared/CarouselControls";
+import { CarouselDots } from "@/components/shared/CarouselDots";
 
 interface WorkRequestsSectionProps {
   requests: ProviderWorkRequest[];
@@ -21,6 +24,10 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
   const [requests, setRequests] = useState(initialRequests);
   const [selectedRequest, setSelectedRequest] = useState<ProviderWorkRequest | null>(null);
   const [, startTransition] = useTransition();
+  const copy = t.providerHome.workRequestsSection;
+  const total = requests.length;
+  const { currentIndex, handlePrev, handleNext, goToIndex, hasNavigation } = useCarouselNavigation(total);
+  const visibleIndex = Math.min(currentIndex, Math.max(total - 1, 0));
 
   useResourceUpdate("job_request", undefined, (_event, jobRequest) => {
     if (jobRequest) {
@@ -71,29 +78,55 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
         className="min-w-0 rounded-lg border border-brand-line bg-white p-4 sm:p-6"
       >
         <div className="mb-4">
-          <h2 id="work-requests-title" className="text-xl font-bold text-brand-primary">
-            {t.providerHome.workRequestsSection.title}
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="work-requests-title" className="min-w-0 text-xl font-bold text-brand-primary">
+              {copy.title}
+            </h2>
+            {hasNavigation && (
+              <CarouselControls
+                currentIndex={visibleIndex}
+                total={total}
+                prevLabel={copy.previous}
+                nextLabel={copy.next}
+                onPrev={handlePrev}
+                onNext={handleNext}
+              />
+            )}
+          </div>
           <p className="mt-1 text-body leading-relaxed text-muted-foreground">{t.providerHome.overview.requestsDescription}</p>
         </div>
 
         {requests.length === 0 ? (
           <p className="rounded-lg border border-dashed border-brand-line px-4 py-6 text-center text-body leading-relaxed text-muted-foreground">
-            {t.providerHome.workRequestsSection.emptyState}
+            {copy.emptyState}
           </p>
         ) : (
-          <ul
-            aria-label={t.providerHome.workRequestsSection.listLabel}
-            className="flex flex-col gap-4"
-          >
-            {requests.map((request) => (
-              <WorkRequestCard
-                key={request.id}
-                request={request}
-                onViewDetails={() => setSelectedRequest(request)}
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-xl">
+              <ul
+                aria-label={copy.listLabel}
+                className="flex items-stretch transition-transform duration-300 ease-out [&>li]:w-full [&>li]:shrink-0"
+                style={{ transform: `translateX(-${visibleIndex * 100}%)` }}
+              >
+                {requests.map((request) => (
+                  <WorkRequestCard
+                    key={request.id}
+                    request={request}
+                    onViewDetails={() => setSelectedRequest(request)}
+                  />
+                ))}
+              </ul>
+            </div>
+            {hasNavigation && (
+              <CarouselDots
+                currentIndex={visibleIndex}
+                total={total}
+                onSelect={goToIndex}
+                dotLabel={copy.goToRequest}
+                activeDotClass="bg-brand-secondary"
               />
-            ))}
-          </ul>
+            )}
+          </div>
         )}
       </section>
 

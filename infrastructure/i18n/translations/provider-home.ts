@@ -59,6 +59,9 @@ export const providerHome = {
     listLabel: "Lista de solicitudes de trabajo",
     justReceivedLabel: "Recién",
     viewDetails: "Ver solicitud",
+    previous: "Solicitud anterior",
+    next: "Siguiente solicitud",
+    goToRequest: (position: number) => `Ir a la solicitud ${position}`,
     modal: {
       title: "Detalle de solicitud",
       closeLabel: "Cerrar",

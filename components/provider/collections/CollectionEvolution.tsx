@@ -1,10 +1,10 @@
-import type { ProviderCollections } from "@/domain/provider/collections";
+import type { CollectionInterval } from "@/domain/provider/collections";
 import type { StatisticsGranularity } from "@/domain/provider/statistics-period";
 import { t } from "@/infrastructure/i18n/translations";
 import { statisticsRange, statisticsSummaryMoney } from "../statistics/statistics-format";
 import { StatisticsIntervalLabel } from "../statistics/StatisticsIntervalLabel";
 
-export function CollectionEvolution({ intervals, granularity }: { intervals: ProviderCollections["evolution"]; granularity: StatisticsGranularity }) {
+export function CollectionEvolution({ intervals, granularity }: { intervals: readonly CollectionInterval[]; granularity: StatisticsGranularity }) {
   const labels = t.providerCollections;
   const max = Math.max(1, ...intervals.map(interval => interval.totalCents));
   return <section className="min-w-0 space-y-3" aria-labelledby="collection-evolution-title">

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { StatisticsFilters } from "./StatisticsFilters";
 
-const period = { from: "2026-11-06T19:02:00.000Z", to: "2026-12-06T19:02:00.000Z", granularity: "week" as const, timeZone: "America/Argentina/Buenos_Aires" as const };
+const period = { from: "2026-11-07T03:00:00.000Z", to: "2026-12-06T19:02:00.000Z", granularity: "week" as const, timeZone: "America/Argentina/Buenos_Aires" as const };
 
 describe("StatisticsFilters period buttons", () => {
   beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-06T19:02:00Z")); });

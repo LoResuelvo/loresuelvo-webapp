@@ -23,14 +23,6 @@ interface ConversionClientProps {
   readonly awaitingProposals?: readonly AwaitingProposal[];
 }
 
-export function ConversionLoading() {
-  return (
-    <div aria-busy="true">
-      <StatisticsLoading message={t.providerConversion.loading} />
-    </div>
-  );
-}
-
 function ConversionErrorView({
   error,
   query,

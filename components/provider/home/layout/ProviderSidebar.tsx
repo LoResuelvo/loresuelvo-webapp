@@ -29,7 +29,7 @@ export default function ProviderSidebar({ responsive = false, onNavigate }: Prov
   return (
     <aside
       aria-label={t.providerHome.sidebar.ariaLabel}
-      className={`${responsive ? "flex w-full md:w-[260px] md:shrink-0 md:h-screen md:sticky" : "hidden md:flex md:w-[260px] md:shrink-0 md:h-screen md:sticky"} bg-brand-neutral border-r border-brand-line flex-col top-0`}
+      className={`${responsive ? "flex w-full md:w-[260px] md:shrink-0 md:h-screen md:sticky" : "hidden md:flex md:w-[260px] md:shrink-0 md:h-screen md:sticky"} bg-brand-sidebar border-r border-brand-line flex-col top-0`}
     >
       <div className="px-6 h-14 md:h-16 flex items-center">
         <Link onClick={onNavigate} href={ROUTES.home} aria-label={t.header.brandHomeLink} className="flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">

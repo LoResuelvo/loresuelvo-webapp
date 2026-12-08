@@ -20,14 +20,6 @@ interface ReputationClientProps {
   readonly getReputationAction?: (query?: ReputationQuery) => Promise<ReputationActionResult>;
 }
 
-export function ReputationLoading() {
-  return (
-    <div aria-busy="true">
-      <StatisticsLoading message={t.providerReputation.loading} />
-    </div>
-  );
-}
-
 function ReputationScope() {
   return (
     <section aria-labelledby="reputation-scope-title" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">

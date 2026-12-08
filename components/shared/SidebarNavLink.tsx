@@ -30,8 +30,8 @@ export default function SidebarNavLink({
       className={cn(
         "relative flex items-center gap-3 rounded-md px-4 py-2.5 text-body-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         isActive
-          ? "bg-white/70 font-semibold text-brand-primary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-accent"
-          : "font-medium text-muted-foreground hover:bg-white/50 hover:text-brand-primary",
+          ? "bg-brand-nav-active font-semibold text-brand-secondary before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-secondary"
+          : "font-medium text-muted-foreground hover:bg-brand-neutral hover:text-brand-primary",
       )}
     >
       <Icon

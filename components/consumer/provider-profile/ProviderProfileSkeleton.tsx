@@ -1,8 +1,13 @@
+import type { AuthSession } from "@/infrastructure/auth/types";
 import Sidebar from "@/components/consumer/Sidebar";
 import ConsumerHeader from "@/components/consumer/home/ConsumerHeader";
 import { t } from "@/infrastructure/i18n/translations";
 
-export default function ProviderProfileSkeleton() {
+interface ProviderProfileSkeletonProps {
+  session: AuthSession | null;
+}
+
+export default function ProviderProfileSkeleton({ session }: ProviderProfileSkeletonProps) {
   return (
     <div
       data-testid="provider-profile-skeleton"
@@ -14,7 +19,7 @@ export default function ProviderProfileSkeleton() {
         <Sidebar />
       </div>
       <div className="flex-1 flex flex-col min-w-0">
-        <ConsumerHeader session={null} />
+        <ConsumerHeader session={session} />
 
         <main className="flex-1 p-4 sm:p-8 lg:p-10">
           <div className="mx-auto w-full max-w-4xl">

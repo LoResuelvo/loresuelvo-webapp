@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
 
 describe("ProviderProfileSkeleton", () => {
   it("renders with aria-busy and accessible loading text", () => {
-    render(<ProviderProfileSkeleton />);
+    render(<ProviderProfileSkeleton session={null} />);
 
     const skeleton = screen.getByTestId("provider-profile-skeleton");
     expect(skeleton).toBeInTheDocument();

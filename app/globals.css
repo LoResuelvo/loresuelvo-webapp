@@ -70,9 +70,11 @@
     --color-brand-accent: #E9C46A;
     --color-brand-accent-soft: #FBF3DC;
     --color-brand-accent-fg: #7A5A12;
-    --color-brand-neutral: #F4F1EE;
-    --color-brand-neutral-strong: #E4DDD3;
-    --color-brand-line: #E4DED6;
+    --color-brand-neutral: #F1F4F3;
+    --color-brand-neutral-strong: #DFE5E2;
+    --color-brand-line: #DCE1E5;
+    --color-brand-sidebar: #F6F8F7;
+    --color-brand-nav-active: #EDF4F1;
     --color-brand-danger: #DC2626;
 
     /* Typography Scale */
@@ -88,7 +90,7 @@
 
 :root {
     /* shadcn tokens mapped to the LoResuelvo palette:
-       navy #1A2B48 · verde #147560 · mostaza #E9C46A · beige #F4F1EE */
+       navy #1A2B48 · verde #147560 · mostaza #E9C46A · gris verdoso #F1F4F3 */
     --background: #FFFFFF;
     --foreground: #1A2B48;
     --card: #FFFFFF;
@@ -97,16 +99,16 @@
     --popover-foreground: #1A2B48;
     --primary: #1A2B48;
     --primary-foreground: #FFFFFF;
-    --secondary: #F4F1EE;
+    --secondary: #F1F4F3;
     --secondary-foreground: #1A2B48;
-    --muted: #F4F1EE;
+    --muted: #F1F4F3;
     --muted-foreground: #536176;
-    --accent: #EFEAE3;
+    --accent: #EAEFED;
     --accent-foreground: #1A2B48;
     --destructive: #C8322B;
     --color-brand-danger: #DC2626;
-    --border: #E4DED6;
-    --input: #DCD5CB;
+    --border: #DCE1E5;
+    --input: #CDD4DA;
     --ring: #147560;
     --chart-1: #1A2B48;
     --chart-2: #147560;
@@ -114,19 +116,19 @@
     --chart-4: #8C7B6B;
     --chart-5: #9DBFB3;
     --radius: 0.4rem;
-    --sidebar: #F4F1EE;
+    --sidebar: #F6F8F7;
     --sidebar-foreground: #1A2B48;
     --sidebar-primary: #1A2B48;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #FBF3DC;
+    --sidebar-accent: #EDF4F1;
     --sidebar-accent-foreground: #1A2B48;
-    --sidebar-border: #E4DED6;
+    --sidebar-border: #DCE1E5;
     --sidebar-ring: #147560;
 
     /* Badges: escala de estados (neutral · info · pending · success · danger) */
-    --badge-neutral-bg: #EFEAE3;
+    --badge-neutral-bg: #EAEFED;
     --badge-neutral-fg: #45505F;
-    --badge-info-bg: #F4F1EE;
+    --badge-info-bg: #F1F4F3;
     --badge-info-fg: #1A2B48;
     --badge-pending-bg: #FBF3DC;
     --badge-pending-fg: #7A5A12;

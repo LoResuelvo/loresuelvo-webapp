@@ -2,8 +2,7 @@ import { Given, Then, When } from "@cucumber/cucumber";
 import assert from "assert";
 import { ROUTES } from "../../lib/routes";
 import { aCurrentUser, aProposal, aWorkOrder } from "../support/factories";
-import { APP_URL, CustomWorld, visibleTimeout, waitTimeout } from "../support/world";
-import { showJob } from "../support/jobs-list";
+import { CustomWorld, visibleTimeout, waitTimeout } from "../support/world";
 import { openWorkOrderDetailModal } from "../work-orders/view_work_order_detail_steps";
 import { t } from "../../infrastructure/i18n/translations";
 
@@ -123,33 +122,19 @@ When("consulto el detalle de una orden propia", async function (this: CustomWorl
   await openWorkOrderDetailModal(this, false);
 });
 
-When(/^consulto una orden propia en (el listado de turnos|el detalle de la orden)$/, async function (
-  this: CustomWorld,
-  surface: string,
-) {
-  if (surface === "el detalle de la orden") {
-    await openWorkOrderDetailModal(this);
-    return;
-  }
-  const route = this.calendarProfileRole === "provider"
-    ? ROUTES.provider.jobs
-    : ROUTES.consumer.services;
-  await this.page.goto(`${APP_URL}${route}`, { waitUntil: "domcontentloaded" });
-  await showJob(this);
+When("consulto una orden propia en el detalle de la orden", async function (this: CustomWorld) {
+  await openWorkOrderDetailModal(this);
 });
 
 Then('visualizo "Google Calendar vinculado"', async function (this: CustomWorld) {
-  const modal = this.page.getByTestId("work-order-detail-modal");
-  const surface = await modal.isVisible() ? modal : this.page.getByRole("main");
-  await surface.getByText("Google Calendar vinculado", { exact: true }).waitFor(visibleTimeout);
+  await this.page.getByTestId("work-order-detail-modal").getByText("Google Calendar vinculado", { exact: true }).waitFor(visibleTimeout);
 });
 
 Then("no visualizo una confirmación de sincronización de esa cita", async function (
   this: CustomWorld,
 ) {
   const modal = this.page.getByTestId("work-order-detail-modal");
-  const surface = await modal.isVisible() ? modal : this.page.getByRole("main");
-  assert.strictEqual(await surface.getByText(/sincronizad[ao]/i).count(), 0);
+  assert.strictEqual(await modal.getByText(/sincronizad[ao]/i).count(), 0);
 });
 
 Then("visualizo una invitación para vincular Google Calendar", async function (this: CustomWorld) {

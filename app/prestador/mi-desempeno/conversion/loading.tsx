@@ -1,10 +1,8 @@
-import { PerformancePage } from "@/components/provider/statistics/PerformancePage";
-import { ConversionLoading } from "@/components/provider/conversion/ConversionClient";
+import { PerformanceLoading } from "@/components/provider/statistics/PerformanceLoading";
+import { getAuthService } from "@/infrastructure/auth";
+import { t } from "@/infrastructure/i18n/translations";
 
-export default function ProviderConversionLoading() {
-  return (
-    <PerformancePage session={null} active="conversion">
-      <ConversionLoading />
-    </PerformancePage>
-  );
+export default async function ProviderConversionLoading() {
+  const session = await getAuthService().getSession();
+  return <PerformanceLoading session={session && { user: session.user }} active="conversion" message={t.providerConversion.loading} />;
 }

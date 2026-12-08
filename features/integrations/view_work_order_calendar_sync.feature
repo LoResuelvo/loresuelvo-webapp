@@ -9,8 +9,6 @@ Feature: [WEB] US-22 - Consultar la vinculación de Google Calendar en mis órde
 
     Examples:
       | rol        | superficie             |
-      | consumidor | el listado de turnos   |
-      | prestador  | el listado de turnos   |
       | consumidor | el detalle de la orden |
       | prestador  | el detalle de la orden |
 

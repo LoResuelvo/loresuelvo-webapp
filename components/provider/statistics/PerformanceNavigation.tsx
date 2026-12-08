@@ -20,7 +20,7 @@ export function PerformanceNavigation({ active }: { active: "activity" | "collec
               aria-current={active === key ? "page" : undefined}
               className={`-mb-px inline-block border-b-2 px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand-secondary ${
                 active === key
-                  ? "border-brand-accent text-brand-primary"
+                  ? "border-brand-primary text-brand-primary"
                   : "border-transparent text-muted-foreground hover:border-brand-line hover:text-brand-primary"
               }`}
             >

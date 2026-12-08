@@ -9,6 +9,10 @@ export type WorkOrderCalendarConnectionState =
   | { state: "ready"; status: CalendarConnectionStatus }
   | { state: "error" };
 
+export function requiresCalendarReauthorization(connection: WorkOrderCalendarConnectionState): boolean {
+  return connection.state === "ready" && connection.status === "action_required";
+}
+
 export function useWorkOrderCalendarConnection(
   initialConnection?: Promise<WorkOrderCalendarConnectionState>,
 ): WorkOrderCalendarConnectionState {

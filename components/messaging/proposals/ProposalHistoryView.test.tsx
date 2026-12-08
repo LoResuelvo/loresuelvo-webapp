@@ -2,7 +2,6 @@ import { render, screen, fireEvent, within, act, waitFor } from "@testing-librar
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProposalHistoryView } from "./ProposalHistoryView";
 import { getCurrentUserAction } from "@/app/api/me/actions";
-import { ROUTES } from "@/lib/routes";
 import { startCalendarAuthorizationAction } from "@/app/profile/calendar-actions";
 import { getWorkOrderByProposalAction, getWorkOrderDetailAction, listMyWorkOrdersAction } from "@/app/work-orders/actions";
 import { listClaimsAction } from "@/app/claims/actions";
@@ -70,10 +69,7 @@ describe("ProposalHistoryView", () => {
     vi.mocked(listClaimsAction).mockResolvedValue({ ok: true, data: { items: [], page: 1, limit: 100, total: 0 } });
   });
 
-  it.each([
-    { isProvider: false, surface: "list" }, { isProvider: true, surface: "list" },
-    { isProvider: false, surface: "detail" }, { isProvider: true, surface: "detail" },
-  ])("shows one safe account lookup error in $surface for provider=$isProvider", async ({ isProvider, surface }) => {
+  it.each([false, true])("shows one safe account lookup error in the order detail for provider=%s", async (isProvider) => {
     vi.mocked(getCurrentUserAction).mockRejectedValue(new Error("Internal calendar account lookup failure"));
     const order = {
       id: 10, serviceProposalId: 2, consumerId: 10, providerId: 1, status: "scheduled" as const,
@@ -86,15 +82,11 @@ describe("ProposalHistoryView", () => {
       ...mockProposals[1], counterpart: { ...mockProposals[1].counterpart, role: isProvider ? "consumer" : "provider" },
     }]} isProvider={isProvider} />);
     const user = userEvent.setup();
-    await screen.findByText(t.profile.calendar.orderConnectionError);
+    await waitFor(() => expect(getCurrentUserAction).toHaveBeenCalledTimes(1));
     await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
-    if (surface === "detail") {
-      await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-    }
-    const target = surface === "detail"
-      ? within(await screen.findByTestId("work-order-detail-modal"))
-      : screen;
-    expect(target.getByRole("status")).toHaveTextContent(t.profile.calendar.orderConnectionError);
+    await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
+    const target = within(await screen.findByTestId("work-order-detail-modal"));
+    expect(await target.findByRole("status")).toHaveTextContent(t.profile.calendar.orderConnectionError);
     expect(screen.getAllByText(t.profile.calendar.orderConnectionError)).toHaveLength(1);
     expect(target.getByText("Pintura")).toBeInTheDocument();
     expect(screen.queryByText("Internal calendar account lookup failure")).not.toBeInTheDocument();
@@ -105,13 +97,10 @@ describe("ProposalHistoryView", () => {
     expect(target.queryByRole("button", { name: t.profile.calendar.reauthorizeAction })).not.toBeInTheDocument();
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
     expect(startCalendarAuthorizationAction).not.toHaveBeenCalled();
-    if (surface === "detail") expect(getWorkOrderDetailAction).toHaveBeenCalledWith(10);
+    expect(getWorkOrderDetailAction).toHaveBeenCalledWith(10);
   });
 
-  it.each([
-    { isProvider: false, surface: "list" }, { isProvider: true, surface: "list" },
-    { isProvider: false, surface: "detail" }, { isProvider: true, surface: "detail" },
-  ])("keeps order data visible during the account lookup in $surface for provider=$isProvider", async ({ isProvider, surface }) => {
+  it.each([false, true])("keeps order data visible during the account lookup in the order detail for provider=%s", async (isProvider) => {
     const order = {
       id: 10, serviceProposalId: 2, consumerId: 10, providerId: 1, status: "scheduled" as const,
       amountCents: 2000000, scheduledOn: "2026-07-06T10:00:00-03:00", description: "Pintura",
@@ -124,12 +113,8 @@ describe("ProposalHistoryView", () => {
     }]} isProvider={isProvider} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
-    if (surface === "detail") {
-      await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
-    }
-    const target = surface === "detail"
-      ? within(await screen.findByTestId("work-order-detail-modal"))
-      : screen;
+    await user.click(screen.getByRole("button", { name: /^Ver detalles de propuesta/ }));
+    const target = within(await screen.findByTestId("work-order-detail-modal"));
     expect(target.getByRole("status")).toHaveTextContent("Consultando el estado de tu cuenta de Google Calendar…");
     expect(target.getByText("Pintura")).toBeInTheDocument();
     expect(target.queryByText("Google Calendar vinculado")).not.toBeInTheDocument();
@@ -137,7 +122,7 @@ describe("ProposalHistoryView", () => {
     expect(target.queryByRole("link", { name: "Mi perfil" })).not.toBeInTheDocument();
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
     expect(startCalendarAuthorizationAction).not.toHaveBeenCalled();
-    if (surface === "detail") expect(getWorkOrderDetailAction).toHaveBeenCalledWith(10);
+    expect(getWorkOrderDetailAction).toHaveBeenCalledWith(10);
   });
 
   it.each([
@@ -244,18 +229,28 @@ describe("ProposalHistoryView", () => {
   });
 
   it.each([
-    { isProvider: false, role: "consumer" as const, profileHref: ROUTES.consumer.profile },
-    { isProvider: true, role: "provider" as const, profileHref: ROUTES.provider.profile },
-  ])("invites a disconnected account to its role profile in the list ($role)", async ({ isProvider, role, profileHref }) => {
+    { isProvider: false, role: "consumer" as const, calendarConnectionStatus: "connected" as const },
+    { isProvider: true, role: "provider" as const, calendarConnectionStatus: "disconnected" as const },
+  ])("keeps the list free of calendar notices when the account is $calendarConnectionStatus", async ({ isProvider, role, calendarConnectionStatus }) => {
     vi.mocked(getCurrentUserAction).mockResolvedValue({
       id: 10, firstName: "Ana", lastName: "Pérez", email: "ana@example.com",
-      role, calendarConnectionStatus: "disconnected",
+      role, calendarConnectionStatus,
     });
     render(<ProposalHistoryView proposals={mockProposals} isProvider={isProvider} />);
+    await waitForJobsLoaded();
+    await waitFor(() => expect(getCurrentUserAction).toHaveBeenCalledTimes(1));
 
-    expect(await screen.findByRole("link", { name: "Mi perfil" })).toHaveAttribute("href", profileHref);
-    expect(screen.getByRole("status")).toHaveTextContent("Vinculá Google Calendar desde Mi perfil.");
-    expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Google Calendar vinculado")).not.toBeInTheDocument();
+    expect(screen.queryByText(t.profile.calendar.orderDisconnectedInvitation, { exact: false })).not.toBeInTheDocument();
+  });
+
+  it("keeps the list free of calendar lookup errors", async () => {
+    vi.mocked(getCurrentUserAction).mockRejectedValue(new Error("Internal calendar account lookup failure"));
+    render(<ProposalHistoryView proposals={mockProposals} isProvider={false} />);
+    await waitForJobsLoaded();
+    await waitFor(() => expect(getCurrentUserAction).toHaveBeenCalledTimes(1));
+
+    expect(screen.queryByText(t.profile.calendar.orderConnectionError)).not.toBeInTheDocument();
   });
 
   it("shares one account lookup across multiple cards and tab changes", async () => {
@@ -269,7 +264,7 @@ describe("ProposalHistoryView", () => {
     await waitForJobsLoaded();
 
     expect(screen.getAllByTestId("proposal-card")).toHaveLength(2);
-    expect(await screen.findByText("Google Calendar vinculado")).toBeInTheDocument();
+    await waitFor(() => expect(getCurrentUserAction).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole("tab", { name: /^Por cerrar/ }));
     expect(screen.getByText("Ana Pérez")).toBeInTheDocument();
     expect(getCurrentUserAction).toHaveBeenCalledTimes(1);
@@ -304,10 +299,10 @@ describe("ProposalHistoryView", () => {
       proposals={mockProposals}
       isProvider={false}
       initialProgress={Promise.resolve({ workOrders: [order], claimReferences: [] })}
-      initialCalendarConnection={Promise.resolve({ state: "ready" as const, status: "connected" as const })}
+      initialCalendarConnection={Promise.resolve({ state: "ready" as const, status: "action_required" as const })}
     />);
 
-    expect(await screen.findByText("Google Calendar vinculado")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: t.profile.calendar.reauthorizeAction })).toBeInTheDocument();
     await waitForJobsLoaded();
     expect(screen.getByRole("tab", { selected: true })).toBeInTheDocument();
     expect(listMyWorkOrdersAction).not.toHaveBeenCalled();

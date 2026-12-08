@@ -7,7 +7,7 @@ import type { JobTab } from "@/domain/work-order/job-stage";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { WorkOrderDetailModal, type WorkOrderCardStep } from "@/components/work-orders/WorkOrderDetailModal";
 import WorkOrderCalendarConnection from "@/components/work-orders/WorkOrderCalendarConnection";
-import { useWorkOrderCalendarConnection, type WorkOrderCalendarConnectionState } from "@/components/work-orders/useWorkOrderCalendarConnection";
+import { requiresCalendarReauthorization, useWorkOrderCalendarConnection, type WorkOrderCalendarConnectionState } from "@/components/work-orders/useWorkOrderCalendarConnection";
 import { useCalendarAuthorization } from "@/components/profile/useCalendarAuthorization";
 import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
 import { Button } from "@/components/ui/button";
@@ -172,12 +172,13 @@ export function ProposalHistoryView({
         <ProposalSearchField value={searchQuery} onChange={search} isProvider={isProvider} />
       </header>
 
-      <WorkOrderCalendarConnection
-        connection={calendarConnection}
-        profileHref={isProvider ? ROUTES.provider.profile : ROUTES.consumer.profile}
-        authorization={calendarAuthorization}
-        showError={!selectedProposal && !openJob}
-      />
+      {requiresCalendarReauthorization(calendarConnection) && (
+        <WorkOrderCalendarConnection
+          connection={calendarConnection}
+          authorization={calendarAuthorization}
+          showError={!selectedProposal && !openJob}
+        />
+      )}
 
       {refreshError && (
         <div

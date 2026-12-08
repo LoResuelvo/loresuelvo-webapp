@@ -3,13 +3,14 @@ import assert from "assert";
 import { subDays } from "date-fns";
 import type { ApiConversationMessage } from "../../infrastructure/api/types";
 import { t } from "../../infrastructure/i18n/translations";
+import { getPlatformDayKey } from "../../lib/date/date-utils";
 import { ROUTES } from "../../lib/routes";
 import { aConversation, aConversationDetail, aConversationMessage, aWsTicket } from "../support/factories";
 import { APP_URL, CustomWorld, visibleTimeout } from "../support/world";
 
 function messageAtDayOffset(id: number, dayOffset: number, minuteOffset = 0): ApiConversationMessage {
-  const createdOn = subDays(new Date(), dayOffset);
-  createdOn.setHours(12, 0, 0, 0);
+  const platformNoonToday = new Date(`${getPlatformDayKey(new Date())}T12:00:00-03:00`);
+  const createdOn = subDays(platformNoonToday, dayOffset);
   createdOn.setMinutes(createdOn.getMinutes() + minuteOffset);
   return aConversationMessage({
     id,

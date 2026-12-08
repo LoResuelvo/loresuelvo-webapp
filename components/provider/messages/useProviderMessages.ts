@@ -22,6 +22,8 @@ import { clientFileUploadRepository } from "@/app/files/client-file-upload";
 import { ClientConversationCommandRepository } from "@/infrastructure/repositories/messaging/client-conversation-command-repository";
 import { LocalOfflineQueueRepository } from "@/infrastructure/repositories/shared/local-offline-queue-repository";
 import { useConversationRelatedData } from "@/components/messaging/useConversationRelatedData";
+import { usePreloadedConversationLoaders } from "@/components/messaging/usePreloadedConversationLoaders";
+import type { PreloadedConversation } from "@/components/messaging/preloaded-conversation";
 import {
   formatJobRequestAddress,
   formatJobRequestCreatedDate,
@@ -36,6 +38,8 @@ const conversationRepository = new ClientConversationCommandRepository({
 });
 const fileRepository = clientFileUploadRepository;
 const offlineQueueRepo = new LocalOfflineQueueRepository();
+
+export type ConversationJobRequest = NonNullable<Awaited<ReturnType<typeof getJobRequestForConversation>>>;
 
 interface ProviderMessageJobRequest {
   id: number;
@@ -65,7 +69,8 @@ function mapProviderJobRequest(
 export function useProviderMessages(
   session: AuthSession | null,
   contacts: ConversationContact[],
-  myUserId: string
+  myUserId: string,
+  preloadedConversation?: PreloadedConversation<ConversationJobRequest>
 ) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -75,10 +80,18 @@ export function useProviderMessages(
   const [acceptedConversations, setAcceptedConversations] = useState<Set<string>>(new Set());
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [showServiceProposalModal, setShowServiceProposalModal] = useState(false);
+  const conversationLoaders = usePreloadedConversationLoaders(
+    {
+      getConversationDetail,
+      getJobRequest: getJobRequestForConversation,
+      getServiceProposals: getServiceProposalsAction,
+    },
+    preloadedConversation,
+  );
   const relatedData = useConversationRelatedData({
     selectedCounterpartId: selectedConsumerId,
-    getJobRequest: getJobRequestForConversation,
-    getServiceProposals: getServiceProposalsAction,
+    getJobRequest: conversationLoaders.getJobRequest,
+    getServiceProposals: conversationLoaders.getServiceProposals,
     mapJobRequest: mapProviderJobRequest,
   });
   const {
@@ -94,7 +107,7 @@ export function useProviderMessages(
     selectedCounterpartId: selectedConsumerId,
     contacts,
     getCounterpartIdFromContact: (c) => c.consumerId,
-    getConversationDetail,
+    getConversationDetail: conversationLoaders.getConversationDetail,
     conversationRepository,
     fileRepository,
     offlineQueueRepository: offlineQueueRepo,

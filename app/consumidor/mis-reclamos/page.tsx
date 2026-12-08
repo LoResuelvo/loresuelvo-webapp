@@ -2,6 +2,7 @@ import { createClaimAction, getClaimDetailAction, listClaimReferencesAction, lis
 import ConsumerHeader from "@/components/consumer/home/ConsumerHeader";
 import Sidebar from "@/components/consumer/Sidebar";
 import { ParticipantClaimsWorkspace } from "@/components/claims/ParticipantClaimsWorkspace";
+import { CLAIM_LIST_PAGE_SIZE } from "@/components/claims/claim-list-config";
 import { getAuthService } from "@/infrastructure/auth";
 import { t } from "@/infrastructure/i18n/translations";
 import { ROUTES } from "@/lib/routes";
@@ -22,6 +23,7 @@ export default async function ConsumerClaimsPage({
   const orderIdMatch = operation?.match(/^work_order:([1-9][0-9]*)$/);
   const candidateOrderId = orderIdMatch ? Number(orderIdMatch[1]) : undefined;
   const workOrderId = candidateOrderId && candidateOrderId <= 2147483647 ? candidateOrderId : undefined;
+  const initialClaims = listClaimsAction({ page: 1, limit: CLAIM_LIST_PAGE_SIZE });
   const referencesResult = await listClaimReferencesAction(workOrderId);
   const initialReference = referencesResult.ok && referencesResult.data.some((option) => option.value === operation)
     ? operation
@@ -46,6 +48,7 @@ export default async function ConsumerClaimsPage({
               referencesError={!referencesResult.ok ? referencesResult.error : undefined}
               onCreateClaim={createClaimAction}
               onListClaims={listClaimsAction}
+              initialClaims={initialClaims}
               onGetClaim={getClaimDetailAction}
             />
           </div>

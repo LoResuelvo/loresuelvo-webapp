@@ -2,6 +2,12 @@ import { getAuthService } from "@/infrastructure/auth";
 import ConsumerMessagesClient from "@/components/consumer/messages/ConsumerMessagesClient";
 import { getConsumerConversations } from "@/application/messaging/get-conversations";
 import { ApiConversationQueryRepository } from "@/infrastructure/repositories/messaging/api-conversation-query-repository";
+import { preloadConversation } from "@/components/messaging/preloaded-conversation";
+import {
+  getConversationDetail,
+  getJobRequestForConversation,
+  getServiceProposalsAction,
+} from "@/app/consumidor/mensajes/actions";
 
 interface PageProps {
   searchParams: Promise<{ provider_id?: string; name?: string; surname?: string }>;
@@ -30,5 +36,21 @@ export default async function ConsumerMessagesPage({ searchParams }: PageProps) 
     }
   }
 
-  return <ConsumerMessagesClient session={session} contacts={contacts} myUserId={session?.user?.id ?? "consumer-001"} />;
+  const selectedContact = contacts.find((contact) => contact.providerId === params.provider_id);
+  const preloadedConversation = selectedContact?.pending
+    ? undefined
+    : preloadConversation(selectedContact?.id, {
+        getConversationDetail,
+        getJobRequest: getJobRequestForConversation,
+        getServiceProposals: getServiceProposalsAction,
+      });
+
+  return (
+    <ConsumerMessagesClient
+      session={session}
+      contacts={contacts}
+      myUserId={session?.user?.id ?? "consumer-001"}
+      preloadedConversation={preloadedConversation}
+    />
+  );
 }

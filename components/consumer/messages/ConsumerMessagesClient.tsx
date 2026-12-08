@@ -13,7 +13,8 @@ import ResizableContactsSidebar from "@/components/messaging/contacts/ResizableC
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { AuthSession } from "@/infrastructure/auth/types";
 import { ConsumerConversationContact as ConversationContact, ServiceProposalSummary } from "@/domain/messaging/types";
-import { useConsumerMessages } from "./useConsumerMessages";
+import { useConsumerMessages, type ConversationJobRequest } from "./useConsumerMessages";
+import type { PreloadedConversation } from "@/components/messaging/preloaded-conversation";
 import { Button } from "@/components/ui/button";
 import { t } from "@/infrastructure/i18n/translations";
 
@@ -21,9 +22,10 @@ interface ConsumerMessagesClientProps {
   session: AuthSession | null;
   contacts?: ConversationContact[];
   myUserId: string;
+  preloadedConversation?: PreloadedConversation<ConversationJobRequest>;
 }
 
-export default function ConsumerMessagesClient({ session, contacts = [], myUserId }: ConsumerMessagesClientProps) {
+export default function ConsumerMessagesClient({ session, contacts = [], myUserId, preloadedConversation }: ConsumerMessagesClientProps) {
   const {
     messageInput,
     setMessageInput,
@@ -47,7 +49,7 @@ export default function ConsumerMessagesClient({ session, contacts = [], myUserI
     handleContactClick,
     viewMessages,
     contactsWithUnread,
-  } = useConsumerMessages(session, contacts, myUserId);
+  } = useConsumerMessages(session, contacts, myUserId, preloadedConversation);
 
   const [selectedProposalModal, setSelectedProposalModal] = useState<ServiceProposalSummary | null>(null);
 

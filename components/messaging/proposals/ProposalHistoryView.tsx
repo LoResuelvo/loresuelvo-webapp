@@ -7,7 +7,7 @@ import type { JobTab } from "@/domain/work-order/job-stage";
 import ServiceProposalDetailModal from "@/components/messaging/proposals/ServiceProposalDetailModal";
 import { WorkOrderDetailModal, type WorkOrderCardStep } from "@/components/work-orders/WorkOrderDetailModal";
 import WorkOrderCalendarConnection from "@/components/work-orders/WorkOrderCalendarConnection";
-import { useWorkOrderCalendarConnection } from "@/components/work-orders/useWorkOrderCalendarConnection";
+import { useWorkOrderCalendarConnection, type WorkOrderCalendarConnectionState } from "@/components/work-orders/useWorkOrderCalendarConnection";
 import { useCalendarAuthorization } from "@/components/profile/useCalendarAuthorization";
 import { getServiceProposalsAction } from "@/app/prestador/mensajes/actions";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,14 @@ import { JobRow, type JobAction } from "./JobRow";
 import { JobTabs } from "./JobTabs";
 import { ProposalSearchField } from "./ProposalSearchField";
 import { useJobProgress } from "./useJobProgress";
+import type { JobProgressSnapshot } from "./load-job-progress";
 
 interface ProposalHistoryViewProps {
   proposals: ServiceProposalSummary[];
   isProvider: boolean;
   initialTab?: JobTab;
+  initialProgress?: Promise<JobProgressSnapshot>;
+  initialCalendarConnection?: Promise<WorkOrderCalendarConnectionState>;
 }
 
 type OpenJob = { proposal: ServiceProposalSummary; workOrderId: number; step: WorkOrderCardStep };
@@ -57,12 +60,18 @@ function initialTab(pendingActions: Record<JobTab, number>): JobTab {
   return "agenda";
 }
 
-export function ProposalHistoryView({ proposals: initialProposals, isProvider, initialTab: requestedTab }: ProposalHistoryViewProps) {
+export function ProposalHistoryView({
+  proposals: initialProposals,
+  isProvider,
+  initialTab: requestedTab,
+  initialProgress,
+  initialCalendarConnection,
+}: ProposalHistoryViewProps) {
   const { items: proposals, refreshError, retry } = useRealtimeProposalList(
     initialProposals,
     getServiceProposalsAction
   );
-  const { progressFor, reload: reloadProgress, isLoaded: isProgressLoaded } = useJobProgress(proposals);
+  const { progressFor, reload: reloadProgress, isLoaded: isProgressLoaded } = useJobProgress(proposals, initialProgress);
   const { now } = useClock();
   const [selectedTab, setSelectedTab] = useState<JobTab | null>(requestedTab ?? null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,7 +80,7 @@ export function ProposalHistoryView({ proposals: initialProposals, isProvider, i
   const [selectedProposalId, setSelectedProposalId] = useState<number | null>(null);
   const [openJob, setOpenJob] = useState<OpenJob | null>(null);
   const router = useRouter();
-  const calendarConnection = useWorkOrderCalendarConnection();
+  const calendarConnection = useWorkOrderCalendarConnection(initialCalendarConnection);
   const calendarAuthorization = useCalendarAuthorization();
 
   const entries = proposals

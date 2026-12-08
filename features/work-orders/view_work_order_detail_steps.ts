@@ -129,7 +129,7 @@ export async function openWorkOrderDetailModal(world: CustomWorld, waitForNetwor
     ? `${APP_URL}${ROUTES.provider.jobs}`
     : `${APP_URL}${ROUTES.consumer.services}`;
 
-  await world.page.goto(targetUrl, { waitUntil: "domcontentloaded" });
+  await world.page.goto(targetUrl, { waitUntil: waitForNetworkIdle ? "domcontentloaded" : "commit" });
   if (waitForNetworkIdle) await world.page.waitForLoadState("networkidle").catch(() => {});
 
   const card = await showJob(world);

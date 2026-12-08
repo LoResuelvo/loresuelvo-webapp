@@ -10,6 +10,7 @@ import { ParticipantClaimDetailDialog, type ParticipantClaimDetailDialogProps } 
 
 export interface ParticipantClaimsWorkspaceProps extends ParticipantClaimFormProps {
   onListClaims: ParticipantClaimsListProps["onListClaims"];
+  initialClaims?: ParticipantClaimsListProps["initialClaims"];
   onGetClaim: ParticipantClaimDetailDialogProps["onGetClaim"];
   requestedReference?: string;
   initialClaimId?: number;
@@ -23,6 +24,7 @@ export function ParticipantClaimsWorkspace({
   referencesError,
   onCreateClaim,
   onListClaims,
+  initialClaims,
   onGetClaim,
 }: ParticipantClaimsWorkspaceProps) {
   const [isFormOpen, setIsFormOpen] = useState(Boolean(requestedReference));
@@ -138,6 +140,7 @@ export function ParticipantClaimsWorkspace({
           references={references}
           action={openFormButton}
           onListClaims={onListClaims}
+          initialClaims={listRevision === 0 ? initialClaims : undefined}
           onOpenClaim={openClaimDetail}
         />
       </div>

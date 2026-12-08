@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ClaimActionError, ClaimActionResult } from "@/app/claims/actions";
 import type { ClaimListCriteria, ClaimPage } from "@/domain/claim/types";
 import { t } from "@/infrastructure/i18n/translations";
@@ -27,7 +27,11 @@ function getListErrorMessage(error: ClaimActionError): string {
   }
 }
 
-export function useClaimList(criteria: ClaimListCriteria, onListClaims: ListClaims) {
+export function useClaimList(
+  criteria: ClaimListCriteria,
+  onListClaims: ListClaims,
+  initialClaims?: Promise<ClaimActionResult<ClaimPage>>,
+) {
   const status = criteria.status;
   const page = criteria.page ?? 1;
   const limit = criteria.limit ?? 20;
@@ -37,10 +41,13 @@ export function useClaimList(criteria: ClaimListCriteria, onListClaims: ListClai
     requestKey: string;
     state: ClaimListState;
   }>({ requestKey: "", state: { status: "loading" } });
+  const initialRequest = useRef(initialClaims ? { requestKey, result: initialClaims } : null);
 
   useEffect(() => {
     let isCurrentRequest = true;
     setRequestState({ requestKey, state: { status: "loading" } });
+    const preloaded = initialRequest.current?.requestKey === requestKey ? initialRequest.current.result : null;
+    if (!preloaded) initialRequest.current = null;
 
     async function loadClaims() {
       const listCriteria: ClaimListCriteria = {
@@ -50,7 +57,7 @@ export function useClaimList(criteria: ClaimListCriteria, onListClaims: ListClai
       };
 
       try {
-        const result = await onListClaims(listCriteria);
+        const result = await (preloaded ?? onListClaims(listCriteria));
         if (!isCurrentRequest) return;
 
         setRequestState({

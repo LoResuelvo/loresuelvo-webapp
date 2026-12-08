@@ -132,6 +132,7 @@ Given("elegí la opción de consumidor en la pagina de registro", async function
 });
 
 Then("veo mi nombre {string} en el encabezado", async function (this: CustomWorld, name: string) {
+  await this.page.getByTestId("page-content-skeleton").waitFor({ state: "detached" });
   const header = this.page.locator("header");
   await header.waitFor();
 

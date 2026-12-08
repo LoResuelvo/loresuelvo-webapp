@@ -52,6 +52,29 @@ describe("ParticipantClaimsList", () => {
     expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
   });
 
+  it("shows the preloaded first page without asking for it again", async () => {
+    const onListClaims = createListAction(async () => listResult([]));
+
+    render(<ParticipantClaimsList onListClaims={onListClaims} initialClaims={Promise.resolve(listResult())} />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando tus reclamos");
+    expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
+    expect(onListClaims).not.toHaveBeenCalled();
+  });
+
+  it("asks for fresh claims after a retry instead of reusing the preloaded page", async () => {
+    const onListClaims = createListAction(async () => listResult());
+
+    render(<ParticipantClaimsList
+      onListClaims={onListClaims}
+      initialClaims={Promise.resolve({ ok: false, status: 503, error: "unavailable" })}
+    />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByTestId("claim-row-321")).toBeInTheDocument();
+    expect(onListClaims).toHaveBeenCalledTimes(1);
+  });
+
   it("shows the empty state when the selected page has no claims", async () => {
     const onListClaims = createListAction(async () => listResult([], { total: 0 }));
 

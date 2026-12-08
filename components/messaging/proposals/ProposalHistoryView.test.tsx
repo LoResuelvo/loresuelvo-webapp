@@ -292,6 +292,41 @@ describe("ProposalHistoryView", () => {
     expect(screen.getByRole("tab", { selected: true })).toBeInTheDocument();
   });
 
+  it("uses the preloaded job progress and account status without asking again on mount", async () => {
+    const order = {
+      id: 10, serviceProposalId: 2, consumerId: 10, providerId: 1, status: "scheduled" as const,
+      amountCents: 2000000, scheduledOn: "2026-07-06T10:00:00-03:00", description: "Pintura",
+      estimatedDurationMinutes: 90, acceptedOn: "2026-07-05T10:00:00Z",
+    };
+    vi.mocked(listMyWorkOrdersAction).mockClear();
+    vi.mocked(listClaimsAction).mockClear();
+    render(<ProposalHistoryView
+      proposals={mockProposals}
+      isProvider={false}
+      initialProgress={Promise.resolve({ workOrders: [order], claimReferences: [] })}
+      initialCalendarConnection={Promise.resolve({ state: "ready" as const, status: "connected" as const })}
+    />);
+
+    expect(await screen.findByText("Google Calendar vinculado")).toBeInTheDocument();
+    await waitForJobsLoaded();
+    expect(screen.getByRole("tab", { selected: true })).toBeInTheDocument();
+    expect(listMyWorkOrdersAction).not.toHaveBeenCalled();
+    expect(listClaimsAction).not.toHaveBeenCalled();
+    expect(getCurrentUserAction).not.toHaveBeenCalled();
+  });
+
+  it("keeps showing the account lookup as pending while the preloaded status arrives", async () => {
+    render(<ProposalHistoryView
+      proposals={mockProposals}
+      isProvider={false}
+      initialCalendarConnection={new Promise(() => {})}
+    />);
+    await waitForJobsLoaded();
+
+    expect(screen.queryByText("Google Calendar vinculado")).not.toBeInTheDocument();
+    expect(getCurrentUserAction).not.toHaveBeenCalled();
+  });
+
   it("renders the four job tabs and the subtitle", () => {
     render(<ProposalHistoryView proposals={[]} isProvider={true} />);
     expect(screen.getByText(t.serviceProposals.jobs.subtitle(true))).toBeInTheDocument();

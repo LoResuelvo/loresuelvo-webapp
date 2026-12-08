@@ -12,14 +12,15 @@ import { formatLongDate } from "@/lib/date/date-utils";
 import { useClaimList } from "./useClaimList";
 import { claimStatusVariant } from "./claim-status-variant";
 import { describeClaimJob } from "./claim-job";
+import { CLAIM_LIST_PAGE_SIZE } from "./claim-list-config";
 
-const PAGE_SIZE = 20;
 const FILTER_THRESHOLD = 5;
 const CLAIM_STATUSES = ["open", "in_review", "resolved", "dismissed"] as const satisfies readonly ClaimStatus[];
 
 export interface ParticipantClaimsListProps {
   references?: readonly ClaimReferenceOption[];
   onListClaims: (criteria: ClaimListCriteria) => Promise<ClaimActionResult<ClaimPage>>;
+  initialClaims?: Promise<ClaimActionResult<ClaimPage>>;
   onOpenClaim?: (claimId: number, opener: HTMLButtonElement) => void;
   action?: ReactNode;
 }
@@ -66,10 +67,10 @@ function ClaimRow({
   );
 }
 
-export function ParticipantClaimsList({ references = [], onListClaims, onOpenClaim, action }: ParticipantClaimsListProps) {
+export function ParticipantClaimsList({ references = [], onListClaims, initialClaims, onOpenClaim, action }: ParticipantClaimsListProps) {
   const [status, setStatus] = useState<ClaimStatus | undefined>();
   const [page, setPage] = useState(1);
-  const { state, retry } = useClaimList({ status, page, limit: PAGE_SIZE }, onListClaims);
+  const { state, retry } = useClaimList({ status, page, limit: CLAIM_LIST_PAGE_SIZE }, onListClaims, initialClaims);
 
   function handleStatusChange(value: string) {
     setStatus(CLAIM_STATUSES.find((candidate) => candidate === value));

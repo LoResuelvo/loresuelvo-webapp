@@ -13,7 +13,8 @@ import ServiceProposalDetailModal from "@/components/messaging/proposals/Service
 import { AuthSession } from "@/infrastructure/auth/types";
 import RequestDetailModal from "@/components/provider/home/work-requests/RequestDetailModal";
 import { ProviderConversationContact as ConversationContact, ServiceProposalSummary } from "@/domain/messaging/types";
-import { useProviderMessages } from "./useProviderMessages";
+import { useProviderMessages, type ConversationJobRequest } from "./useProviderMessages";
+import type { PreloadedConversation } from "@/components/messaging/preloaded-conversation";
 import { t } from "@/infrastructure/i18n/translations";
 import { ServiceProposalModal } from "@/components/provider/messages/ServiceProposalModal";
 import { createServiceProposal } from "@/app/prestador/mensajes/actions";
@@ -23,9 +24,10 @@ interface ProviderMessagesClientProps {
   session: AuthSession | null;
   contacts?: ConversationContact[];
   myUserId: string;
+  preloadedConversation?: PreloadedConversation<ConversationJobRequest>;
 }
 
-export default function ProviderMessagesClient({ session, contacts = [], myUserId }: ProviderMessagesClientProps) {
+export default function ProviderMessagesClient({ session, contacts = [], myUserId, preloadedConversation }: ProviderMessagesClientProps) {
   const {
     selectedConsumerId,
     selectedContact,
@@ -55,7 +57,7 @@ export default function ProviderMessagesClient({ session, contacts = [], myUserI
     isPending,
     showServiceProposalModal,
     setShowServiceProposalModal,
-  } = useProviderMessages(session, contacts, myUserId);
+  } = useProviderMessages(session, contacts, myUserId, preloadedConversation);
 
   const inputRef = useRef<MessageInputHandle>(null);
   const [selectedProposalModal, setSelectedProposalModal] = useState<ServiceProposalSummary | null>(null);

@@ -233,4 +233,33 @@ describe("WorkRequestsSection handleAccept redirect", () => {
     expect(await screen.findByText("Rivadavia 5100")).toBeInTheDocument();
     expect(screen.getByText("Hoy, 00:04")).toBeInTheDocument();
   });
+
+  it("keeps the request open and explains the problem when answering it fails", async () => {
+    vi.mocked(actions.acceptJobRequest).mockRejectedValue(new Error("conflict"));
+
+    render(<WorkRequestsSection requests={mockWorkRequests} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver solicitud" }));
+    const modal = screen.getByRole("dialog");
+
+    await act(async () => {
+      fireEvent.click(within(modal).getByRole("button", { name: /^Responder a/ }));
+    });
+
+    expect(await within(modal).findByRole("alert")).toHaveTextContent("No pudimos responder esta solicitud");
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("opens the messages page when the conversation details cannot be read", async () => {
+    vi.mocked(actions.acceptJobRequest).mockResolvedValue(undefined);
+    vi.mocked(messagingActions.getConversationDetail).mockRejectedValue(new Error("unavailable"));
+
+    render(<WorkRequestsSection requests={mockWorkRequests} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver solicitud" }));
+
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /^Responder a/ }));
+    });
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/prestador/mensajes"));
+  });
 });

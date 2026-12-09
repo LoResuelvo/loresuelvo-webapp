@@ -14,6 +14,8 @@ interface RequestDetailModalProps {
   onClose: () => void;
   onAccept: (requestId: string) => void;
   onReject: (requestId: string) => void;
+  isAccepting?: boolean;
+  acceptError?: string | null;
 }
 
 export default function RequestDetailModal({
@@ -21,23 +23,30 @@ export default function RequestDetailModal({
   onClose,
   onAccept,
   onReject,
+  isAccepting = false,
+  acceptError = null,
 }: RequestDetailModalProps) {
   const copy = t.providerHome.workRequestsSection.modal;
   const clientFirstName = request.clientName.trim().split(/\s+/)[0] ?? "";
 
   const footer = (
     <div className="p-6 pt-4 bg-brand-neutral/40 space-y-2">
+      {acceptError && (
+        <p role="alert" className="text-body text-destructive">{acceptError}</p>
+      )}
       <Button
         variant="brand"
         size="action"
         type="button"
+        disabled={isAccepting}
         onClick={() => onAccept(request.id)}
       >
-        {copy.acceptBtn(clientFirstName)}
+        {isAccepting ? copy.accepting : copy.acceptBtn(clientFirstName)}
       </Button>
       <Button
         variant="ghost"
         type="button"
+        disabled={isAccepting}
         className="w-full text-brand-danger hover:bg-badge-danger-bg hover:text-brand-danger"
         onClick={() => onReject(request.id)}
       >

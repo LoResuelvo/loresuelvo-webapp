@@ -69,6 +69,8 @@ export const providerHome = {
       imagesLabel: "Imágenes adjuntas",
       acceptBtn: (name: string) => (name ? `Responder a ${name}` : "Responder"),
       rejectBtn: "No puedo tomarlo",
+      accepting: "Abriendo la conversación…",
+      acceptError: "No pudimos responder esta solicitud. Intentá de nuevo en unos segundos.",
     },
   },
 };

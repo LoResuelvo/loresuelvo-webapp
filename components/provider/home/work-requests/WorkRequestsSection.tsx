@@ -24,11 +24,21 @@ function withFreshDetails(current: ProviderWorkRequest[], fresh: ProviderWorkReq
   return current.map((request) => freshById.get(request.id) ?? request);
 }
 
+async function conversationRoute(conversationId: string): Promise<string> {
+  try {
+    const conversation = await getConversationDetail(conversationId);
+    return `${ROUTES.provider.messages}?consumer_id=${conversation.counterpart.id}`;
+  } catch {
+    return ROUTES.provider.messages;
+  }
+}
+
 export default function WorkRequestsSection({ requests: initialRequests }: WorkRequestsSectionProps) {
   const router = useRouter();
   const [requests, setRequests] = useState(initialRequests);
   const [selectedRequest, setSelectedRequest] = useState<ProviderWorkRequest | null>(null);
-  const [, startTransition] = useTransition();
+  const [isAccepting, startTransition] = useTransition();
+  const [acceptError, setAcceptError] = useState<string | null>(null);
   const copy = t.providerHome.workRequestsSection;
   const total = requests.length;
   const { currentIndex, handlePrev, handleNext, goToIndex, hasNavigation } = useCarouselNavigation(total);
@@ -64,17 +74,26 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
   });
 
   const handleAccept = (requestId: string, conversationId: string) => {
+    setAcceptError(null);
     startTransition(async () => {
-      await acceptJobRequest(requestId);
-      const conversation = await getConversationDetail(conversationId);
-      const consumerId = conversation.counterpart.id;
-      router.push(`${ROUTES.provider.messages}?consumer_id=${consumerId}`);
+      try {
+        await acceptJobRequest(requestId);
+      } catch {
+        setAcceptError(copy.modal.acceptError);
+        return;
+      }
+      router.push(await conversationRoute(conversationId));
     });
+  };
+
+  const selectRequest = (request: ProviderWorkRequest | null) => {
+    setAcceptError(null);
+    setSelectedRequest(request);
   };
 
   const handleReject = (requestId: string) => {
     setRequests(prev => prev.filter(r => r.id !== requestId));
-    setSelectedRequest(null);
+    selectRequest(null);
   };
 
   return (
@@ -120,7 +139,7 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
                   <WorkRequestCard
                     key={request.id}
                     request={request}
-                    onViewDetails={() => setSelectedRequest(request)}
+                    onViewDetails={() => selectRequest(request)}
                   />
                 ))}
               </ul>
@@ -141,9 +160,11 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
       {selectedRequest && (
         <RequestDetailModal
           request={selectedRequest}
-          onClose={() => setSelectedRequest(null)}
+          onClose={() => selectRequest(null)}
           onAccept={(requestId) => handleAccept(requestId, selectedRequest.conversationId)}
           onReject={handleReject}
+          isAccepting={isAccepting}
+          acceptError={acceptError}
         />
       )}
     </>

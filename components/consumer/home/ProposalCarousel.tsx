@@ -85,7 +85,7 @@ export function ProposalCarousel({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="relative overflow-hidden rounded-md">
+            <div className="relative overflow-x-clip">
               <div
                 className="flex transition-transform duration-300 ease-out items-stretch"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}

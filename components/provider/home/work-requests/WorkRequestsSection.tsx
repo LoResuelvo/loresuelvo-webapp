@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ProviderWorkRequest } from "@/domain/provider/types";
 import RequestDetailModal from "./RequestDetailModal";
-import { acceptJobRequest } from "@/app/prestador/home/actions";
+import { acceptJobRequest, listWorkRequestsAction } from "@/app/prestador/home/actions";
 import { getConversationDetail } from "@/app/prestador/mensajes/actions";
 import { ROUTES } from "@/lib/routes";
 import { t } from "@/infrastructure/i18n/translations";
@@ -17,6 +17,11 @@ import { CarouselDots } from "@/components/shared/CarouselDots";
 
 interface WorkRequestsSectionProps {
   requests: ProviderWorkRequest[];
+}
+
+function withFreshDetails(current: ProviderWorkRequest[], fresh: ProviderWorkRequest[]): ProviderWorkRequest[] {
+  const freshById = new Map(fresh.map((request) => [request.id, request]));
+  return current.map((request) => freshById.get(request.id) ?? request);
 }
 
 export default function WorkRequestsSection({ requests: initialRequests }: WorkRequestsSectionProps) {
@@ -52,6 +57,9 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
         };
         return [newRequest, ...prev];
       });
+      listWorkRequestsAction()
+        .then((fresh) => setRequests((current) => withFreshDetails(current, fresh)))
+        .catch(() => undefined);
     }
   });
 
@@ -102,7 +110,7 @@ export default function WorkRequestsSection({ requests: initialRequests }: WorkR
           </p>
         ) : (
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-xl">
+            <div className="overflow-x-clip">
               <ul
                 aria-label={copy.listLabel}
                 className="flex items-stretch transition-transform duration-300 ease-out [&>li]:w-full [&>li]:shrink-0"

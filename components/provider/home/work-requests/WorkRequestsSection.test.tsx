@@ -18,6 +18,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/prestador/home/actions", () => ({
   acceptJobRequest: vi.fn(),
   rejectJobRequest: vi.fn(),
+  listWorkRequestsAction: vi.fn(),
 }));
 
 vi.mock("@/app/prestador/mensajes/actions", () => ({
@@ -42,6 +43,7 @@ describe("WorkRequestsSection handleAccept redirect", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPush.mockClear();
+    vi.mocked(actions.listWorkRequestsAction).mockRejectedValue(new Error("unavailable"));
   });
 
   it("after accepting a work request, redirects to chat with consumer", async () => {
@@ -190,5 +192,45 @@ describe("WorkRequestsSection handleAccept redirect", () => {
   it("hides the carousel controls when there is a single request", () => {
     render(<WorkRequestsSection requests={mockWorkRequests} />);
     expect(screen.queryByRole("button", { name: "Siguiente solicitud" })).not.toBeInTheDocument();
+  });
+
+  it("completes a live request with the address and time from the request list", async () => {
+    let capturedCallback: ResourceListener | undefined;
+    vi.spyOn(NotificationContextModule, "useResourceUpdate").mockImplementation(
+      (_type, _id, cb: ResourceListener) => {
+        capturedCallback = cb;
+      }
+    );
+    vi.mocked(actions.listWorkRequestsAction).mockResolvedValue([
+      {
+        ...mockWorkRequests[0],
+        id: "99",
+        conversationId: "50",
+        clientName: "Pedro López",
+        problemTitle: "Reparación urgente",
+        location: "Rivadavia 5100",
+        publishedAtLabel: "Hoy, 00:04",
+      },
+    ]);
+
+    render(<WorkRequestsSection requests={[]} />);
+
+    act(() => {
+      capturedCallback?.(
+        { id: 1, userId: 1, type: "job_request_received", resourceType: "job_request", resourceId: 99, createdAt: "2026-07-06T10:00:00-03:00" },
+        {
+          id: 99,
+          conversationId: 50,
+          title: "Reparación urgente",
+          description: "Cañería rota",
+          status: "pending",
+          requester: { name: "Pedro", surname: "López" },
+          images: [],
+        }
+      );
+    });
+
+    expect(await screen.findByText("Rivadavia 5100")).toBeInTheDocument();
+    expect(screen.getByText("Hoy, 00:04")).toBeInTheDocument();
   });
 });

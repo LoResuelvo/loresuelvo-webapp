@@ -28,5 +28,6 @@ export function usesE2EAdapters(env: EnvSource = process.env): boolean {
 }
 
 export function showsDevelopmentTools(env: EnvSource = process.env): boolean {
-  return usesE2EAdapters(env) || getAppEnvironment(env) === "staging";
+  if (usesE2EAdapters(env)) return true;
+  return getAppEnvironment(env) === "staging" && env.SHOW_DEVELOPMENT_TOOLS?.trim() === "true";
 }
